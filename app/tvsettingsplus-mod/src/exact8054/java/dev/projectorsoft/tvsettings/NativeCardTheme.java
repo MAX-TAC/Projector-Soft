@@ -6,8 +6,14 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -18,6 +24,7 @@ import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.CheckedTextView;
 import android.widget.Button;
@@ -26,6 +33,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.Space;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -66,7 +74,7 @@ final class NativeCardTheme {
 
     static final class Palette {
         final int surface, text, secondary, accent, card;
-        final ColorStateList primaryText, secondaryText, controls;
+        final ColorStateList primaryText, secondaryText, controls, tracks;
 
         Palette(int surface, int text, int secondary, int accent) {
             this.surface = surface;
@@ -78,6 +86,8 @@ final class NativeCardTheme {
             secondaryText = rowText(secondary);
             controls = new ColorStateList(new int[][]{DISABLED, CHECKED, NORMAL},
                     new int[]{blend(surface, secondary, .45f), accent, secondary});
+            tracks = new ColorStateList(new int[][]{DISABLED, CHECKED, NORMAL}, new int[]{
+                    blend(surface, text, .08f), blend(surface, accent, .38f), blend(surface, text, .16f)});
         }
 
         private ColorStateList rowText(int normal) {
@@ -109,9 +119,12 @@ final class NativeCardTheme {
         // The exact PackageInstaller uses these DeviceDefault alert-dialog parents.
         // Resolve their attributes on this device, including the system resource overlays.
         // values-television in the exact installer explicitly selects Light, including TV night mode.
-        Context installer = new ContextThemeWrapper(context, night && !television
+        android.content.res.Resources.Theme theme = context.getResources().newTheme();
+        theme.applyStyle(night && !television
                 ? android.R.style.Theme_DeviceDefault_Dialog_Alert
-                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert, true);
+        // Start with the installer theme, not partially inherited Leanback color attributes.
+        Context installer = new ContextThemeWrapper(context, theme);
         TypedArray values = installer.obtainStyledAttributes(new int[]{
                 android.R.attr.colorBackgroundFloating, android.R.attr.colorBackground,
                 android.R.attr.textColorPrimary, android.R.attr.textColorSecondary,
@@ -134,6 +147,35 @@ final class NativeCardTheme {
         return shape;
     }
 
+    /** The stock navigator animates View.backgroundColor. Keep its alpha/scroll animation,
+     * while retaining the selected palette and rounded surface instead of restoring a square fill. */
+    static final class RoundedSurface extends ColorDrawable {
+        final int surface;
+        final float radius;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        RoundedSurface(int color, float radius) {
+            super(color);
+            surface = color;
+            this.radius = radius;
+            super.setColor(color);
+        }
+        @Override public void setColor(int ignored) { super.setColor(surface); }
+        @Override public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            paint.setColor(getColor());
+            paint.setColorFilter(getColorFilter());
+            canvas.drawRoundRect(bounds.left, bounds.top, bounds.right, bounds.bottom, radius, radius, paint);
+        }
+        @Override public void getOutline(Outline outline) { outline.setRoundRect(getBounds(), radius); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    static void transparentSurface(View view) {
+        if (view.getBackground() instanceof RoundedSurface
+                && ((RoundedSurface) view.getBackground()).surface == Color.TRANSPARENT) return;
+        view.setBackground(new RoundedSurface(Color.TRANSPARENT, 0));
+    }
+
     private static int blend(int background, int foreground, float amount) {
         return Color.rgb(Math.round(Color.red(background) * (1 - amount) + Color.red(foreground) * amount),
                 Math.round(Color.green(background) * (1 - amount) + Color.green(foreground) * amount),
@@ -146,7 +188,7 @@ final class NativeCardTheme {
 
     static void preparePaneHost(ViewGroup host) {
         if (host.getTag(PANEL_TAG) != null) return;
-        host.setBackgroundColor(Color.TRANSPARENT);
+        transparentSurface(host);
         int end = Math.min(dp(host.getContext(), PANEL_INSET_DP), host.getPaddingStart() + host.getPaddingEnd());
         int start = host.getPaddingStart() + host.getPaddingEnd() - end;
         // Preserve the exact pane width AND the sum of its horizontal paddings.
@@ -174,7 +216,7 @@ final class NativeCardTheme {
             }
             view.setLayoutParams(params);
         }
-        view.setBackground(palette.panel(context));
+        view.setBackground(new RoundedSurface(palette.surface, dp(context, PANEL_RADIUS_DP)));
         view.setClipToOutline(true);
         view.setElevation(dp(context, 2));
         view.setTag(PANEL_TAG, Boolean.TRUE);
@@ -200,17 +242,41 @@ final class NativeCardTheme {
 
     static void list(RecyclerView list, Palette palette) {
         if (list.getTag(LIST_TAG) == null) {
-            list.setTag(LIST_TAG, Boolean.TRUE);
+            ListStyle style = new ListStyle(list, palette);
+            list.setTag(LIST_TAG, style);
             list.setBackgroundColor(Color.TRANSPARENT);
             list.setPaddingRelative(dp(list.getContext(), 12), dp(list.getContext(), 4),
                     dp(list.getContext(), 12), dp(list.getContext(), 12));
             list.setClipToPadding(false);
+            list.addOnAttachStateChangeListener(style);
+            if (list.isAttachedToWindow()) style.onViewAttachedToWindow(list);
             list.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
                 @Override public void onChildViewAttachedToWindow(View view) { row(list, view, palette); }
                 @Override public void onChildViewDetachedFromWindow(View view) {}
             });
         }
         for (int i = 0; i < list.getChildCount(); i++) row(list, list.getChildAt(i), palette);
+    }
+
+    /** PreferenceViewHolder.resetState restores OEM colors at every bind, even without a layout. */
+    private static final class ListStyle implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        final RecyclerView list;
+        final Palette palette;
+        ViewTreeObserver observed;
+        ListStyle(RecyclerView list, Palette palette) { this.list = list; this.palette = palette; }
+        @Override public boolean onPreDraw() {
+            for (int i = 0; i < list.getChildCount(); i++) row(list, list.getChildAt(i), palette);
+            return true;
+        }
+        @Override public void onViewAttachedToWindow(View view) {
+            if (observed != null && observed.isAlive()) observed.removeOnPreDrawListener(this);
+            observed = list.getViewTreeObserver();
+            observed.addOnPreDrawListener(this);
+        }
+        @Override public void onViewDetachedFromWindow(View view) {
+            if (observed != null && observed.isAlive()) observed.removeOnPreDrawListener(this);
+            observed = null;
+        }
     }
 
     private static boolean category(RecyclerView list, View row) {
@@ -260,13 +326,17 @@ final class NativeCardTheme {
         } else if (view instanceof Switch) {
             Switch toggle = (Switch) view;
             toggle.setThumbTintList(palette.controls);
-            toggle.setTrackTintList(palette.controls);
+            toggle.setTrackTintList(palette.tracks);
         } else if (view instanceof SwitchCompat) {
             SwitchCompat toggle = (SwitchCompat) view;
             toggle.setThumbTintList(palette.controls);
-            toggle.setTrackTintList(palette.controls);
+            toggle.setTrackTintList(palette.tracks);
         } else if (view instanceof CompoundButton) {
             ((CompoundButton) view).setButtonTintList(palette.controls);
+        } else if (view instanceof ProgressBar) {
+            ((ProgressBar) view).setProgressTintList(ColorStateList.valueOf(palette.accent));
+            ((ProgressBar) view).setProgressBackgroundTintList(ColorStateList.valueOf(palette.card));
+            if (view instanceof SeekBar) ((SeekBar) view).setThumbTintList(ColorStateList.valueOf(palette.accent));
         } else if (view instanceof TextView && !(view instanceof EditText)) {
             TextView label = (TextView) view;
             boolean summary = view.getId() == android.R.id.summary;
@@ -347,6 +417,7 @@ final class NativeCardTheme {
             if (view instanceof ProgressBar) {
                 ((ProgressBar) view).setProgressTintList(ColorStateList.valueOf(palette.accent));
                 ((ProgressBar) view).setProgressBackgroundTintList(ColorStateList.valueOf(palette.card));
+                if (view instanceof SeekBar) ((SeekBar) view).setThumbTintList(ColorStateList.valueOf(palette.accent));
             }
         }
         if (view instanceof RecyclerView) list((RecyclerView) view, palette);

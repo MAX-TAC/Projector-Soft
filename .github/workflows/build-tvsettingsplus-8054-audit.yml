@@ -437,7 +437,7 @@ jobs:
           Package com.android.tv.settings, versionCode 235, original 8054 signing certificate.
           PIC18 reads only an existing stock panel cache. No new hardware settings on startup.
           MOD navigation does not apply the inactivity policy. Dormant recovery components are disabled.
-          Stock MainSettings hosts the redesigned root. Only classes13.dex changes, with reported MainSettings and stock Bluetooth row routing.
+          Stock MainSettings hosts the redesigned root. Only classes13.dex changes, with reported root, common TvSettingsActivity visual hook and stock Bluetooth row routing.
           This candidate does not replace the pinned 9f8fc64 recovery/installation kit.
           Installation and rollback readiness require the owner's separately authorized read-only preflight.
           EOF

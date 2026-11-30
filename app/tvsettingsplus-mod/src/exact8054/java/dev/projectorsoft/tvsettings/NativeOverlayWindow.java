@@ -101,7 +101,7 @@ public final class NativeOverlayWindow {
                     windowReady = true;
                 }
                 if (root.getId() == TWO_PANEL_ROOT) {
-                    root.setBackgroundColor(Color.TRANSPARENT);
+                    NativeCardTheme.transparentSurface(root);
                     clearTwoPanelSpacers(root);
                 }
                 NativeCardTheme.scan(root, palette);
@@ -121,12 +121,12 @@ public final class NativeOverlayWindow {
             View linear = id == 0 ? null : root.findViewById(id);
             if (!(linear instanceof ViewGroup)) return;
             ViewGroup strip = (ViewGroup) linear;
-            strip.setBackgroundColor(Color.TRANSPARENT);
+            NativeCardTheme.transparentSurface(strip);
             for (int i = 0; i < strip.getChildCount(); i++) {
                 View child = strip.getChildAt(i);
                 if (NativeCardTheme.isPaneHost(child)) NativeCardTheme.preparePaneHost((ViewGroup) child);
                 else if (child instanceof FrameLayout && child.getId() == View.NO_ID)
-                    child.setBackgroundColor(Color.TRANSPARENT);
+                    NativeCardTheme.transparentSurface(child);
             }
         }
 

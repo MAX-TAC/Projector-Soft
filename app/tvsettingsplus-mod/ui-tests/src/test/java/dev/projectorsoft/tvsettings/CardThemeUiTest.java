@@ -6,6 +6,8 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -20,6 +22,7 @@ import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.SeekBar;
 import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat;
 import androidx.preference.ListPreference;
@@ -29,6 +32,7 @@ import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreference;
+import androidx.preference.SeekBarPreference;
 import androidx.recyclerview.widget.RecyclerView;
 import com.android.tv.settings.MainFragment;
 import com.android.tv.settings.MainSettings;
@@ -42,6 +46,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowValueAnimator;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
@@ -133,12 +138,18 @@ public class CardThemeUiTest {
         assertEquals(NativeCardTheme.dp(context, 24), params.topMargin);
         assertEquals(NativeCardTheme.dp(context, 24), params.bottomMargin);
         assertTrue(panel.getClipToOutline());
-        assertTrue(panel.getBackground() instanceof GradientDrawable);
+        assertTrue(panel.getBackground() instanceof NativeCardTheme.RoundedSurface);
         Object original = panel.getBackground();
         NativeCardTheme.preparePaneHost(host);
         NativeCardTheme.panel(panel, NativeCardTheme.palette(context));
         assertSame(original, panel.getBackground());
         assertEquals(sum, host.getPaddingStart() + host.getPaddingEnd());
+        // Exact TwoPanelSettingsFragment animates backgroundColor during navigation.
+        host.setBackgroundColor(Color.RED);
+        panel.setBackgroundColor(Color.BLUE);
+        assertSame(original, panel.getBackground());
+        assertEquals(NativeCardTheme.palette(context).surface, ((ColorDrawable) panel.getBackground()).getColor());
+        assertEquals(Color.TRANSPARENT, ((ColorDrawable) host.getBackground()).getColor());
     }
 
     public static final class MenuActivity extends FragmentActivity {
@@ -154,6 +165,7 @@ public class CardThemeUiTest {
         final AtomicInteger writes = new AtomicInteger();
         SwitchPreference toggle;
         Preference disabled;
+        SeekBarPreference bar;
         @Override public void onCreatePreferences(Bundle state, String key) {
             PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(requireContext());
             screen.setTitle("Тест настроек");
@@ -178,6 +190,14 @@ public class CardThemeUiTest {
             options.setPersistent(false);
             options.setValue("1");
             category.addPreference(options);
+            bar = new SeekBarPreference(requireContext());
+            bar.setTitle("Полоса эквалайзера");
+            bar.setPersistent(false);
+            bar.setMin(0);
+            bar.setMax(100);
+            bar.setValue(42);
+            bar.setOnPreferenceChangeListener((item, next) -> { writes.incrementAndGet(); return true; });
+            category.addPreference(bar);
         }
     }
 
@@ -194,6 +214,7 @@ public class CardThemeUiTest {
         assertTrue(widget.isChecked());
         assertFalse(widget.isDuplicateParentStateEnabled());
         assertTrue(fragment.toggle.isChecked());
+        assertEquals(42, fragment.bar.getValue());
         assertFalse(fragment.disabled.isEnabled());
         assertEquals(0, fragment.writes.get());
         assertSame(listener, fragment.toggle.getOnPreferenceChangeListener());
@@ -201,9 +222,16 @@ public class CardThemeUiTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(1, fragment.writes.get());
         assertFalse(fragment.toggle.isChecked());
+        fragment.getListView().getViewTreeObserver().dispatchOnPreDraw();
         TextView label = row.findViewById(android.R.id.title);
         assertEquals(palette.surface, label.getTextColors().getColorForState(
                 new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, Color.MAGENTA));
+        if (widget instanceof android.widget.Switch) {
+            android.widget.Switch toggle = (android.widget.Switch) widget;
+            int[] checked = {android.R.attr.state_enabled, android.R.attr.state_checked};
+            assertNotEquals(toggle.getThumbTintList().getColorForState(checked, 0),
+                    toggle.getTrackTintList().getColorForState(checked, 0));
+        }
     }
 
     @Test public void adapterRebindAndNewRowKeepTheirValuesAndCardStyling() {
@@ -217,7 +245,7 @@ public class CardThemeUiTest {
         PreferenceViewHolder holder = (PreferenceViewHolder) list.getChildViewHolder(view);
         fragment.toggle.setSummary("Обновлено извне");
         adapter.onBindViewHolder(holder, position);
-        NativeCardTheme.list(list, NativeCardTheme.palette(activity));
+        list.getViewTreeObserver().dispatchOnPreDraw();
         assertTrue(view.getBackground() instanceof InsetDrawable);
         assertEquals("Обновлено извне", ((TextView) view.findViewById(android.R.id.summary)).getText());
         assertTrue(fragment.toggle.isChecked());
@@ -291,5 +319,27 @@ public class CardThemeUiTest {
         layout(activity);
         assertEquals(0f, root.getTranslationX(), .1f);
         assertEquals(1f, root.getAlpha(), .01f);
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void renderProductionRootAndSoundForVisualReview() throws Exception {
+        for (Class<? extends Activity> type : new Class[]{MainSettings.class, SoundSettingsActivity.class,
+                BluetoothSettingsActivity.class, SourcesSettingsActivity.class}) {
+            Activity activity = Robolectric.buildActivity(type).setup().visible().get();
+            layout(activity);
+            Bitmap bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Color.rgb(20, 25, 30));
+            activity.getWindow().getDecorView().draw(canvas);
+            java.io.File output = new java.io.File("build/ui-evidence/cards-235-" + type.getSimpleName() + ".png");
+            output.getParentFile().mkdirs();
+            try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream));
+            }
+            bitmap.recycle();
+            activity.finish();
+        }
+        java.nio.file.Files.writeString(java.nio.file.Path.of("build/ui-evidence/cards-235-origin.txt"),
+                "JVM native graphics render of production views and AndroidX; stock Activity ABI fixtures, not a projector screenshot.\n");
     }
 }
