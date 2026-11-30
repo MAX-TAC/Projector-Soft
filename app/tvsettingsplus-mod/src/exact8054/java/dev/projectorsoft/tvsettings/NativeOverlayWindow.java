@@ -144,7 +144,7 @@ public final class NativeOverlayWindow {
         }
 
         @Override public void onFragmentStarted(FragmentManager manager, Fragment fragment) {
-            if (fragment instanceof DialogFragment) {
+            if (windowReady && fragment instanceof DialogFragment) {
                 try { NativeCardTheme.styleDialog(((DialogFragment) fragment).getDialog()); }
                 catch (RuntimeException error) { Log.w(TAG, "Dialog card presentation unavailable", error); }
             }

@@ -339,7 +339,9 @@ public class CardThemeUiTest {
             bitmap.recycle();
             activity.finish();
         }
-        java.nio.file.Files.writeString(java.nio.file.Path.of("build/ui-evidence/cards-235-origin.txt"),
-                "JVM native graphics render of production views and AndroidX; stock Activity ABI fixtures, not a projector screenshot.\n");
+        try (java.io.FileOutputStream stream = new java.io.FileOutputStream("build/ui-evidence/cards-235-origin.txt")) {
+            stream.write("JVM native graphics render of production views and AndroidX; stock Activity ABI fixtures, not a projector screenshot.\n"
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
     }
 }

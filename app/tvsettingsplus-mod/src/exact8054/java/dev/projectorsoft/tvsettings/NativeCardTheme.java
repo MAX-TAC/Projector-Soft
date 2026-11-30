@@ -385,6 +385,13 @@ final class NativeCardTheme {
     }
 
     static void styleDialog(Dialog dialog) {
+        try { styleDialogContents(dialog); }
+        catch (RuntimeException | LinkageError error) {
+            android.util.Log.w("TvSettingsPlusMOD", "Dialog presentation unavailable; keeping its actions", error);
+        }
+    }
+
+    private static void styleDialogContents(Dialog dialog) {
         if (dialog == null || dialog.getWindow() == null) return;
         Window window = dialog.getWindow();
         Palette palette = palette(dialog.getContext());
@@ -410,7 +417,8 @@ final class NativeCardTheme {
                 }
                 if (view instanceof CompoundButton) ((CompoundButton) view).setButtonTintList(palette.controls);
             }
-            if ((view instanceof android.widget.LinearLayout || view instanceof FrameLayout)
+            if ((view instanceof android.widget.LinearLayout || view instanceof FrameLayout
+                    || view instanceof android.widget.RelativeLayout)
                     && view.getId() != android.R.id.content) {
                 view.setBackgroundColor(Color.TRANSPARENT);
             }
