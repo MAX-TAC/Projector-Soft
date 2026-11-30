@@ -29,12 +29,13 @@ public class LiveToneUiTest {
         static String mode;
         static int writes;
         @Implementation protected static boolean putInt(ContentResolver resolver, String key, int value) {
-            if (!ProjectorExtras.LIVE_TONE.equals(key)) return super.putInt(resolver, key, value);
+            if (!ProjectorExtras.LIVE_TONE.equals(key))
+                return Settings.Global.putString(resolver, key, String.valueOf(value));
             writes++;
             if ("reject".equals(mode)) return false;
             if ("ignore".equals(mode)) return true;
             if ("throw".equals(mode)) throw new SecurityException("provider refused");
-            boolean accepted = super.putInt(resolver, key, value);
+            boolean accepted = Settings.Global.putString(resolver, key, String.valueOf(value));
             return !"partial".equals(mode) && accepted;
         }
     }
