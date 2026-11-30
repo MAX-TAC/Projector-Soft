@@ -239,6 +239,10 @@ public class CardThemeUiTest {
         View frame = host.findViewById(NativeCardTheme.resourceId(activity, "main_frame"));
         assertEquals(0, frame.getLeft());
         assertEquals(host.getWidth(), frame.getWidth());
+        TextView heading = host.findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
+        assertEquals("Настройки системы", heading.getText());
+        assertEquals(0, heading.getScrollX());
+        assertTrue(heading.getLayout().getLineLeft(0) >= 0);
         assertTrue(host.getClipChildren());
         assertTrue(host.getClipToPadding());
         assertTrue(host.getClipToOutline());
@@ -488,12 +492,21 @@ public class CardThemeUiTest {
         StockPaneActivity activity = Robolectric.buildActivity(StockPaneActivity.class).setup().visible().get();
         settle(activity);
         StockPane host = (StockPane) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        StringBuilder geometry = new StringBuilder();
         for (int page = 0; page < 3; page++) {
             if (page != 0) {
                 host.startPreferenceFragment(page == 1 ? new NativeSections.System() : new NativeSections.Projection());
                 host.getChildFragmentManager().executePendingTransactions();
                 settle(activity);
             }
+            TextView title = stockPane(activity).findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
+            geometry.append(page).append(" title=").append(title.getText())
+                    .append(" bounds=").append(title.getLeft()).append(',').append(title.getTop())
+                    .append('-').append(title.getRight()).append(',').append(title.getBottom())
+                    .append(" scrollX=").append(title.getScrollX())
+                    .append(" translationX=").append(title.getTranslationX())
+                    .append(" lineLeft=").append(title.getLayout().getLineLeft(0))
+                    .append(" lineWidth=").append(title.getLayout().getLineWidth(0)).append('\n');
             Bitmap bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
             canvas.drawColor(Color.rgb(20, 25, 30));
@@ -504,6 +517,9 @@ public class CardThemeUiTest {
                 assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream));
             }
             bitmap.recycle();
+        }
+        try (java.io.FileOutputStream stream = new java.io.FileOutputStream("build/ui-evidence/cards-236-stock-host-geometry.txt")) {
+            stream.write(geometry.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         activity.finish();
     }
