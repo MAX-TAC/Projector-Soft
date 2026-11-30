@@ -17,7 +17,11 @@ android {
     }
     testOptions {
         unitTests.includeAndroidResources = true
-        unitTests.all { testLogging.exceptionFormat = 'full' }
+        unitTests.all {
+            testLogging.exceptionFormat = 'full'
+            // Same official Maven Central content, avoiding repo1's HTTP429 on hosted runners.
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        }
     }
 }
 

@@ -79,6 +79,7 @@ public class SliderMenuUiTest {
         int backStack = navigator.getChildFragmentManager().getBackStackEntryCount();
         View focus = page.getListView().getChildAt(0);
         assertTrue(focus.requestFocus());
+        assertSame(focus, ((ViewGroup) content(foreground)).findFocus());
         content(underlying).setAlpha(.7f);
         String original = Settings.Global.getString(foreground.getContentResolver(), "picture_contrast");
         AtomicInteger dismissed = new AtomicInteger();
@@ -97,7 +98,7 @@ public class SliderMenuUiTest {
         assertEquals(1, dismissed.get());
         assertTrue(navigator.getChildFragmentManager().getFragments().contains(page));
         assertEquals(backStack, navigator.getChildFragmentManager().getBackStackEntryCount());
-        assertSame(focus, foreground.getCurrentFocus());
+        assertSame(focus, ((ViewGroup) content(foreground)).findFocus());
         assertEquals(original, Settings.Global.getString(foreground.getContentResolver(), "picture_contrast"));
         hidden.close(); // idempotent cleanup on a partial-open/error path
         assertEquals(.7f, content(underlying).getAlpha(), 0f);
