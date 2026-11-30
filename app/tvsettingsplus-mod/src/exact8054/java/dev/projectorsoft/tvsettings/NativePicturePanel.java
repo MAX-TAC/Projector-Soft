@@ -377,6 +377,8 @@ final class NativePicturePanel {
 
     private void showSlider(NativeSections.Page host, String key, String title) {
         if (slider != null || !SLIDER_CONFIG.containsKey(key) || !"8054".equals(OemHdmiPortInfo.machineId())) return;
+        Dialog openingDialog = null;
+        NativeOverlayWindow.MenuSuspension hiddenMenus = null;
         try {
             Map<String, Integer> before = snapshot();
             Integer stored = before == null ? null : before.get(key);
@@ -410,6 +412,7 @@ final class NativePicturePanel {
             name.setText(title);
             value.setText(String.valueOf(stored));
             Dialog dialog = new Dialog(host.requireActivity());
+            openingDialog = dialog;
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setContentView(layout);
             dialog.setCanceledOnTouchOutside(false);
@@ -431,12 +434,11 @@ final class NativePicturePanel {
                 }
                 return false;
             });
-            View menu = host.requireActivity().findViewById(android.R.id.content);
-            int visible = menu.getVisibility();
-            dialog.setOnDismissListener(item -> {
+            Window window = dialog.getWindow();
+            if (window == null) return;
+            hiddenMenus = NativeOverlayWindow.hideMenusForDialog(host.requireActivity(), dialog, item -> {
                 confirmationHandler.removeCallbacks(commitStep);
                 flushSlider();
-                menu.setVisibility(visible);
                 slider = null;
                 sliderSnapshot = null;
                 sliderKey = null;
@@ -445,8 +447,6 @@ final class NativePicturePanel {
                 sliderContext = null;
                 refresh();
             });
-            Window window = dialog.getWindow();
-            if (window == null) return;
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             // Use the same compact bottom editor for video PQ and RGB.
@@ -477,10 +477,12 @@ final class NativePicturePanel {
             localSliderPending = false;
             requestedValue = submittedValue = stored;
             slider = dialog;
-            menu.setVisibility(View.INVISIBLE);
         } catch (Exception | LinkageError unavailable) {
             Log.w(TAG, "OEM picture slider unavailable", unavailable);
-            if (slider != null) slider.dismiss();
+            // show()/window setup may fail before the dialog is assigned to slider.
+            // Always release the shared menu cover, including that partial-open path.
+            try { if (openingDialog != null) openingDialog.dismiss(); }
+            finally { if (hiddenMenus != null) hiddenMenus.close(); }
             android.widget.Toast.makeText(context, "Регулятор недоступен", android.widget.Toast.LENGTH_SHORT).show();
         }
     }

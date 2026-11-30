@@ -362,6 +362,13 @@ final class NativeCardTheme {
         return false;
     }
 
+    private static boolean stockNetworkGlyph(RecyclerView list, View row) {
+        int position = list.getChildAdapterPosition(row);
+        if (position < 0 || !(list.getAdapter() instanceof PreferenceGroupAdapter)) return false;
+        androidx.preference.Preference item = ((PreferenceGroupAdapter) list.getAdapter()).getItem(position);
+        return item != null && "projectorsoft_root_NETWORK".equals(item.getKey());
+    }
+
     private static Drawable switchShape(Context context, ColorStateList colors, int width, int height) {
         StateListDrawable result = new StateListDrawable();
         for (int[] state : new int[][]{DISABLED, CHECKED, NORMAL}) {
@@ -402,7 +409,7 @@ final class NativeCardTheme {
                 dp(context, empty ? 0 : 14), dp(context, empty ? 0 : 6));
         row.setMinimumHeight(dp(context, empty ? 0 : category ? 32 : 44));
         if (row instanceof LinearLayout) ((LinearLayout) row).setGravity(Gravity.CENTER_VERTICAL);
-        styleRowContents(row, palette, category);
+        styleRowContents(row, palette, category, stockNetworkGlyph(list, row));
         TextView title = row.findViewById(android.R.id.title);
         View summary = row.findViewById(android.R.id.summary);
         if (title != null && title.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
@@ -415,7 +422,7 @@ final class NativeCardTheme {
         }
     }
 
-    private static void styleRowContents(View view, Palette palette, boolean category) {
+    private static void styleRowContents(View view, Palette palette, boolean category, boolean networkGlyph) {
         if (view instanceof Space) {
             ViewGroup.LayoutParams space = view.getLayoutParams();
             if (space != null && space.height > 0) { space.height = 0; view.setLayoutParams(space); }
@@ -456,8 +463,10 @@ final class NativeCardTheme {
         } else if (view instanceof ImageView) {
             ImageView icon = (ImageView) view;
             Drawable image = icon.getDrawable();
-            // Preserve full-color app/device artwork. Only recolor existing tintable/outline icons.
-            if (image instanceof VectorDrawable || icon.getImageTintList() != null || (image != null
+            // Stock Wi-Fi is a selector/wrapper on 8054, not necessarily a VectorDrawable.
+            // Scope its tint to this known monochrome root glyph; retain full-color app/device artwork.
+            if ((networkGlyph && view.getId() == android.R.id.icon) || image instanceof VectorDrawable
+                    || icon.getImageTintList() != null || (image != null
                     && image.getClass().getName().contains("StockMainSettingsMenu$MenuIcon"))) {
                 icon.setImageTintList(palette.primaryText);
                 icon.setDuplicateParentStateEnabled(true);
@@ -467,7 +476,8 @@ final class NativeCardTheme {
             ViewGroup group = (ViewGroup) view;
             // Only structural descendants inherit the row focus. Checkable widgets retain their OWN states.
             if (!category && view.getTag(ROW_TAG) == null) group.setDuplicateParentStateEnabled(true);
-            for (int i = 0; i < group.getChildCount(); i++) styleRowContents(group.getChildAt(i), palette, category);
+            for (int i = 0; i < group.getChildCount(); i++)
+                styleRowContents(group.getChildAt(i), palette, category, networkGlyph);
         }
     }
 

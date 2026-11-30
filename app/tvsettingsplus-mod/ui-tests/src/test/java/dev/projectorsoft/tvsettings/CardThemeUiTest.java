@@ -276,6 +276,46 @@ public class CardThemeUiTest {
         assertEquals(0, ((ViewGroup.MarginLayoutParams) title.getLayoutParams()).bottomMargin);
     }
 
+    @Test public void wrappedStockWifiGlyphUsesTheMenuPaletteAfterRebinding() {
+        MainSettings activity = Robolectric.buildActivity(MainSettings.class).setup().visible().get();
+        MainFragment fragment = (MainFragment) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        Preference wifi = fragment.findPreference("projectorsoft_root_NETWORK");
+        android.graphics.drawable.StateListDrawable glyph = new android.graphics.drawable.StateListDrawable();
+        glyph.addState(new int[]{}, new ColorDrawable(Color.BLACK));
+        wifi.setIcon(glyph);
+        settle(activity);
+        RecyclerView list = fragment.getListView();
+        list.getViewTreeObserver().dispatchOnPreDraw();
+        View wifiRow = row(list, "Wi-Fi и сеть");
+        android.widget.ImageView icon = wifiRow.findViewById(android.R.id.icon);
+        NativeCardTheme.Palette palette = NativeCardTheme.palette(activity);
+        assertNotNull(icon.getImageTintList());
+        assertEquals(palette.text, icon.getImageTintList().getColorForState(
+                new int[]{android.R.attr.state_enabled}, Color.MAGENTA));
+        assertEquals(palette.surface, icon.getImageTintList().getColorForState(
+                new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, Color.MAGENTA));
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) list.getAdapter();
+        adapter.onBindViewHolder((PreferenceViewHolder) list.getChildViewHolder(wifiRow),
+                list.getChildAdapterPosition(wifiRow));
+        list.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(palette.text, icon.getImageTintList().getDefaultColor());
+        activity.finish();
+    }
+
+    @Test public void wifiFixDoesNotTintUnrelatedFullColorArtwork() {
+        MenuActivity activity = Robolectric.buildActivity(MenuActivity.class).setup().visible().get();
+        settle(activity);
+        Menu fragment = (Menu) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        LinearLayout view = new LinearLayout(activity);
+        android.widget.ImageView artwork = new android.widget.ImageView(activity);
+        artwork.setId(android.R.id.icon);
+        artwork.setImageDrawable(new ColorDrawable(Color.GREEN));
+        view.addView(artwork);
+        NativeCardTheme.row(fragment.getListView(), view, NativeCardTheme.palette(activity));
+        assertNull(artwork.getImageTintList());
+        activity.finish();
+    }
+
     @Test public void standalonePanelUsesParentWidthAndRecomputesAfterResize() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         FrameLayout host = new FrameLayout(activity);

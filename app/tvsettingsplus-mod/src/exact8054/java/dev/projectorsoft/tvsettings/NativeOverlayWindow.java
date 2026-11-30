@@ -2,6 +2,8 @@ package dev.projectorsoft.tvsettings;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.Dialog;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.ColorDrawable;
@@ -19,6 +21,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 /** Common presentation hook in the original stock Activity, including its nested fragments. */
 public final class NativeOverlayWindow {
@@ -26,8 +31,54 @@ public final class NativeOverlayWindow {
     static final int OPEN_DURATION_MS = 190;
     private static final int SESSION_TAG = 0x7e0d0810;
     private static final String TAG = "TvSettingsPlusMOD";
+    private static final List<WeakReference<Session>> SESSIONS = new ArrayList<>();
+    private static int hiddenMenuDialogs;
 
     private NativeOverlayWindow() {}
+
+    private static List<Session> sessions() {
+        List<Session> result = new ArrayList<>();
+        Iterator<WeakReference<Session>> iterator = SESSIONS.iterator();
+        while (iterator.hasNext()) {
+            Session session = iterator.next().get();
+            Activity activity = session == null ? null : session.owner.get();
+            if (activity == null || activity.isDestroyed()) iterator.remove();
+            else result.add(session);
+        }
+        return result;
+    }
+
+    /** A translucent settings Activity can have another settings/launcher instance underneath it.
+     * Hide their menu contents together, without touching the task, fragments or visibility/focus. */
+    static MenuSuspension hideMenusForDialog(Activity owner, Dialog dialog,
+            DialogInterface.OnDismissListener dismissed) {
+        apply(owner);
+        MenuSuspension suspension = new MenuSuspension();
+        try {
+            dialog.setOnDismissListener(item -> {
+                try { if (dismissed != null) dismissed.onDismiss(item); }
+                finally { suspension.close(); }
+            });
+            return suspension;
+        } catch (RuntimeException | LinkageError failure) {
+            suspension.close();
+            throw failure;
+        }
+    }
+
+    static final class MenuSuspension implements AutoCloseable {
+        private boolean closed;
+        private MenuSuspension() {
+            hiddenMenuDialogs++;
+            for (Session session : sessions()) session.hideMenu();
+        }
+        @Override public void close() {
+            if (closed) return;
+            closed = true;
+            if (--hiddenMenuDialogs == 0)
+                for (Session session : sessions()) session.restoreMenu();
+        }
+    }
 
     public static void apply(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
@@ -66,6 +117,8 @@ public final class NativeOverlayWindow {
         final NativeCardTheme.Palette palette;
         FragmentManager fragments;
         boolean observing, styling, opened, windowReady;
+        boolean menuHidden;
+        float originalAlpha;
 
         Session(Activity owner, ViewGroup content) {
             this.owner = new WeakReference<>(owner);
@@ -75,6 +128,7 @@ public final class NativeOverlayWindow {
 
         void observe() {
             if (observing) return;
+            if (!sessions().contains(this)) SESSIONS.add(new WeakReference<>(this));
             content.getViewTreeObserver().addOnGlobalLayoutListener(this);
             Activity activity = owner.get();
             if (activity instanceof FragmentActivity) {
@@ -100,6 +154,7 @@ public final class NativeOverlayWindow {
                     transparent(activity, content);
                     windowReady = true;
                 }
+                if (hiddenMenuDialogs > 0) hideMenu();
                 if (root.getId() == TWO_PANEL_ROOT) {
                     NativeCardTheme.transparentSurface(root);
                     clearTwoPanelSpacers(root);
@@ -114,6 +169,19 @@ public final class NativeOverlayWindow {
             } finally {
                 styling = false;
             }
+        }
+
+        void hideMenu() {
+            if (!windowReady || menuHidden) return;
+            originalAlpha = content.getAlpha();
+            menuHidden = true;
+            content.setAlpha(0f);
+        }
+
+        void restoreMenu() {
+            if (!menuHidden) return;
+            content.setAlpha(originalAlpha);
+            menuHidden = false;
         }
 
         private void clearTwoPanelSpacers(View root) {
@@ -153,6 +221,7 @@ public final class NativeOverlayWindow {
         @Override public void onViewAttachedToWindow(View view) { observe(); }
 
         @Override public void onViewDetachedFromWindow(View view) {
+            restoreMenu();
             if (content.getViewTreeObserver().isAlive())
                 content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             if (fragments != null) fragments.unregisterFragmentLifecycleCallbacks(this);
