@@ -56,7 +56,7 @@ final class ProjectorExtras {
         row.setSummary("Четыре угла и автокоррекция при включении и перемещении.");
         row.setOrder(300);
         row.setOnPreferenceClickListener(item -> {
-            new android.app.AlertDialog.Builder(context)
+            android.app.AlertDialog confirmation = new android.app.AlertDialog.Builder(context)
                     .setTitle("Сбросить коррекцию?")
                     .setMessage("Четыре угла будут сброшены. Автокоррекция при включении и перемещении будет выключена.")
                     .setNegativeButton(android.R.string.cancel, null)
@@ -70,6 +70,7 @@ final class ProjectorExtras {
                         feedback(context, message);
                         Log.i(TAG, "keystone reset result=" + result);
                     }).show();
+            NativeCardTheme.styleDialog(confirmation);
             return true;
         });
         parent.addPreference(row);

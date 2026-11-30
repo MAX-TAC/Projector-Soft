@@ -1,0 +1,358 @@
+package dev.projectorsoft.tvsettings;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.content.res.TypedArray;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.graphics.drawable.VectorDrawable;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.CheckedTextView;
+import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.Space;
+import android.widget.Switch;
+import android.widget.TextView;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+/** Presentation only: retains every preference, listener, checked value and navigation target. */
+final class NativeCardTheme {
+    static final int PANEL_RADIUS_DP = 24;
+    static final int PANEL_INSET_DP = 24;
+    static final int ROW_RADIUS_DP = 14;
+    // Private View tag keys use a namespace outside the stock 0x7f resource IDs.
+    private static final int PANEL_TAG = 0x7e0d0801;
+    private static final int ROW_TAG = 0x7e0d0802;
+    private static final int TEXT_TAG = 0x7e0d0803;
+    private static final int LIST_TAG = 0x7e0d0804;
+    private static final Typeface REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
+    private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    private static final int[] DISABLED = {-android.R.attr.state_enabled};
+    private static final int[] FOCUSED = {android.R.attr.state_focused};
+    private static final int[] SELECTED = {android.R.attr.state_selected};
+    private static final int[] PRESSED = {android.R.attr.state_pressed};
+    private static final int[] CHECKED = {android.R.attr.state_checked};
+    private static final int[] NORMAL = {};
+
+    private NativeCardTheme() {}
+
+    static int dp(Context context, int value) {
+        return Math.round(context.getResources().getDisplayMetrics().density * value);
+    }
+
+    static int resourceId(Context context, String name) {
+        int id = context.getResources().getIdentifier(name, "id", "com.android.tv.settings");
+        return id != 0 ? id : context.getResources().getIdentifier(name, "id", context.getPackageName());
+    }
+
+    static final class Palette {
+        final int surface, text, secondary, accent, card;
+        final ColorStateList primaryText, secondaryText, controls;
+
+        Palette(int surface, int text, int secondary, int accent) {
+            this.surface = surface;
+            this.text = text;
+            this.secondary = secondary;
+            this.accent = accent;
+            card = blend(surface, text, .075f);
+            primaryText = rowText(text);
+            secondaryText = rowText(secondary);
+            controls = new ColorStateList(new int[][]{DISABLED, CHECKED, NORMAL},
+                    new int[]{blend(surface, secondary, .45f), accent, secondary});
+        }
+
+        private ColorStateList rowText(int normal) {
+            return new ColorStateList(new int[][]{DISABLED, FOCUSED, SELECTED, PRESSED, NORMAL},
+                    new int[]{blend(surface, normal, .45f), surface, surface, surface, normal});
+        }
+
+        GradientDrawable panel(Context context) {
+            return shape(surface, dp(context, PANEL_RADIUS_DP));
+        }
+
+        Drawable row(Context context) {
+            StateListDrawable states = new StateListDrawable();
+            states.addState(DISABLED, shape(card, dp(context, ROW_RADIUS_DP)));
+            states.addState(FOCUSED, shape(text, dp(context, ROW_RADIUS_DP)));
+            states.addState(SELECTED, shape(text, dp(context, ROW_RADIUS_DP)));
+            states.addState(PRESSED, shape(text, dp(context, ROW_RADIUS_DP)));
+            states.addState(NORMAL, shape(card, dp(context, ROW_RADIUS_DP)));
+            // Space between the drawn cards without changing adapter positions or hit targets.
+            return new InsetDrawable(states, 0, dp(context, 2), 0, dp(context, 2));
+        }
+    }
+
+    static Palette palette(Context context) {
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        boolean television = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION;
+        // The exact PackageInstaller uses these DeviceDefault alert-dialog parents.
+        // Resolve their attributes on this device, including the system resource overlays.
+        // values-television in the exact installer explicitly selects Light, including TV night mode.
+        Context installer = new ContextThemeWrapper(context, night && !television
+                ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
+        TypedArray values = installer.obtainStyledAttributes(new int[]{
+                android.R.attr.colorBackgroundFloating, android.R.attr.colorBackground,
+                android.R.attr.textColorPrimary, android.R.attr.textColorSecondary,
+                android.R.attr.colorAccent});
+        try {
+            int background = values.getColor(1, night ? Color.DKGRAY : Color.WHITE);
+            int surface = values.getColor(0, background);
+            int text = values.getColor(2, night ? Color.WHITE : Color.BLACK);
+            int secondary = values.getColor(3, blend(surface, text, .7f));
+            return new Palette(surface, text, secondary, values.getColor(4, text));
+        } finally {
+            values.recycle();
+        }
+    }
+
+    private static GradientDrawable shape(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(radius);
+        return shape;
+    }
+
+    private static int blend(int background, int foreground, float amount) {
+        return Color.rgb(Math.round(Color.red(background) * (1 - amount) + Color.red(foreground) * amount),
+                Math.round(Color.green(background) * (1 - amount) + Color.green(foreground) * amount),
+                Math.round(Color.blue(background) * (1 - amount) + Color.blue(foreground) * amount));
+    }
+
+    static boolean isPaneHost(View view) {
+        return view != null && "com.android.tv.twopanelsettings.TwoPanelSettingsFrameLayout".equals(view.getClass().getName());
+    }
+
+    static void preparePaneHost(ViewGroup host) {
+        if (host.getTag(PANEL_TAG) != null) return;
+        host.setBackgroundColor(Color.TRANSPARENT);
+        int end = Math.min(dp(host.getContext(), PANEL_INSET_DP), host.getPaddingStart() + host.getPaddingEnd());
+        int start = host.getPaddingStart() + host.getPaddingEnd() - end;
+        // Preserve the exact pane width AND the sum of its horizontal paddings.
+        // The stock navigator computes scrolling from these pane dimensions.
+        host.setPaddingRelative(start, 0, end, 0);
+        host.setTag(PANEL_TAG, Boolean.TRUE);
+    }
+
+    static void panel(View view, Palette palette) {
+        if (view.getTag(PANEL_TAG) != null) return;
+        Context context = view.getContext();
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
+            margin.topMargin = dp(context, PANEL_INSET_DP);
+            margin.bottomMargin = dp(context, PANEL_INSET_DP);
+            if (!isPaneHost((View) view.getParent()) && params instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams) params;
+                int maximum = Math.max(0, context.getResources().getDisplayMetrics().widthPixels
+                        - dp(context, PANEL_INSET_DP * 2));
+                frame.width = Math.min(dp(context, 380), maximum);
+                frame.gravity = Gravity.END;
+                frame.setMarginStart(dp(context, PANEL_INSET_DP));
+                frame.setMarginEnd(dp(context, PANEL_INSET_DP));
+            }
+            view.setLayoutParams(params);
+        }
+        view.setBackground(palette.panel(context));
+        view.setClipToOutline(true);
+        view.setElevation(dp(context, 2));
+        view.setTag(PANEL_TAG, Boolean.TRUE);
+        int header = resourceId(context, "decor_title_container");
+        View titleFrame = header == 0 ? null : view.findViewById(header);
+        if (titleFrame != null) {
+            titleFrame.setBackgroundColor(Color.TRANSPARENT);
+            titleFrame.setElevation(0);
+            titleFrame.setPaddingRelative(dp(context, 20), dp(context, 14), dp(context, 20), dp(context, 8));
+        }
+        int titleId = resourceId(context, "decor_title");
+        View title = titleId == 0 ? null : view.findViewById(titleId);
+        if (title instanceof TextView) {
+            TextView label = (TextView) title;
+            label.setTypeface(MEDIUM);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+            label.setTextColor(palette.text);
+            label.setPadding(0, 0, 0, 0);
+            label.setSingleLine(false);
+            label.setMaxLines(3);
+        }
+    }
+
+    static void list(RecyclerView list, Palette palette) {
+        if (list.getTag(LIST_TAG) == null) {
+            list.setTag(LIST_TAG, Boolean.TRUE);
+            list.setBackgroundColor(Color.TRANSPARENT);
+            list.setPaddingRelative(dp(list.getContext(), 12), dp(list.getContext(), 4),
+                    dp(list.getContext(), 12), dp(list.getContext(), 12));
+            list.setClipToPadding(false);
+            list.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+                @Override public void onChildViewAttachedToWindow(View view) { row(list, view, palette); }
+                @Override public void onChildViewDetachedFromWindow(View view) {}
+            });
+        }
+        for (int i = 0; i < list.getChildCount(); i++) row(list, list.getChildAt(i), palette);
+    }
+
+    private static boolean category(RecyclerView list, View row) {
+        int position = list.getChildAdapterPosition(row);
+        if (position >= 0 && list.getAdapter() instanceof PreferenceGroupAdapter) {
+            return ((PreferenceGroupAdapter) list.getAdapter()).getItem(position) instanceof PreferenceCategory;
+        }
+        return false;
+    }
+
+    private static final class RowStyle {
+        final boolean category, empty;
+        final Drawable background;
+        RowStyle(boolean category, boolean empty, Drawable background) {
+            this.category = category; this.empty = empty; this.background = background;
+        }
+    }
+
+    private static boolean labelMatches(View row, Palette palette, boolean category) {
+        TextView title = row.findViewById(android.R.id.title);
+        return title == null || (title.getTextColors().getDefaultColor() == (category ? palette.accent : palette.text)
+                && MEDIUM.equals(title.getTypeface()));
+    }
+
+    static void row(RecyclerView list, View row, Palette palette) {
+        boolean category = category(list, row);
+        int position = list.getChildAdapterPosition(row);
+        boolean empty = category && TextUtils.isEmpty(((PreferenceGroupAdapter) list.getAdapter()).getItem(position).getTitle());
+        Object previous = row.getTag(ROW_TAG);
+        if (previous instanceof RowStyle && ((RowStyle) previous).category == category
+                && ((RowStyle) previous).empty == empty
+                && ((RowStyle) previous).background == row.getBackground() && labelMatches(row, palette, category)) return;
+        Context context = row.getContext();
+        Drawable background = category ? null : palette.row(context);
+        row.setTag(ROW_TAG, new RowStyle(category, empty, background));
+        row.setBackground(background);
+        row.setPaddingRelative(dp(context, empty ? 0 : 14), dp(context, empty ? 0 : category ? 10 : 6),
+                dp(context, empty ? 0 : 14), dp(context, empty ? 0 : 6));
+        row.setMinimumHeight(dp(context, empty ? 0 : category ? 32 : 44));
+        styleRowContents(row, palette, category);
+    }
+
+    private static void styleRowContents(View view, Palette palette, boolean category) {
+        if (view instanceof Space) {
+            ViewGroup.LayoutParams space = view.getLayoutParams();
+            if (space != null && space.height > 0) { space.height = 0; view.setLayoutParams(space); }
+        } else if (view instanceof Switch) {
+            Switch toggle = (Switch) view;
+            toggle.setThumbTintList(palette.controls);
+            toggle.setTrackTintList(palette.controls);
+        } else if (view instanceof SwitchCompat) {
+            SwitchCompat toggle = (SwitchCompat) view;
+            toggle.setThumbTintList(palette.controls);
+            toggle.setTrackTintList(palette.controls);
+        } else if (view instanceof CompoundButton) {
+            ((CompoundButton) view).setButtonTintList(palette.controls);
+        } else if (view instanceof TextView && !(view instanceof EditText)) {
+            TextView label = (TextView) view;
+            boolean summary = view.getId() == android.R.id.summary;
+            label.setTypeface(summary ? REGULAR : MEDIUM);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, category ? 14 : summary ? 14 : 18);
+            label.setSingleLine(false);
+            label.setMaxLines(summary ? 5 : 3);
+            label.setTextColor(category ? ColorStateList.valueOf(palette.accent)
+                    : summary ? palette.secondaryText : palette.primaryText);
+            if (!category && label.getTag(ROW_TAG) == null && !(label instanceof CheckedTextView))
+                label.setDuplicateParentStateEnabled(true);
+            if (label instanceof CheckedTextView) ((CheckedTextView) label).setCheckMarkTintList(palette.controls);
+        } else if (view instanceof ImageView) {
+            ImageView icon = (ImageView) view;
+            Drawable image = icon.getDrawable();
+            // Preserve full-color app/device artwork. Only recolor existing tintable/outline icons.
+            if (image instanceof VectorDrawable || icon.getImageTintList() != null || (image != null
+                    && image.getClass().getName().contains("StockMainSettingsMenu$MenuIcon"))) {
+                icon.setImageTintList(palette.primaryText);
+                icon.setDuplicateParentStateEnabled(true);
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            // Only structural descendants inherit the row focus. Checkable widgets retain their OWN states.
+            if (!category && view.getTag(ROW_TAG) == null) group.setDuplicateParentStateEnabled(true);
+            for (int i = 0; i < group.getChildCount(); i++) styleRowContents(group.getChildAt(i), palette, category);
+        }
+    }
+
+    static void scan(View view, Palette palette) {
+        scan(view, palette, resourceId(view.getContext(), "main_frame"));
+    }
+
+    private static void scan(View view, Palette palette, int frameId) {
+        if (view instanceof RecyclerView) {
+            list((RecyclerView) view, palette);
+            return;
+        }
+        if (frameId != 0 && view.getId() == frameId) panel(view, palette);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            if (isPaneHost(group)) preparePaneHost(group);
+            for (int i = 0; i < group.getChildCount(); i++) scan(group.getChildAt(i), palette, frameId);
+        }
+    }
+
+    static void styleDialog(Dialog dialog) {
+        if (dialog == null || dialog.getWindow() == null) return;
+        Window window = dialog.getWindow();
+        Palette palette = palette(dialog.getContext());
+        window.setBackgroundDrawable(palette.panel(dialog.getContext()));
+        View content = window.findViewById(android.R.id.content);
+        if (content != null) {
+            content.setClipToOutline(true);
+            content.setBackground(palette.panel(dialog.getContext()));
+            dialogContents(content, palette);
+        }
+    }
+
+    private static void dialogContents(View view, Palette palette) {
+        if (view.getTag(TEXT_TAG) == null) {
+            view.setTag(TEXT_TAG, Boolean.TRUE);
+            if (view instanceof TextView) {
+                TextView label = (TextView) view;
+                label.setTypeface(view.getId() == android.R.id.title ? MEDIUM : REGULAR);
+                label.setTextColor(view instanceof Button ? palette.accent : palette.text);
+                if (view instanceof EditText) {
+                    label.setHintTextColor(palette.secondary);
+                    view.setBackgroundTintList(palette.controls);
+                }
+                if (view instanceof CompoundButton) ((CompoundButton) view).setButtonTintList(palette.controls);
+            }
+            if ((view instanceof android.widget.LinearLayout || view instanceof FrameLayout)
+                    && view.getId() != android.R.id.content) {
+                view.setBackgroundColor(Color.TRANSPARENT);
+            }
+            if (view instanceof ProgressBar) {
+                ((ProgressBar) view).setProgressTintList(ColorStateList.valueOf(palette.accent));
+                ((ProgressBar) view).setProgressBackgroundTintList(ColorStateList.valueOf(palette.card));
+            }
+        }
+        if (view instanceof RecyclerView) list((RecyclerView) view, palette);
+        else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) dialogContents(group.getChildAt(i), palette);
+        }
+    }
+}

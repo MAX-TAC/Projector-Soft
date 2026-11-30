@@ -45,7 +45,7 @@ final class NativeMediaRoutePicker {
             for (NativeMediaRouteBridge.Output output : outputs) {
                 entries.add(output.label);
             }
-            new AlertDialog.Builder(context)
+            AlertDialog picker = new AlertDialog.Builder(context)
                     .setTitle("Устройство вывода звука")
                     .setItems(entries.toArray(new CharSequence[0]), (dialog, which) -> {
                         NativeMediaRouteBridge.Output target =
@@ -54,6 +54,7 @@ final class NativeMediaRoutePicker {
                     })
                     .setNegativeButton("Закрыть", null)
                     .show();
+            NativeCardTheme.styleDialog(picker);
         } catch (Exception | LinkageError unavailable) {
             Log.w(TAG, "System MEDIA routing API unavailable", unavailable);
             Toast.makeText(context, "Переключение недоступно: проверьте разрешение "
@@ -127,6 +128,7 @@ final class NativeMediaRoutePicker {
         void open() {
             if (active != null) return;
             dialog.show();
+            NativeCardTheme.styleDialog(dialog);
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
             active = this;
             startedAt = SystemClock.uptimeMillis();

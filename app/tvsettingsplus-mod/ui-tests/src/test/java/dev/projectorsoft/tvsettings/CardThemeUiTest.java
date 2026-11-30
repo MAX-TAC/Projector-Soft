@@ -1,0 +1,295 @@
+package dev.projectorsoft.tvsettings;
+
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.os.Bundle;
+import android.os.Looper;
+import android.provider.Settings;
+import android.view.ContextThemeWrapper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CompoundButton;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.fragment.app.FragmentActivity;
+import androidx.leanback.preference.LeanbackPreferenceFragmentCompat;
+import androidx.preference.ListPreference;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
+import androidx.preference.SwitchPreference;
+import androidx.recyclerview.widget.RecyclerView;
+import com.android.tv.settings.MainFragment;
+import com.android.tv.settings.MainSettings;
+import com.android.tv.twopanelsettings.TwoPanelSettingsFrameLayout;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowValueAnimator;
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=33, qualifiers="w960dp-h540dp-land-television-xhdpi")
+public class CardThemeUiTest {
+    private static void layout(Activity activity) {
+        View decor = activity.getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 1920, 1080);
+        decor.getViewTreeObserver().dispatchOnGlobalLayout();
+        shadowOf(Looper.getMainLooper()).idleFor(300, TimeUnit.MILLISECONDS);
+    }
+
+    private static View row(RecyclerView list, String title) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View view = list.getChildAt(i);
+            TextView label = view.findViewById(android.R.id.title);
+            if (label != null && title.contentEquals(label.getText())) return view;
+        }
+        throw new AssertionError("Visible row missing: " + title + "; children=" + list.getChildCount());
+    }
+
+    private static CompoundButton checkable(View view) {
+        if (view instanceof CompoundButton) return (CompoundButton) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                CompoundButton found = checkable(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    @Test public void realMainSettingsRetainsNineRoutesWithCardsAndOnlySettingsTitle() {
+        MainSettings activity = Robolectric.buildActivity(MainSettings.class).setup().visible().get();
+        MainFragment fragment = (MainFragment) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        layout(activity);
+        NativeCardTheme.list(fragment.getListView(), NativeCardTheme.palette(activity));
+        assertEquals("Настройки", fragment.getPreferenceScreen().getTitle());
+        PreferenceCategory category = fragment.findPreference(StockMainSettingsMenu.CATEGORY);
+        assertEquals(9, category.getPreferenceCount());
+        for (int i = 0; i < 9; i++) {
+            assertEquals(NativePage.ROOT.get(i).title, category.getPreference(i).getTitle());
+            assertEquals(NativePage.ROOT.get(i).fragment, category.getPreference(i).getFragment());
+        }
+        View network = row(fragment.getListView(), "Wi-Fi и сеть");
+        assertTrue(network.getBackground() instanceof InsetDrawable);
+        TextView title = network.findViewById(android.R.id.title);
+        assertEquals(Typeface.create("sans-serif-medium", Typeface.NORMAL), title.getTypeface());
+        View heading = activity.findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
+        assertEquals("Настройки", ((TextView) heading).getText());
+        assertFalse(allText(fragment.getView()).contains("FlixTone"));
+        assertFalse(allText(fragment.getView()).contains("D11"));
+        assertFalse(allText(fragment.getView()).contains("Назад"));
+        // An untitled grouping row must not acquire a new blank heading from card styling.
+        View group = fragment.getListView().findViewHolderForAdapterPosition(0).itemView;
+        assertEquals(0, group.getMinimumHeight());
+        assertEquals(0, group.getPaddingTop());
+    }
+
+    private static String allText(View view) {
+        if (view == null) return "";
+        if (view instanceof TextView) return ((TextView) view).getText().toString();
+        StringBuilder result = new StringBuilder();
+        if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++)
+            result.append(allText(((ViewGroup) view).getChildAt(i))).append('\n');
+        return result.toString();
+    }
+
+    @Test public void paneInsetsKeepExactNavigatorWidthAndAreIdempotent() {
+        Activity context = Robolectric.buildActivity(Activity.class).setup().get();
+        TwoPanelSettingsFrameLayout host = new TwoPanelSettingsFrameLayout(context);
+        host.setLayoutParams(new LinearLayout.LayoutParams(1008, ViewGroup.LayoutParams.MATCH_PARENT));
+        host.setPaddingRelative(104, 0, 224, 0);
+        LinearLayout panel = new LinearLayout(context);
+        host.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+        int sum = host.getPaddingStart() + host.getPaddingEnd();
+        NativeCardTheme.preparePaneHost(host);
+        NativeCardTheme.panel(panel, NativeCardTheme.palette(context));
+        assertEquals(1008, host.getLayoutParams().width);
+        assertEquals(sum, host.getPaddingStart() + host.getPaddingEnd());
+        assertEquals(NativeCardTheme.dp(context, 24), host.getPaddingEnd());
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) panel.getLayoutParams();
+        assertEquals(-1, params.width);
+        assertEquals(NativeCardTheme.dp(context, 24), params.topMargin);
+        assertEquals(NativeCardTheme.dp(context, 24), params.bottomMargin);
+        assertTrue(panel.getClipToOutline());
+        assertTrue(panel.getBackground() instanceof GradientDrawable);
+        Object original = panel.getBackground();
+        NativeCardTheme.preparePaneHost(host);
+        NativeCardTheme.panel(panel, NativeCardTheme.palette(context));
+        assertSame(original, panel.getBackground());
+        assertEquals(sum, host.getPaddingStart() + host.getPaddingEnd());
+    }
+
+    public static final class MenuActivity extends FragmentActivity {
+        @Override protected void onCreate(Bundle state) {
+            setTheme(androidx.leanback.R.style.Theme_Leanback);
+            super.onCreate(state);
+            NativeOverlayWindow.apply(this);
+            getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new Menu()).commitNow();
+        }
+    }
+
+    public static final class Menu extends LeanbackPreferenceFragmentCompat {
+        final AtomicInteger writes = new AtomicInteger();
+        SwitchPreference toggle;
+        Preference disabled;
+        @Override public void onCreatePreferences(Bundle state, String key) {
+            PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(requireContext());
+            screen.setTitle("Тест настроек");
+            setPreferenceScreen(screen);
+            PreferenceCategory category = new PreferenceCategory(requireContext());
+            category.setTitle("Группа");
+            screen.addPreference(category);
+            toggle = new SwitchPreference(requireContext());
+            toggle.setTitle("Переключатель");
+            toggle.setPersistent(false);
+            toggle.setChecked(true);
+            toggle.setOnPreferenceChangeListener((item, next) -> { writes.incrementAndGet(); return true; });
+            category.addPreference(toggle);
+            disabled = new Preference(requireContext());
+            disabled.setTitle("Недоступное значение");
+            disabled.setEnabled(false);
+            category.addPreference(disabled);
+            ListPreference options = new ListPreference(requireContext());
+            options.setTitle("Длинное название параметра для проверки переноса строк");
+            options.setEntries(new String[]{"Первый", "Второй"});
+            options.setEntryValues(new String[]{"1", "2"});
+            options.setPersistent(false);
+            options.setValue("1");
+            category.addPreference(options);
+        }
+    }
+
+    @Test public void stylingPreservesCheckedStateDisabledStateAndActualChangeListener() {
+        MenuActivity activity = Robolectric.buildActivity(MenuActivity.class).setup().visible().get();
+        layout(activity);
+        Menu fragment = (Menu) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        Preference.OnPreferenceChangeListener listener = fragment.toggle.getOnPreferenceChangeListener();
+        NativeCardTheme.Palette palette = NativeCardTheme.palette(activity);
+        NativeCardTheme.list(fragment.getListView(), palette);
+        View row = row(fragment.getListView(), "Переключатель");
+        CompoundButton widget = checkable(row);
+        assertNotNull(widget);
+        assertTrue(widget.isChecked());
+        assertFalse(widget.isDuplicateParentStateEnabled());
+        assertTrue(fragment.toggle.isChecked());
+        assertFalse(fragment.disabled.isEnabled());
+        assertEquals(0, fragment.writes.get());
+        assertSame(listener, fragment.toggle.getOnPreferenceChangeListener());
+        assertTrue(row.performClick());
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, fragment.writes.get());
+        assertFalse(fragment.toggle.isChecked());
+        TextView label = row.findViewById(android.R.id.title);
+        assertEquals(palette.surface, label.getTextColors().getColorForState(
+                new int[]{android.R.attr.state_enabled, android.R.attr.state_focused}, Color.MAGENTA));
+    }
+
+    @Test public void adapterRebindAndNewRowKeepTheirValuesAndCardStyling() {
+        MenuActivity activity = Robolectric.buildActivity(MenuActivity.class).setup().visible().get();
+        layout(activity);
+        Menu fragment = (Menu) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        RecyclerView list = fragment.getListView();
+        View view = row(list, "Переключатель");
+        int position = list.getChildAdapterPosition(view);
+        PreferenceGroupAdapter adapter = (PreferenceGroupAdapter) list.getAdapter();
+        PreferenceViewHolder holder = (PreferenceViewHolder) list.getChildViewHolder(view);
+        fragment.toggle.setSummary("Обновлено извне");
+        adapter.onBindViewHolder(holder, position);
+        NativeCardTheme.list(list, NativeCardTheme.palette(activity));
+        assertTrue(view.getBackground() instanceof InsetDrawable);
+        assertEquals("Обновлено извне", ((TextView) view.findViewById(android.R.id.summary)).getText());
+        assertTrue(fragment.toggle.isChecked());
+        Preference extra = new Preference(activity);
+        extra.setTitle("Новое устройство");
+        fragment.getPreferenceScreen().addPreference(extra);
+        layout(activity);
+        NativeCardTheme.list(list, NativeCardTheme.palette(activity));
+        assertTrue(row(list, "Новое устройство").getBackground() instanceof InsetDrawable);
+        assertEquals(0, fragment.writes.get());
+    }
+
+    @Test public void dialogKeepsItsConfirmationCallbackAndCanCloseNormally() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        AtomicInteger confirmations = new AtomicInteger();
+        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Подтверждение")
+                .setMessage("Сообщение").setNegativeButton("Отмена", null)
+                .setPositiveButton("Продолжить", (item, which) -> confirmations.incrementAndGet()).show();
+        NativeCardTheme.styleDialog(dialog);
+        assertTrue(dialog.getWindow().getDecorView().getBackground() instanceof GradientDrawable);
+        assertEquals(0, confirmations.get());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, confirmations.get());
+        assertFalse(dialog.isShowing());
+    }
+
+    @Test public void televisionPaletteMatchesExactInstallerLightThemeEvenInNightMode() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Configuration config = new Configuration(activity.getResources().getConfiguration());
+        config.uiMode = Configuration.UI_MODE_TYPE_TELEVISION | Configuration.UI_MODE_NIGHT_YES;
+        Context context = activity.createConfigurationContext(config);
+        NativeCardTheme.Palette palette = NativeCardTheme.palette(context);
+        Context installer = new ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
+        android.content.res.TypedArray expected = installer.obtainStyledAttributes(new int[]{android.R.attr.colorAccent});
+        assertEquals(expected.getColor(0, Color.MAGENTA), palette.accent);
+        expected.recycle();
+    }
+
+    @Test public void openingUses190msOnceAndDoesNotWriteSystemSettings() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout content = activity.findViewById(android.R.id.content);
+        FrameLayout root = new FrameLayout(activity);
+        root.setId(NativeOverlayWindow.TWO_PANEL_ROOT);
+        content.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        String baseline = Settings.Global.getString(activity.getContentResolver(), "animator_duration_scale");
+        NativeOverlayWindow.apply(activity);
+        layout(activity);
+        assertEquals(190, root.animate().getDuration());
+        assertEquals(0f, root.getTranslationX(), .1f);
+        assertEquals(1f, root.getAlpha(), .01f);
+        NativeOverlayWindow.apply(activity);
+        root.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals(0f, root.getTranslationX(), .1f);
+        assertEquals(baseline, Settings.Global.getString(activity.getContentResolver(), "animator_duration_scale"));
+        assertEquals(Color.TRANSPARENT, ((ColorDrawable) root.getBackground()).getColor());
+    }
+
+    @Implements(ValueAnimator.class)
+    public static final class DisabledAnimations extends ShadowValueAnimator {
+        @Implementation public static boolean areAnimatorsEnabled() { return false; }
+    }
+
+    @Test @Config(shadows=DisabledAnimations.class)
+    public void disabledAnimationsKeepThePanelImmediatelyVisible() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        root.setId(NativeOverlayWindow.TWO_PANEL_ROOT);
+        ((FrameLayout) activity.findViewById(android.R.id.content)).addView(root);
+        NativeOverlayWindow.apply(activity);
+        layout(activity);
+        assertEquals(0f, root.getTranslationX(), .1f);
+        assertEquals(1f, root.getAlpha(), .01f);
+    }
+}

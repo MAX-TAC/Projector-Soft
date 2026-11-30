@@ -10,6 +10,7 @@ BASE = 'smali_classes13/com/android/tv/settings/'
 ROOT = BASE + 'MainFragment.smali'
 AUX = BASE + 'SuggestionQuickSettingPrefsContainer.smali'
 ACCESSORIES = BASE + 'accessories/AccessoriesFragment.smali'
+ACTIVITY = BASE + 'TvSettingsActivity.smali'
 BLUETOOTH = 'Ldev/projectorsoft/tvsettings/NativeBluetoothPage;'
 BRIDGE = 'Ldev/projectorsoft/tvsettings/StockMainSettingsMenu;'
 FRAGMENT = 'Landroidx/preference/PreferenceFragmentCompat;'
@@ -71,14 +72,29 @@ def bluetooth_rows(code):
     return code.replace(get_screen, f'    invoke-static {{p0}}, {BLUETOOTH}->deviceRows({FRAGMENT}){GROUP}')
 
 
+def activity_cards(code):
+    super_create = '    invoke-super {p0, p1}, Landroidx/fragment/app/FragmentActivity;->onCreate(Landroid/os/Bundle;)V'
+    enter = '    const/high16 v0, 0x10b0000'
+    leave = '    const v2, 0x10b0001'
+    for anchor in (super_create, enter, leave):
+        assert_once(code, anchor)
+    # Presentation hook observes the original hierarchy; no preference or navigation callback is replaced.
+    code = code.replace(super_create, super_create + '\n\n    invoke-static {p0}, '
+                        'Ldev/projectorsoft/tvsettings/NativeOverlayWindow;->apply(Landroid/app/Activity;)V')
+    # The card container owns the single 190 ms entry; avoid the stock second fade.
+    return code.replace(enter, '    const/4 v0, 0x0').replace(leave, '    const/4 v2, 0x0')
+
+
 def modified_files(decoded):
     root = (decoded / ROOT).read_text(encoding='utf-8')
     aux = (decoded / AUX).read_text(encoding='utf-8')
     bt = (decoded / ACCESSORIES).read_text(encoding='utf-8')
-    if BRIDGE in root or BRIDGE in aux or BLUETOOTH in bt:
+    activity = (decoded / ACTIVITY).read_text(encoding='utf-8')
+    if BRIDGE in root or BRIDGE in aux or BLUETOOTH in bt or 'NativeOverlayWindow;' in activity:
         raise ValueError('Original stock root already patched')
     return {
         ROOT: edit(root, VIEW, root_view),
+        ACTIVITY: edit(activity, 'onCreate(Landroid/os/Bundle;)V', activity_cards),
         ACCESSORIES: edit(bt, 'updateAccessories()V', bluetooth_rows),
         AUX: edit(edit(aux, 'showQuickSettings()V', lambda code: auxiliary(code, 'quick_settings', 3)),
                   'onSuggestionReady(Ljava/util/List;)V', lambda code: auxiliary(code, 'suggestions', 1)),

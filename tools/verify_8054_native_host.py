@@ -34,6 +34,15 @@ required = {
     'com/android/tv/twopanelsettings/TwoPanelSettingsFragment': [
         'onCreatePreviewFragment(Landroidx/fragment/app/Fragment;Landroidx/preference/Preference;)Landroidx/fragment/app/Fragment;',
         'onPreferenceStartFragment(Landroidx/preference/PreferenceFragmentCompat;Landroidx/preference/Preference;)Z'],
+    'com/android/tv/twopanelsettings/TwoPanelSettingsFrameLayout': [
+        '.super Landroid/widget/FrameLayout;', '<init>(Landroid/content/Context;)V'],
+    'androidx/preference/PreferenceGroupAdapter': ['getItem(I)Landroidx/preference/Preference;'],
+    'androidx/recyclerview/widget/RecyclerView': [
+        'getChildAdapterPosition(Landroid/view/View;)I',
+        'addOnChildAttachStateChangeListener(Landroidx/recyclerview/widget/RecyclerView$OnChildAttachStateChangeListener;)V'],
+    'androidx/fragment/app/FragmentManager': [
+        'registerFragmentLifecycleCallbacks(Landroidx/fragment/app/FragmentManager$FragmentLifecycleCallbacks;Z)V',
+        'unregisterFragmentLifecycleCallbacks(Landroidx/fragment/app/FragmentManager$FragmentLifecycleCallbacks;)V'],
 }
 for name, invariants in required.items():
     code=stock(name)

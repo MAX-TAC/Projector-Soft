@@ -454,6 +454,7 @@ final class NativePicturePanel {
             // unlike the original compact color-temperature control.
             window.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
             dialog.show();
+            NativeCardTheme.styleDialog(dialog);
             int displayWidth = host.requireActivity().getResources()
                     .getDisplayMetrics().widthPixels;
             int dp = Math.round(host.requireActivity().getResources()
