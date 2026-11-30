@@ -656,7 +656,9 @@ public class UnifiedMenuUiTest {
         assertSame(processing, screen.getPreference(0));
         assertSame(color, screen.getPreference(1));
         assertSame(video, screen.getPreference(2));
-        assertEquals(4, processing.getPreferenceCount());
+        assertEquals(3, processing.getPreferenceCount());
+        assertNotNull(processing.findPreference("projectorsoft_extras_aisr"));
+        assertNull(screen.findPreference("projectorsoft_extras_live_tone"));
         assertEquals("projectorsoft_picture_read_picture_list_hdr",
                 processing.getPreference(0).getKey());
         assertEquals("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect",
