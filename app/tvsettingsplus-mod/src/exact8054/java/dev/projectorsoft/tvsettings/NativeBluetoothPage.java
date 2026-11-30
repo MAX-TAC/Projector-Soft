@@ -1,7 +1,6 @@
 package dev.projectorsoft.tvsettings;
 
 import android.Manifest;
-import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
@@ -29,8 +28,6 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
     static final String SWITCH = "projectorsoft_bluetooth";
     static final String BONDED = "projectorsoft_bonded_devices";
     static final String ADD = "add_accessory";
-    static final String WARNING = "Отключение Bluetooth может разорвать соединение с пультом управления "
-            + "и подключёнными аудиоустройствами. Продолжить?";
     private static final String TAG = "TvSettingsPlusMOD";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -147,19 +144,8 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
             if (adapter == null || !mayChange(requireContext())) {
                 refreshToggle("Изменение Bluetooth недоступно");
             } else if (!enable && adapter.getState() == BluetoothAdapter.STATE_ON) {
-                AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                        .setTitle("Отключить Bluetooth?")
-                        .setMessage(WARNING)
-                        .setView(independentControl())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setPositiveButton("Отключить", (item, which) -> disableNow())
-                        .create();
-                dialog.show();
-                android.widget.CheckBox checkbox = dialog.findViewById(android.R.id.checkbox);
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-                checkbox.setOnCheckedChangeListener((button, checked) ->
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(checked));
-                refreshToggle(null);
+                // The owner's 8054 remote retains its independent IR control path.
+                disableNow();
             } else if (enable && adapter.getState() == BluetoothAdapter.STATE_OFF) {
                 enabling = adapter.enable();
                 if (enabling) handler.postDelayed(enableTimeout, 15000);
@@ -169,13 +155,6 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
             Log.w(TAG, "Bluetooth enable request refused", refused);
             refreshToggle("Изменение Bluetooth недоступно");
         }
-    }
-
-    private android.widget.CheckBox independentControl() {
-        android.widget.CheckBox checkbox = new android.widget.CheckBox(requireContext());
-        checkbox.setId(android.R.id.checkbox);
-        checkbox.setText("Есть проверенный ИК-пульт или USB-клавиатура для повторного включения Bluetooth");
-        return checkbox;
     }
 
     @SuppressWarnings("deprecation")

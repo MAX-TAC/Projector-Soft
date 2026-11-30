@@ -423,7 +423,7 @@ public class UnifiedMenuUiTest {
         assertEquals(3, screen.getPreferenceCount());
     }
 
-    @Test public void bluetoothRequiresConfirmationAndAnIndependentControlBeforeOff() {
+    @Test public void bluetoothSwitchesOffAndOnWithoutConfirmationAndRefreshesActualState() {
         android.app.Application app = org.robolectric.RuntimeEnvironment.getApplication();
         app.getApplicationInfo().flags |= android.content.pm.ApplicationInfo.FLAG_SYSTEM;
         shadowOf(app).grantPermissions(android.Manifest.permission.BLUETOOTH_CONNECT);
@@ -444,27 +444,49 @@ public class UnifiedMenuUiTest {
         lifecycle.pause().resume();
         assertTrue(toggle.isChecked());
         assertTrue(toggle.isEnabled());
+        android.app.AlertDialog previousDialog =
+                org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
         assertFalse(toggle.callChangeListener(false));
-        android.app.AlertDialog dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertTrue(shadowOf(dialog).getMessage().toString().contains(NativeBluetoothPage.WARNING));
-        assertTrue(toggle.isChecked());
-        assertEquals(android.bluetooth.BluetoothAdapter.STATE_ON, adapter.getState());
-        assertFalse(dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled());
-        android.widget.CheckBox checkbox = dialog.findViewById(android.R.id.checkbox);
-        assertNotNull(checkbox);
-        checkbox.performClick();
-        assertTrue(dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled());
-        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
-        assertEquals(android.bluetooth.BluetoothAdapter.STATE_ON, adapter.getState());
-        assertFalse(toggle.callChangeListener(false));
-        dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
-        android.widget.CheckBox confirmedControl = dialog.findViewById(android.R.id.checkbox);
-        confirmedControl.performClick();
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(adapter.getState() == android.bluetooth.BluetoothAdapter.STATE_OFF
                 || adapter.getState() == android.bluetooth.BluetoothAdapter.STATE_TURNING_OFF);
+        assertSame(previousDialog, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+
+        shadowOf(adapter).setState(android.bluetooth.BluetoothAdapter.STATE_OFF);
+        app.sendBroadcast(new Intent(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(toggle.isChecked());
+        assertTrue(toggle.isEnabled());
+        assertEquals("Выключен", toggle.getSummary());
+        assertFalse(toggle.callChangeListener(true));
+        assertTrue(adapter.getState() == android.bluetooth.BluetoothAdapter.STATE_ON
+                || adapter.getState() == android.bluetooth.BluetoothAdapter.STATE_TURNING_ON);
+        shadowOf(adapter).setState(android.bluetooth.BluetoothAdapter.STATE_ON);
+        lifecycle.pause().resume();
+        assertTrue(toggle.isChecked());
+        assertTrue(toggle.isEnabled());
+        assertEquals("Включён", toggle.getSummary());
+        assertSame(previousDialog, org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    @Test public void bluetoothPermissionLossDoesNotChangeAdapterOrInventOffState() {
+        android.app.Application app = org.robolectric.RuntimeEnvironment.getApplication();
+        app.getApplicationInfo().flags |= android.content.pm.ApplicationInfo.FLAG_SYSTEM;
+        shadowOf(app).grantPermissions(android.Manifest.permission.BLUETOOTH_CONNECT);
+        org.robolectric.shadows.ShadowSystemProperties.override("ro.rjpj.machine.id", "8054");
+        android.bluetooth.BluetoothAdapter adapter =
+                app.getSystemService(android.bluetooth.BluetoothManager.class).getAdapter();
+        shadowOf(adapter).setState(android.bluetooth.BluetoothAdapter.STATE_ON);
+        BluetoothSettingsActivity activity = Robolectric.buildActivity(BluetoothSettingsActivity.class).setup().get();
+        NativeBluetoothPage page = (NativeBluetoothPage) activity
+                .getSupportFragmentManager().findFragmentById(android.R.id.content);
+        SwitchPreference toggle = page.findPreference(NativeBluetoothPage.SWITCH);
+        shadowOf(app).denyPermissions(android.Manifest.permission.BLUETOOTH_CONNECT);
+        assertFalse(toggle.callChangeListener(false));
+        assertEquals(android.bluetooth.BluetoothAdapter.STATE_ON, adapter.getState());
+        assertTrue(toggle.isChecked());
+        assertFalse(toggle.isEnabled());
+        assertEquals("Изменение Bluetooth недоступно", toggle.getSummary());
     }
 
     @Test public void sourcesUsesRealHomeResolverAndHasNoDuplicatePortStatus() throws Exception {
