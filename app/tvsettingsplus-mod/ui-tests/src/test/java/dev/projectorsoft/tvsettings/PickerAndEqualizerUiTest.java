@@ -148,6 +148,9 @@ public class PickerAndEqualizerUiTest {
 
     @Test public void classicPreferenceDialogAlsoHasItsNameAndCenteredHeading() {
         start();
+        // AppCompat alerts need AppCompat's dialog layout attributes; the TV-only
+        // Leanback host used by the other tests deliberately does not provide them.
+        activity.setTheme(androidx.appcompat.R.style.Theme_AppCompat);
         androidx.preference.ListPreferenceDialogFragmentCompat dialog =
                 androidx.preference.ListPreferenceDialogFragmentCompat.newInstance("picker_1");
         dialog.setTargetFragment(page(), 0);
