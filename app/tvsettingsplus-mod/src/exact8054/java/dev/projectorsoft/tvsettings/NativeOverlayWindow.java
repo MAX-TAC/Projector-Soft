@@ -204,7 +204,9 @@ public final class NativeOverlayWindow {
                     NativeCardTheme.transparentSurface(root);
                     clearTwoPanelSpacers(root);
                 }
-                NativeCardTheme.scan(root, palette);
+                // A picker can coexist with the previous page during navigation.
+                // Style each recognized menu frame, not only findViewById's first match.
+                NativeCardTheme.scan(content, palette);
                 if (!opened && root.getWidth() > 0) {
                     opened = true;
                     open(root);

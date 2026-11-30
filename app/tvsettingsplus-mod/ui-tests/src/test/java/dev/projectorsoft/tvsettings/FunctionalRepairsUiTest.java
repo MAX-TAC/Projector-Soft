@@ -16,12 +16,34 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.shadows.ShadowSettings;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 33)
+@Config(sdk = 33, shadows = FunctionalRepairsUiTest.SerializedGlobal.class)
 public class FunctionalRepairsUiTest {
+    /** Android Settings stores strings even for putInt. Robolectric4.14's default
+     * ShadowGlobal keeps Java types separately and makes putInt invisible to getString. */
+    @Implements(Settings.Global.class)
+    public static class SerializedGlobal extends ShadowSettings.ShadowGlobal {
+        @Implementation protected static boolean putInt(android.content.ContentResolver resolver,
+                String key, int value) {
+            return Settings.Global.putString(resolver, key, String.valueOf(value));
+        }
+        @Implementation protected static int getInt(android.content.ContentResolver resolver,
+                String key, int fallback) {
+            try { return Integer.parseInt(Settings.Global.getString(resolver, key)); }
+            catch (NumberFormatException missing) { return fallback; }
+        }
+        @Implementation protected static int getInt(android.content.ContentResolver resolver,
+                String key) throws Settings.SettingNotFoundException {
+            try { return Integer.parseInt(Settings.Global.getString(resolver, key)); }
+            catch (NumberFormatException missing) { throw new Settings.SettingNotFoundException(key); }
+        }
+    }
     private PreferenceScreen screen(Context context) {
         return new PreferenceManager(context).createPreferenceScreen(context);
     }
