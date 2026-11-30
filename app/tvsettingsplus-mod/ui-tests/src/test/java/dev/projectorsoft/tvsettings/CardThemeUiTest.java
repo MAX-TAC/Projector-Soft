@@ -105,6 +105,9 @@ public class CardThemeUiTest {
         assertFalse(allText(fragment.getView()).contains("FlixTone"));
         assertFalse(allText(fragment.getView()).contains("D11"));
         assertFalse(allText(fragment.getView()).contains("Назад"));
+        View power = row(fragment.getListView(), "Питание");
+        assertTrue("The ninth root row must fit below the compact header",
+                power.getBottom() <= fragment.getListView().getHeight() - fragment.getListView().getPaddingBottom());
         // An untitled grouping row must not acquire a new blank heading from card styling.
         View group = fragment.getListView().findViewHolderForAdapterPosition(0).itemView;
         assertEquals(0, group.getMinimumHeight());
@@ -327,6 +330,20 @@ public class CardThemeUiTest {
                 BluetoothSettingsActivity.class, SourcesSettingsActivity.class}) {
             Activity activity = Robolectric.buildActivity(type).setup().visible().get();
             layout(activity);
+            androidx.fragment.app.Fragment fragment = ((FragmentActivity) activity)
+                    .getSupportFragmentManager().findFragmentById(android.R.id.content);
+            if (fragment instanceof LeanbackPreferenceFragmentCompat) {
+                RecyclerView list = ((LeanbackPreferenceFragmentCompat) fragment).getListView();
+                for (int i = 0; i < list.getChildCount(); i++) {
+                    View candidate = list.getChildAt(i);
+                    if (candidate.isFocusable() && candidate.isEnabled()) {
+                        candidate.requestFocus();
+                        candidate.setSelected(true); // explicit preview selection; no preference click/write
+                        break;
+                    }
+                }
+                list.getViewTreeObserver().dispatchOnPreDraw();
+            }
             Bitmap bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
             canvas.drawColor(Color.rgb(20, 25, 30));

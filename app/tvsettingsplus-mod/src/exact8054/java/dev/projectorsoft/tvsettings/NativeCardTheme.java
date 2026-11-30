@@ -87,7 +87,7 @@ final class NativeCardTheme {
             controls = new ColorStateList(new int[][]{DISABLED, CHECKED, NORMAL},
                     new int[]{blend(surface, secondary, .45f), accent, secondary});
             tracks = new ColorStateList(new int[][]{DISABLED, CHECKED, NORMAL}, new int[]{
-                    blend(surface, text, .08f), blend(surface, accent, .38f), blend(surface, text, .16f)});
+                    blend(surface, text, .12f), blend(surface, accent, .45f), blend(surface, text, .28f)});
         }
 
         private ColorStateList rowText(int normal) {
@@ -225,16 +225,30 @@ final class NativeCardTheme {
         if (titleFrame != null) {
             titleFrame.setBackgroundColor(Color.TRANSPARENT);
             titleFrame.setElevation(0);
+            titleFrame.setMinimumHeight(0);
             titleFrame.setPaddingRelative(dp(context, 20), dp(context, 14), dp(context, 20), dp(context, 8));
         }
         int titleId = resourceId(context, "decor_title");
         View title = titleId == 0 ? null : view.findViewById(titleId);
         if (title instanceof TextView) {
             TextView label = (TextView) title;
-            label.setTypeface(MEDIUM);
+            label.setTypeface(MEDIUM, Typeface.NORMAL);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
             label.setTextColor(palette.text);
             label.setPadding(0, 0, 0, 0);
+            label.setMinHeight(0);
+            label.setMinimumHeight(0);
+            label.setIncludeFontPadding(false);
+            label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            ViewGroup.LayoutParams titleParams = label.getLayoutParams();
+            if (titleParams instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) titleParams;
+                margins.setMargins(0, 0, 0, 0);
+                margins.setMarginStart(0);
+                margins.setMarginEnd(0);
+                margins.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                label.setLayoutParams(margins);
+            }
             label.setSingleLine(false);
             label.setMaxLines(3);
         }
@@ -287,6 +301,16 @@ final class NativeCardTheme {
         return false;
     }
 
+    private static Drawable switchShape(Context context, ColorStateList colors, int width, int height) {
+        StateListDrawable result = new StateListDrawable();
+        for (int[] state : new int[][]{DISABLED, CHECKED, NORMAL}) {
+            GradientDrawable drawable = shape(colors.getColorForState(state, colors.getDefaultColor()), dp(context, height / 2));
+            drawable.setSize(dp(context, width), dp(context, height));
+            result.addState(state, drawable);
+        }
+        return result;
+    }
+
     private static final class RowStyle {
         final boolean category, empty;
         final Drawable background;
@@ -325,10 +349,16 @@ final class NativeCardTheme {
             if (space != null && space.height > 0) { space.height = 0; view.setLayoutParams(space); }
         } else if (view instanceof Switch) {
             Switch toggle = (Switch) view;
+            toggle.setSwitchMinWidth(dp(view.getContext(), 42));
+            toggle.setThumbDrawable(switchShape(view.getContext(), palette.controls, 20, 20));
+            toggle.setTrackDrawable(switchShape(view.getContext(), palette.tracks, 42, 24));
             toggle.setThumbTintList(palette.controls);
             toggle.setTrackTintList(palette.tracks);
         } else if (view instanceof SwitchCompat) {
             SwitchCompat toggle = (SwitchCompat) view;
+            toggle.setSwitchMinWidth(dp(view.getContext(), 42));
+            toggle.setThumbDrawable(switchShape(view.getContext(), palette.controls, 20, 20));
+            toggle.setTrackDrawable(switchShape(view.getContext(), palette.tracks, 42, 24));
             toggle.setThumbTintList(palette.controls);
             toggle.setTrackTintList(palette.tracks);
         } else if (view instanceof CompoundButton) {
@@ -340,7 +370,7 @@ final class NativeCardTheme {
         } else if (view instanceof TextView && !(view instanceof EditText)) {
             TextView label = (TextView) view;
             boolean summary = view.getId() == android.R.id.summary;
-            label.setTypeface(summary ? REGULAR : MEDIUM);
+            label.setTypeface(summary ? REGULAR : MEDIUM, Typeface.NORMAL);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, category ? 14 : summary ? 14 : 18);
             label.setSingleLine(false);
             label.setMaxLines(summary ? 5 : 3);
@@ -409,7 +439,7 @@ final class NativeCardTheme {
             view.setTag(TEXT_TAG, Boolean.TRUE);
             if (view instanceof TextView) {
                 TextView label = (TextView) view;
-                label.setTypeface(view.getId() == android.R.id.title ? MEDIUM : REGULAR);
+                label.setTypeface(view.getId() == android.R.id.title ? MEDIUM : REGULAR, Typeface.NORMAL);
                 label.setTextColor(view instanceof Button ? palette.accent : palette.text);
                 if (view instanceof EditText) {
                     label.setHintTextColor(palette.secondary);
