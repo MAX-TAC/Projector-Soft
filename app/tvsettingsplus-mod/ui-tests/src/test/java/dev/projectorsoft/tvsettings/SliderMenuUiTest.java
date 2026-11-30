@@ -10,22 +10,41 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 import org.junit.Test;
+import org.junit.After;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.ArrayList;
+import java.util.List;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=33, qualifiers="w960dp-h540dp-land-television-xhdpi")
 public class SliderMenuUiTest {
+    private final List<NativeOverlayWindow.MenuSuspension> covers = new ArrayList<>();
+    private final List<Activity> owners = new ArrayList<>();
+
+    private NativeOverlayWindow.MenuSuspension hide(Activity owner, Dialog dialog,
+            android.content.DialogInterface.OnDismissListener listener) {
+        NativeOverlayWindow.MenuSuspension cover = NativeOverlayWindow.hideMenusForDialog(owner, dialog, listener);
+        covers.add(cover);
+        return cover;
+    }
+
+    @After public void releaseCoversEvenWhenAnAssertionFails() {
+        for (NativeOverlayWindow.MenuSuspension cover : covers) cover.close();
+        for (Activity owner : owners) owner.finish();
+    }
+
     private CardThemeUiTest.StockPaneActivity menu() {
         CardThemeUiTest.StockPaneActivity activity = Robolectric.buildActivity(
                 CardThemeUiTest.StockPaneActivity.class).setup().visible().get();
         settle(activity);
+        owners.add(activity);
         return activity;
     }
 
@@ -64,7 +83,7 @@ public class SliderMenuUiTest {
         String original = Settings.Global.getString(foreground.getContentResolver(), "picture_contrast");
         AtomicInteger dismissed = new AtomicInteger();
         Dialog dialog = popup(foreground);
-        NativeOverlayWindow.MenuSuspension hidden = NativeOverlayWindow.hideMenusForDialog(
+        NativeOverlayWindow.MenuSuspension hidden = hide(
                 foreground, dialog, item -> dismissed.incrementAndGet());
         dialog.show();
         assertEquals(0f, content(underlying).getAlpha(), 0f);
@@ -88,10 +107,11 @@ public class SliderMenuUiTest {
     @Test public void backCancelsThePopupAndShowsTheOriginalMenuAgain() {
         Activity owner = menu();
         Dialog dialog = popup(owner);
-        NativeOverlayWindow.hideMenusForDialog(owner, dialog, null);
+        hide(owner, dialog, null);
         dialog.show();
-        dialog.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
-        dialog.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
+        // Exercise Dialog's Back/cancel path directly. Synthetic API33 key dispatch can use
+        // predictive-back settings from the test manifest, unlike the exact APK's targetSdk30.
+        dialog.onBackPressed();
         shadowOf(Looper.getMainLooper()).idle();
         assertFalse(dialog.isShowing());
         assertEquals(1f, content(owner).getAlpha(), 0f);
@@ -102,8 +122,8 @@ public class SliderMenuUiTest {
         Activity owner = menu();
         for (int repeat=0; repeat<2; repeat++) {
             Dialog first = popup(owner), second = popup(owner);
-            NativeOverlayWindow.MenuSuspension a = NativeOverlayWindow.hideMenusForDialog(owner, first, null);
-            NativeOverlayWindow.MenuSuspension b = NativeOverlayWindow.hideMenusForDialog(owner, second, null);
+            NativeOverlayWindow.MenuSuspension a = hide(owner, first, null);
+            NativeOverlayWindow.MenuSuspension b = hide(owner, second, null);
             first.show(); second.show();
             first.dismiss();
             shadowOf(Looper.getMainLooper()).idle();
@@ -120,7 +140,7 @@ public class SliderMenuUiTest {
     @Test public void newlyAttachedMenuIsHiddenButAnUnrelatedActivityIsNot() {
         Activity owner = menu();
         Dialog dialog = popup(owner);
-        NativeOverlayWindow.hideMenusForDialog(owner, dialog, null);
+        hide(owner, dialog, null);
         dialog.show();
         Activity next = menu();
         Activity other = Robolectric.buildActivity(Activity.class).setup().visible().get();
@@ -137,7 +157,7 @@ public class SliderMenuUiTest {
         Activity owner = menu();
         content(owner).setVisibility(View.INVISIBLE);
         content(owner).setAlpha(.6f);
-        NativeOverlayWindow.MenuSuspension hidden = NativeOverlayWindow.hideMenusForDialog(owner, popup(owner), null);
+        NativeOverlayWindow.MenuSuspension hidden = hide(owner, popup(owner), null);
         assertEquals(0f, content(owner).getAlpha(), 0f);
         hidden.close(); hidden.close();
         assertEquals(.6f, content(owner).getAlpha(), 0f);
@@ -148,7 +168,7 @@ public class SliderMenuUiTest {
     @Test public void aFailingDismissCallbackStillRestoresMenus() {
         Activity owner = menu();
         Dialog dialog = popup(owner);
-        NativeOverlayWindow.MenuSuspension hidden = NativeOverlayWindow.hideMenusForDialog(owner, dialog,
+        NativeOverlayWindow.MenuSuspension hidden = hide(owner, dialog,
                 item -> { throw new IllegalStateException("simulated callback failure"); });
         dialog.show();
         dialog.dismiss();

@@ -306,12 +306,14 @@ public class CardThemeUiTest {
         MenuActivity activity = Robolectric.buildActivity(MenuActivity.class).setup().visible().get();
         settle(activity);
         Menu fragment = (Menu) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        LinearLayout view = new LinearLayout(activity);
-        android.widget.ImageView artwork = new android.widget.ImageView(activity);
-        artwork.setId(android.R.id.icon);
-        artwork.setImageDrawable(new ColorDrawable(Color.GREEN));
-        view.addView(artwork);
-        NativeCardTheme.row(fragment.getListView(), view, NativeCardTheme.palette(activity));
+        Preference extra = new Preference(activity);
+        extra.setTitle("Цветной значок приложения");
+        extra.setIcon(new ColorDrawable(Color.GREEN));
+        fragment.getPreferenceScreen().addPreference(extra);
+        settle(activity);
+        fragment.getListView().getViewTreeObserver().dispatchOnPreDraw();
+        View view = row(fragment.getListView(), "Цветной значок приложения");
+        android.widget.ImageView artwork = view.findViewById(android.R.id.icon);
         assertNull(artwork.getImageTintList());
         activity.finish();
     }
