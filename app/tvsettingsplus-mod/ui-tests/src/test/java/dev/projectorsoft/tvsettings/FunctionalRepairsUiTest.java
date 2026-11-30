@@ -125,14 +125,17 @@ public class FunctionalRepairsUiTest {
         assertEquals(3, Settings.Global.getInt(context.getContentResolver(), ProjectorExtras.AISR, -1));
     }
 
-    @Test public void ownerExcludedLiveToneEntryNeverResetsItsOemValue() {
+    @Test public void ownerRestoredLiveToneInMainSettingsWithoutResettingItsOemValue() {
         Context context = RuntimeEnvironment.getApplication();
-        for (String original : new String[]{null, "0", "1"}) {
+        for (String original : new String[]{null, "0", "1", "bad"}) {
             Settings.Global.putString(context.getContentResolver(), ProjectorExtras.LIVE_TONE, original);
             PreferenceScreen screen = screen(context);
             ProjectorExtras.installPicture(context, screen);
             ProjectorExtras.refresh(context, screen);
-            assertNull(screen.findPreference("projectorsoft_extras_live_tone"));
+            SwitchPreference liveTone = screen.findPreference(ProjectorExtras.KEY_LIVE_TONE);
+            assertNotNull(liveTone);
+            assertTrue(liveTone.isEnabled());
+            assertEquals("1".equals(original), liveTone.isChecked());
             PreferenceScreen legacy = screen(context);
             OemPictureEnhanceHook.install(context, legacy, Preference.class);
             assertNull(legacy.findPreference("projectorsoft_live_tone"));

@@ -21,6 +21,7 @@ final class ProjectorExtras {
     private static final String KEY_GAME = "projectorsoft_extras_game_mode";
     private static final String KEY_ALLM = "projectorsoft_extras_allm";
     private static final String KEY_AISR = "projectorsoft_extras_aisr";
+    static final String KEY_LIVE_TONE = "projectorsoft_extras_live_tone";
     private ProjectorExtras() {}
     static void installSources(Context context, PreferenceGroup parent) {
         installArc(context, parent, 201);
@@ -36,9 +37,10 @@ final class ProjectorExtras {
 
     // ---------------- Picture ----------------
 
-    /** The owner excluded the Live Tone menu entry; its OEM state/backend remain untouched. */
+    /** The owner restored Live Tone for comparison; construction never applies a value. */
     static void installPicture(Context context, PreferenceGroup parent) {
         if (parent == null) return;
+        parent.addPreference(new LiveToneRow(context));
         ListPreference row = new ListPreference(context);
         row.setKey(KEY_AISR);
         row.setTitle("Улучшение детализации (AISR)");
@@ -70,6 +72,55 @@ final class ProjectorExtras {
             return false;
         });
         parent.addPreference(row);
+    }
+
+    private static final class LiveToneRow extends SwitchPreference {
+        private String observed;
+
+        LiveToneRow(Context context) {
+            super(context);
+            setKey(KEY_LIVE_TONE);
+            setTitle("Живой тон (Live Tone)");
+            setSummary("Дополнительная обработка тонов и контраста видео.");
+            setOrder(225);
+            setPersistent(false);
+            refresh();
+            setOnPreferenceChangeListener((pref, value) -> change(value));
+        }
+
+        void refresh() {
+            try {
+                observed = Settings.Global.getString(getContext().getContentResolver(), LIVE_TONE);
+                setChecked("1".equals(observed));
+            } catch (RuntimeException unavailable) {
+                Log.w(TAG, "Cannot read Live Tone state", unavailable);
+            }
+        }
+
+        private boolean change(Object value) {
+            if (!(value instanceof Boolean)) return false;
+            Context context = getContext();
+            String wanted = (Boolean) value ? "1" : "0";
+            try {
+                String actual = Settings.Global.getString(context.getContentResolver(), LIVE_TONE);
+                if (!java.util.Objects.equals(observed, actual)) {
+                    refresh();
+                    feedback(context, "Значение изменилось. Повторите выбор.");
+                    return false;
+                }
+                boolean accepted = Settings.Global.putInt(context.getContentResolver(),
+                        LIVE_TONE, (Boolean) value ? 1 : 0);
+                refresh();
+                if (!accepted || !wanted.equals(observed))
+                    feedback(context, "Не удалось подтвердить изменение Live Tone");
+            } catch (RuntimeException unavailable) {
+                Log.w(TAG, "Cannot change Live Tone", unavailable);
+                refresh();
+                feedback(context, "Не удалось изменить Live Tone");
+            }
+            // Readback, including a partial provider write, owns the displayed state.
+            return false;
+        }
     }
 
     private static void renderAisr(Context context, ListPreference row) {
@@ -303,5 +354,7 @@ final class ProjectorExtras {
         if (edid instanceof ListPreference) renderEdid(context, (ListPreference) edid);
         Preference aisr = screen.findPreference(KEY_AISR);
         if (aisr instanceof ListPreference) renderAisr(context, (ListPreference) aisr);
+        Preference liveTone = screen.findPreference(KEY_LIVE_TONE);
+        if (liveTone instanceof LiveToneRow) ((LiveToneRow) liveTone).refresh();
     }
 }
