@@ -520,6 +520,22 @@ final class NativeCardTheme {
             content.setBackground(palette.panel(dialog.getContext()));
             dialogContents(content, palette);
         }
+        // Platform and AppCompat alerts use alertTitle rather than the Leanback decor_title.
+        int titleId = resourceId(dialog.getContext(), "alertTitle");
+        if (titleId == 0) titleId = dialog.getContext().getResources()
+                .getIdentifier("alertTitle", "id", "android");
+        View title = titleId == 0 ? null : window.getDecorView().findViewById(titleId);
+        if (title instanceof TextView) {
+            TextView label = (TextView) title;
+            label.setGravity(Gravity.CENTER);
+            label.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
+            label.setTypeface(MEDIUM, Typeface.NORMAL);
+            label.setSingleLine(false);
+            label.setMaxLines(3);
+            ViewGroup.LayoutParams params = label.getLayoutParams();
+            params.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            label.setLayoutParams(params);
+        }
     }
 
     private static void dialogContents(View view, Palette palette) {

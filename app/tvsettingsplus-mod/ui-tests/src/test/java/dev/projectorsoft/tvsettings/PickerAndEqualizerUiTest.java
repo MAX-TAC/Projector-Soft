@@ -22,6 +22,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -143,6 +144,47 @@ public class PickerAndEqualizerUiTest {
         assertEquals(TITLES[2], heading(picker).getText());
         assertEquals(0, page().changes);
         assertEquals("0", ((ListPreference) page().findPreference("picker_2")).getValue());
+    }
+
+    @Test public void classicPreferenceDialogAlsoHasItsNameAndCenteredHeading() {
+        start();
+        androidx.preference.ListPreferenceDialogFragmentCompat dialog =
+                androidx.preference.ListPreferenceDialogFragmentCompat.newInstance("picker_1");
+        dialog.setTargetFragment(page(), 0);
+        dialog.show(activity.getSupportFragmentManager(), "classic");
+        activity.getSupportFragmentManager().executePendingTransactions();
+        settle(activity);
+        int id = NativeCardTheme.resourceId(activity, "alertTitle");
+        if (id == 0) id = activity.getResources().getIdentifier("alertTitle", "id", "android");
+        TextView title = dialog.requireDialog().getWindow().getDecorView().findViewById(id);
+        assertNotNull(title);
+        assertEquals(TITLES[1], title.getText());
+        assertEquals(Gravity.CENTER, title.getGravity());
+        dialog.requireDialog().cancel();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(0, page().changes);
+        assertEquals("0", ((ListPreference) page().findPreference("picker_1")).getValue());
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void renderPickerAndFormattedGainFromRealViews() throws Exception {
+        start();
+        saveImage("eq");
+        open(0);
+        saveImage("boot-source");
+    }
+
+    private void saveImage(String name) throws Exception {
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(1920, 1080,
+                android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        canvas.drawColor(android.graphics.Color.rgb(20, 25, 30));
+        activity.getWindow().getDecorView().draw(canvas);
+        java.io.File file = new java.io.File("build/ui-evidence/cards-238-" + name + ".png");
+        file.getParentFile().mkdirs();
+        try (java.io.FileOutputStream stream = new java.io.FileOutputStream(file)) {
+            assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream));
+        } finally { bitmap.recycle(); }
     }
 
     private View bandRow() {
