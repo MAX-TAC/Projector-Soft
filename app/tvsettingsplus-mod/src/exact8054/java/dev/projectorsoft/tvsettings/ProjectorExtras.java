@@ -21,7 +21,6 @@ final class ProjectorExtras {
     private static final String KEY_GAME = "projectorsoft_extras_game_mode";
     private static final String KEY_ALLM = "projectorsoft_extras_allm";
     private static final String KEY_AISR = "projectorsoft_extras_aisr";
-    private static final String KEY_LIVE = "projectorsoft_extras_live_tone";
     private ProjectorExtras() {}
     static void installSources(Context context, PreferenceGroup parent) {
         installArc(context, parent, 201);
@@ -37,16 +36,12 @@ final class ProjectorExtras {
 
     // ---------------- Picture ----------------
 
-    /** AISR and Live Tone live on the picture screen, under video processing. */
+    /** The owner excluded the Live Tone menu entry; its OEM state/backend remain untouched. */
     static void installPicture(Context context, PreferenceGroup parent) {
         addSwitch(context, parent, KEY_AISR,
                 "AISR (улучшение детализации)",
                 "Обработка детализации видеопотока.",
                 226, AISR, null);
-        addSwitch(context, parent, KEY_LIVE,
-                "Live Tone",
-                "Тональная обработка видеопотока.",
-                227, LIVE_TONE, null);
     }
 
     static void installKeystoneReset(Context context, PreferenceGroup parent) {
@@ -258,7 +253,7 @@ final class ProjectorExtras {
     static void refresh(Context context, androidx.preference.PreferenceScreen screen) {
         String[][] settings = {
             {"projectorsoft_arc_enabled", ARC_ENABLED},
-            {KEY_GAME, GAME_MODE}, {KEY_ALLM, ALLM}, {KEY_AISR, AISR}, {KEY_LIVE, LIVE_TONE}
+            {KEY_GAME, GAME_MODE}, {KEY_ALLM, ALLM}, {KEY_AISR, AISR}
         };
         for (String[] setting : settings) {
             Preference row = screen.findPreference(setting[0]);

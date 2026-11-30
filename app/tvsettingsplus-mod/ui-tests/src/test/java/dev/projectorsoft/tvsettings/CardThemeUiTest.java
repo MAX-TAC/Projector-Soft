@@ -8,6 +8,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -25,6 +26,8 @@ import android.widget.TextView;
 import android.widget.SeekBar;
 import androidx.fragment.app.FragmentActivity;
 import androidx.leanback.preference.LeanbackPreferenceFragmentCompat;
+import androidx.leanback.preference.LeanbackSettingsFragmentCompat;
+import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -162,6 +165,124 @@ public class CardThemeUiTest {
             NativeOverlayWindow.apply(this);
             getSupportFragmentManager().beginTransaction().replace(android.R.id.content, new Menu()).commitNow();
         }
+    }
+
+    public static final class StockPaneActivity extends FragmentActivity {
+        @Override protected void onCreate(Bundle state) {
+            setTheme(androidx.leanback.R.style.Theme_Leanback);
+            super.onCreate(state);
+            NativeOverlayWindow.apply(this);
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new StockPane()).commitNow();
+        }
+    }
+
+    /** Real AndroidX outer host used by the installed 8054, including its stock elevation/viewport. */
+    public static final class StockPane extends LeanbackSettingsFragmentCompat {
+        @Override public View onCreateView(android.view.LayoutInflater inflater, ViewGroup container, Bundle state) {
+            View root = super.onCreateView(inflater, container, state);
+            View pane = root.findViewById(NativeCardTheme.resourceId(requireContext(), "settings_preference_fragment_container"));
+            ViewGroup.LayoutParams params = pane.getLayoutParams();
+            // Exact-8054 lb_settings_pane_width, independent of the test dependency's resource version.
+            params.width = NativeCardTheme.dp(requireContext(), 360);
+            pane.setLayoutParams(params);
+            return root;
+        }
+        @Override public void onPreferenceStartInitialScreen() { startPreferenceFragment(new MainFragment()); }
+        @Override public boolean onPreferenceStartFragment(PreferenceFragmentCompat caller, Preference item) {
+            return false;
+        }
+        @Override public boolean onPreferenceStartScreen(PreferenceFragmentCompat caller, PreferenceScreen screen) {
+            return false;
+        }
+    }
+
+    private static ViewGroup stockPane(Activity activity) {
+        return activity.findViewById(NativeCardTheme.resourceId(activity, "settings_preference_fragment_container"));
+    }
+
+    private static void settle(Activity activity) {
+        // Host insets can change the following layout. Exercise that real second pass too.
+        for (int i = 0; i < 3; i++) layout(activity);
+    }
+
+    @Test public void actualLeanbackHostKeepsTheWholePanelInsideIts360dpViewport() {
+        StockPaneActivity activity = Robolectric.buildActivity(StockPaneActivity.class).setup().visible().get();
+        settle(activity);
+        ViewGroup host = stockPane(activity);
+        assertNotNull(host);
+        View frame = host.findViewById(NativeCardTheme.resourceId(activity, "main_frame"));
+        assertEquals("Panel must fit its actual parent, not the full display", 0, frame.getLeft());
+        assertEquals(host.getWidth(), frame.getWidth());
+        assertEquals(host.getHeight(), frame.getHeight());
+        assertEquals(NativeCardTheme.dp(activity, 24), host.getTop());
+        assertEquals(1920 - NativeCardTheme.dp(activity, 24), host.getRight());
+        assertEquals(1080 - NativeCardTheme.dp(activity, 24), host.getBottom());
+        TextView heading = host.findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
+        Rect visible = new Rect();
+        assertTrue(heading.getGlobalVisibleRect(visible));
+        assertEquals(heading.getWidth(), visible.width());
+        assertEquals(heading.getHeight(), visible.height());
+        assertEquals(0f, host.getElevation(), 0f);
+        assertEquals(0f, frame.getElevation(), 0f);
+    }
+
+    @Test public void nestedPageAndBackKeepClippingOnTheOuterHost() {
+        StockPaneActivity activity = Robolectric.buildActivity(StockPaneActivity.class).setup().visible().get();
+        settle(activity);
+        StockPane navigator = (StockPane) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        ViewGroup host = stockPane(activity);
+        Object background = host.getBackground();
+        navigator.startPreferenceFragment(new NativeSections.System());
+        navigator.getChildFragmentManager().executePendingTransactions();
+        settle(activity);
+        View frame = host.findViewById(NativeCardTheme.resourceId(activity, "main_frame"));
+        assertEquals(0, frame.getLeft());
+        assertEquals(host.getWidth(), frame.getWidth());
+        assertTrue(host.getClipChildren());
+        assertTrue(host.getClipToPadding());
+        assertTrue(host.getClipToOutline());
+        // Simulate an intermediate stock slide; its content must remain inside the fixed viewport.
+        frame.setTranslationX(-host.getWidth() / 2f);
+        Rect visible = new Rect(), bounds = new Rect();
+        assertTrue(frame.getGlobalVisibleRect(visible));
+        assertTrue(host.getGlobalVisibleRect(bounds));
+        assertTrue(bounds.contains(visible));
+        frame.setTranslationX(0f);
+        navigator.getChildFragmentManager().popBackStackImmediate();
+        settle(activity);
+        assertSame(background, host.getBackground());
+        assertEquals(0f, host.getElevation(), 0f);
+        assertEquals("Настройки", ((TextView) host.findViewById(
+                NativeCardTheme.resourceId(activity, "decor_title"))).getText());
+    }
+
+    @Test public void titleOnlyRowsAreCenteredWithoutAnInvisibleSummaryGap() {
+        StockPaneActivity activity = Robolectric.buildActivity(StockPaneActivity.class).setup().visible().get();
+        settle(activity);
+        StockPane navigator = (StockPane) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        MainFragment fragment = (MainFragment) navigator.getChildFragmentManager().getFragments().get(0);
+        View row = row(fragment.getListView(), "Bluetooth");
+        TextView title = row.findViewById(android.R.id.title);
+        assertFalse(title.getIncludeFontPadding());
+        Rect bounds = new Rect();
+        title.getDrawingRect(bounds);
+        ((ViewGroup) row).offsetDescendantRectToMyCoords(title, bounds);
+        assertEquals(row.getHeight() / 2f, bounds.exactCenterY(), 1f);
+        assertEquals(0, ((ViewGroup.MarginLayoutParams) title.getLayoutParams()).bottomMargin);
+    }
+
+    @Test public void standalonePanelUsesParentWidthAndRecomputesAfterResize() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout host = new FrameLayout(activity);
+        FrameLayout panel = new FrameLayout(activity);
+        host.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+        host.layout(0, 0, 640, 1000);
+        NativeCardTheme.panel(panel, NativeCardTheme.palette(activity));
+        assertEquals(640 - NativeCardTheme.dp(activity, 48), panel.getLayoutParams().width);
+        host.layout(0, 0, 520, 1000);
+        NativeCardTheme.panel(panel, NativeCardTheme.palette(activity));
+        assertEquals(520 - NativeCardTheme.dp(activity, 48), panel.getLayoutParams().width);
     }
 
     public static final class Menu extends LeanbackPreferenceFragmentCompat {
@@ -360,5 +481,30 @@ public class CardThemeUiTest {
             stream.write("JVM native graphics render of production views and AndroidX; stock Activity ABI fixtures, not a projector screenshot.\n"
                     .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void renderActualLeanbackHostAndNestedPages() throws Exception {
+        StockPaneActivity activity = Robolectric.buildActivity(StockPaneActivity.class).setup().visible().get();
+        settle(activity);
+        StockPane host = (StockPane) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
+        for (int page = 0; page < 3; page++) {
+            if (page != 0) {
+                host.startPreferenceFragment(page == 1 ? new NativeSections.System() : new NativeSections.Projection());
+                host.getChildFragmentManager().executePendingTransactions();
+                settle(activity);
+            }
+            Bitmap bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(Color.rgb(20, 25, 30));
+            activity.getWindow().getDecorView().draw(canvas);
+            java.io.File output = new java.io.File("build/ui-evidence/cards-236-stock-host-" + page + ".png");
+            output.getParentFile().mkdirs();
+            try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream));
+            }
+            bitmap.recycle();
+        }
+        activity.finish();
     }
 }

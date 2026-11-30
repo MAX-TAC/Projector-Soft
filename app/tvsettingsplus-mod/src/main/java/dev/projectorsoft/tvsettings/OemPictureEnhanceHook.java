@@ -7,28 +7,12 @@ import android.util.Log;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 
-/**
- * AISR (AI Super Resolution) и Live Tone.
- *
- * AISR — апскейл. Осмыслен только когда картинка НИЖЕ 4K: если источник
- * уже отдаёт 2160p, апскейлить нечего. Владелец на 8054 через приложения
- * (YouTube/HDRezka) разницы не увидел; ожидаемо, потому что приложения
- * идут через GPU-композитор, а не через MediaTek-скалер.
- *
- * Live Tone — тональная компрессия HDR. На SDR-контенте обрабатывать
- * нечего; на 8054 через YouTube HDR разница не наблюдалась.
- *
- * Оба ключа оставлены доступными в меню осознанно: на HDMI-входе
- * видеотракт другой, и там они могут проявиться. Пользователь проверит
- * сам. Если и на HDMI не дадут эффекта — пункты можно убрать.
- *
- * Ключи проверены на 8054: запись принимается, значение читается обратно.
- */
+/** Legacy inline AISR control. A provider readback does not prove an active video algorithm.
+ * The owner excluded the Live Tone menu entry; the OEM implementation/state are preserved. */
 public final class OemPictureEnhanceHook {
     private static final String TAG = "TvSettingsPlusMOD";
 
     private static final String KEY_AISR = "tv_picture_video_aisr";
-    private static final String KEY_LIVE_TONE = "tv_picture_video_live_tone";
 
     /** AISR уровни: 0 = выкл, далее усиление по возрастанию. */
     private static final String[] AISR_ENTRIES = {
@@ -36,8 +20,6 @@ public final class OemPictureEnhanceHook {
     };
     private static final String[] AISR_VALUES = {"0", "1", "2", "3", "4"};
 
-    private static final String[] ONOFF_ENTRIES = {"Выключен", "Включён"};
-    private static final String[] ONOFF_VALUES = {"0", "1"};
 
     private OemPictureEnhanceHook() {}
 
@@ -48,10 +30,6 @@ public final class OemPictureEnhanceHook {
                     "Работает при разрешении источника ниже 4K.",
                     KEY_AISR, AISR_ENTRIES, AISR_VALUES, 0, 225);
 
-            addList(ctx, group, preferenceClass,
-                    "projectorsoft_live_tone", "Live Tone",
-                    "Тональная компрессия HDR. На SDR-контенте не действует.",
-                    KEY_LIVE_TONE, ONOFF_ENTRIES, ONOFF_VALUES, 0, 226);
         } catch (Throwable e) {
             Log.w(TAG, "PictureEnhance UI unavailable", e);
         }

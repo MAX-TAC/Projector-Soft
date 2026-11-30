@@ -26,7 +26,7 @@ public class FunctionalRepairsUiTest {
         return new PreferenceManager(context).createPreferenceScreen(context);
     }
 
-    @Test public void retainsEditableArcGameAllmAisrAndLiveTone() {
+    @Test public void retainsEditableArcGameAllmAndAisr() {
         Context context = RuntimeEnvironment.getApplication();
         PreferenceScreen screen = screen(context);
         ProjectorExtras.installSources(context, screen);
@@ -35,8 +35,7 @@ public class FunctionalRepairsUiTest {
             {"projectorsoft_arc_enabled", "hdmi_arc_control_enabled"},
             {"projectorsoft_extras_game_mode", "g_video__vid_game_mode", "tv_picture_video_game_mode"},
             {"projectorsoft_extras_allm", "g_video__vid_allm_switch", "tv_picture_video_allm"},
-            {"projectorsoft_extras_aisr", "tv_picture_video_aisr"},
-            {"projectorsoft_extras_live_tone", "tv_picture_video_live_tone"}
+            {"projectorsoft_extras_aisr", "tv_picture_video_aisr"}
         };
         for (String[] mapping : keys) {
             Preference row = screen.findPreference(mapping[0]);
@@ -49,6 +48,22 @@ public class FunctionalRepairsUiTest {
                             context.getContentResolver(), mapping[i], -1));
                 assertEquals(enabled, ((SwitchPreference) row).isChecked());
             }
+        }
+    }
+
+    @Test public void ownerExcludedLiveToneEntryNeverResetsItsOemValue() {
+        Context context = RuntimeEnvironment.getApplication();
+        for (String original : new String[]{null, "0", "1"}) {
+            Settings.Global.putString(context.getContentResolver(), ProjectorExtras.LIVE_TONE, original);
+            PreferenceScreen screen = screen(context);
+            ProjectorExtras.installPicture(context, screen);
+            ProjectorExtras.refresh(context, screen);
+            assertNull(screen.findPreference("projectorsoft_extras_live_tone"));
+            PreferenceScreen legacy = screen(context);
+            OemPictureEnhanceHook.install(context, legacy, Preference.class);
+            assertNull(legacy.findPreference("projectorsoft_live_tone"));
+            assertNotNull(legacy.findPreference("projectorsoft_aisr"));
+            assertEquals(original, Settings.Global.getString(context.getContentResolver(), ProjectorExtras.LIVE_TONE));
         }
     }
 

@@ -24,6 +24,7 @@ import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.CheckedTextView;
@@ -32,6 +33,7 @@ import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.Space;
@@ -197,28 +199,83 @@ final class NativeCardTheme {
         host.setTag(PANEL_TAG, Boolean.TRUE);
     }
 
+    static boolean isLeanbackPaneHost(View view) {
+        return view != null && view.getId() != View.NO_ID
+                && view.getId() == resourceId(view.getContext(), "settings_preference_fragment_container");
+    }
+
+    /** The shipping 8054 uses the 360dp single-pane Leanback host, not the TV two-pane strip.
+     * Put the surface and transition clipping on that host, outside its animated fragments. */
+    static void prepareLeanbackPaneHost(ViewGroup host, Palette palette) {
+        int inset = dp(host.getContext(), PANEL_INSET_DP);
+        ViewGroup.LayoutParams params = host.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) params;
+            if (margins.topMargin != inset || margins.bottomMargin != inset
+                    || margins.getMarginStart() != inset || margins.getMarginEnd() != inset) {
+                margins.topMargin = inset;
+                margins.bottomMargin = inset;
+                margins.setMarginStart(inset);
+                margins.setMarginEnd(inset);
+                host.setLayoutParams(margins);
+            }
+        }
+        if (host.getTag(PANEL_TAG) != null) return;
+        host.setBackground(new RoundedSurface(palette.surface, dp(host.getContext(), PANEL_RADIUS_DP)));
+        host.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+        host.setClipToOutline(true);
+        host.setClipChildren(true);
+        host.setClipToPadding(true);
+        // The stock bounds-outline elevation casts a rectangular shadow outside the rounded surface.
+        host.setStateListAnimator(null);
+        host.setElevation(0);
+        host.setTranslationZ(0);
+        host.setTag(PANEL_TAG, Boolean.TRUE);
+    }
+
     static void panel(View view, Palette palette) {
-        if (view.getTag(PANEL_TAG) != null) return;
         Context context = view.getContext();
         ViewGroup.LayoutParams params = view.getLayoutParams();
         if (params instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
-            margin.topMargin = dp(context, PANEL_INSET_DP);
-            margin.bottomMargin = dp(context, PANEL_INSET_DP);
-            if (!isPaneHost((View) view.getParent()) && params instanceof FrameLayout.LayoutParams) {
+            boolean hosted = isLeanbackPaneHost((View) view.getParent());
+            int top = hosted ? 0 : dp(context, PANEL_INSET_DP);
+            boolean changed = margin.topMargin != top || margin.bottomMargin != top;
+            margin.topMargin = top;
+            margin.bottomMargin = top;
+            if (hosted && params instanceof FrameLayout.LayoutParams) {
                 FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams) params;
-                int maximum = Math.max(0, context.getResources().getDisplayMetrics().widthPixels
+                changed |= frame.width != ViewGroup.LayoutParams.MATCH_PARENT
+                        || frame.getMarginStart() != 0 || frame.getMarginEnd() != 0;
+                frame.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                frame.setMarginStart(0);
+                frame.setMarginEnd(0);
+            } else if (!isPaneHost((View) view.getParent()) && params instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams) params;
+                View parent = (View) view.getParent();
+                int parentWidth = parent == null ? 0 : parent.getWidth();
+                if (parent instanceof ViewGroup)
+                    parentWidth -= parent.getPaddingLeft() + parent.getPaddingRight();
+                int maximum = Math.max(0, (parentWidth > 0 ? parentWidth
+                        : context.getResources().getDisplayMetrics().widthPixels)
                         - dp(context, PANEL_INSET_DP * 2));
-                frame.width = Math.min(dp(context, 380), maximum);
+                int width = Math.min(dp(context, 380), maximum);
+                changed |= frame.width != width || frame.gravity != Gravity.END
+                        || frame.getMarginStart() != dp(context, PANEL_INSET_DP)
+                        || frame.getMarginEnd() != dp(context, PANEL_INSET_DP);
+                frame.width = width;
                 frame.gravity = Gravity.END;
                 frame.setMarginStart(dp(context, PANEL_INSET_DP));
                 frame.setMarginEnd(dp(context, PANEL_INSET_DP));
             }
-            view.setLayoutParams(params);
+            if (changed) view.setLayoutParams(params);
         }
+        if (view.getTag(PANEL_TAG) != null) return;
         view.setBackground(new RoundedSurface(palette.surface, dp(context, PANEL_RADIUS_DP)));
+        view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         view.setClipToOutline(true);
-        view.setElevation(dp(context, 2));
+        view.setElevation(0);
+        if (view instanceof ViewGroup) ((ViewGroup) view).setClipChildren(true);
         view.setTag(PANEL_TAG, Boolean.TRUE);
         int header = resourceId(context, "decor_title_container");
         View titleFrame = header == 0 ? null : view.findViewById(header);
@@ -340,7 +397,18 @@ final class NativeCardTheme {
         row.setPaddingRelative(dp(context, empty ? 0 : 14), dp(context, empty ? 0 : category ? 10 : 6),
                 dp(context, empty ? 0 : 14), dp(context, empty ? 0 : 6));
         row.setMinimumHeight(dp(context, empty ? 0 : category ? 32 : 44));
+        if (row instanceof LinearLayout) ((LinearLayout) row).setGravity(Gravity.CENTER_VERTICAL);
         styleRowContents(row, palette, category);
+        TextView title = row.findViewById(android.R.id.title);
+        View summary = row.findViewById(android.R.id.summary);
+        if (title != null && title.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) title.getLayoutParams();
+            int gap = summary != null && summary.getVisibility() == View.VISIBLE ? dp(context, 2) : 0;
+            if (margins.bottomMargin != gap) {
+                margins.bottomMargin = gap;
+                title.setLayoutParams(margins);
+            }
+        }
     }
 
     private static void styleRowContents(View view, Palette palette, boolean category) {
@@ -370,6 +438,8 @@ final class NativeCardTheme {
         } else if (view instanceof TextView && !(view instanceof EditText)) {
             TextView label = (TextView) view;
             boolean summary = view.getId() == android.R.id.summary;
+            label.setIncludeFontPadding(false);
+            label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             label.setTypeface(summary ? REGULAR : MEDIUM, Typeface.NORMAL);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, category ? 14 : summary ? 14 : 18);
             label.setSingleLine(false);
@@ -398,6 +468,8 @@ final class NativeCardTheme {
     }
 
     static void scan(View view, Palette palette) {
+        View parent = view.getParent() instanceof View ? (View) view.getParent() : null;
+        if (isLeanbackPaneHost(parent)) prepareLeanbackPaneHost((ViewGroup) parent, palette);
         scan(view, palette, resourceId(view.getContext(), "main_frame"));
     }
 
@@ -410,6 +482,7 @@ final class NativeCardTheme {
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             if (isPaneHost(group)) preparePaneHost(group);
+            if (isLeanbackPaneHost(group)) prepareLeanbackPaneHost(group, palette);
             for (int i = 0; i < group.getChildCount(); i++) scan(group.getChildAt(i), palette, frameId);
         }
     }
