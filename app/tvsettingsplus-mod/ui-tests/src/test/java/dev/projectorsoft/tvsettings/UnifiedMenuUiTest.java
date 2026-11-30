@@ -652,7 +652,7 @@ public class UnifiedMenuUiTest {
         assertNotNull(video);
         assertEquals("Обработка изображения", processing.getTitle());
         assertEquals("Цвет и баланс белого", color.getTitle());
-        assertEquals("Видеопоток (без изменения интерфейса)", video.getTitle());
+        assertEquals("Параметры видео", video.getTitle());
         assertSame(processing, screen.getPreference(0));
         assertSame(color, screen.getPreference(1));
         assertSame(video, screen.getPreference(2));

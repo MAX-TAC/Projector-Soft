@@ -38,10 +38,48 @@ final class ProjectorExtras {
 
     /** The owner excluded the Live Tone menu entry; its OEM state/backend remain untouched. */
     static void installPicture(Context context, PreferenceGroup parent) {
-        addSwitch(context, parent, KEY_AISR,
-                "AISR (улучшение детализации)",
-                "Обработка детализации видеопотока.",
-                226, AISR, null);
+        if (parent == null) return;
+        ListPreference row = new ListPreference(context);
+        row.setKey(KEY_AISR);
+        row.setTitle("Улучшение детализации (AISR)");
+        row.setOrder(226);
+        row.setPersistent(false);
+        row.setEntries(new String[]{"Выключено", "Низкий", "Средний", "Высокий"});
+        row.setEntryValues(new String[]{"0", "1", "2", "3"});
+        renderAisr(context, row);
+        row.setOnPreferenceChangeListener((pref, value) -> {
+            int level;
+            try { level = Integer.parseInt(String.valueOf(value)); }
+            catch (NumberFormatException invalid) { return false; }
+            if (level < 0 || level > 3) return false;
+            try {
+                String actual = Settings.Global.getString(context.getContentResolver(), AISR);
+                if (!java.util.Objects.equals(row.getValue(), actual)) {
+                    renderAisr(context, row);
+                    feedback(context, "Значение изменилось. Выберите уровень ещё раз.");
+                    return false;
+                }
+                boolean accepted = Settings.Global.putInt(context.getContentResolver(), AISR, level);
+                renderAisr(context, row);
+                if (!accepted || !String.valueOf(level).equals(row.getValue()))
+                    feedback(context, "Не удалось сохранить уровень детализации");
+            } catch (RuntimeException unavailable) {
+                renderAisr(context, row);
+                feedback(context, "Не удалось сохранить уровень детализации");
+            }
+            return false;
+        });
+        parent.addPreference(row);
+    }
+
+    private static void renderAisr(Context context, ListPreference row) {
+        try {
+            // Retain an absent/unknown value instead of inventing OFF or coercing levels 2/3 to false.
+            row.setValue(Settings.Global.getString(context.getContentResolver(), AISR));
+            row.setSummary(row.getEntry() == null ? "Текущий уровень не определён" : row.getEntry());
+        } catch (RuntimeException unavailable) {
+            Log.w(TAG, "Cannot read AISR level", unavailable);
+        }
     }
 
     static void installKeystoneReset(Context context, PreferenceGroup parent) {
@@ -253,7 +291,7 @@ final class ProjectorExtras {
     static void refresh(Context context, androidx.preference.PreferenceScreen screen) {
         String[][] settings = {
             {"projectorsoft_arc_enabled", ARC_ENABLED},
-            {KEY_GAME, GAME_MODE}, {KEY_ALLM, ALLM}, {KEY_AISR, AISR}
+            {KEY_GAME, GAME_MODE}, {KEY_ALLM, ALLM}
         };
         for (String[] setting : settings) {
             Preference row = screen.findPreference(setting[0]);
@@ -263,5 +301,7 @@ final class ProjectorExtras {
         }
         Preference edid = screen.findPreference("projectorsoft_edid_version");
         if (edid instanceof ListPreference) renderEdid(context, (ListPreference) edid);
+        Preference aisr = screen.findPreference(KEY_AISR);
+        if (aisr instanceof ListPreference) renderAisr(context, (ListPreference) aisr);
     }
 }

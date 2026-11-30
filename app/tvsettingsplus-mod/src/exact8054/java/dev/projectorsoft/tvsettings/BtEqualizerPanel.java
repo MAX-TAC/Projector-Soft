@@ -9,6 +9,10 @@ import android.widget.Toast;
 import androidx.preference.ListPreference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.SeekBarPreference;
+import androidx.preference.PreferenceViewHolder;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 /** Keeps the saved preset and the confirmed Android output-mix state separate. */
 final class BtEqualizerPanel {
@@ -134,6 +138,34 @@ final class BtEqualizerPanel {
     private final SeekBarPreference[] rows = new SeekBarPreference[BANDS];
     private ListPreference presetRow;
 
+    /** Retains millibels in the backend, but shows one human-readable gain by the slider. */
+    static final class BandPreference extends SeekBarPreference {
+        BandPreference(Context context) {
+            super(context);
+            setShowSeekBarValue(false); // Suppress the stock raw millibel formatter.
+        }
+        @Override public void onBindViewHolder(PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            int id = NativeCardTheme.resourceId(getContext(), "seekbar_value");
+            View value = id == 0 ? null : holder.findViewById(id);
+            if (value instanceof TextView) {
+                TextView label = (TextView) value;
+                label.setText(formatGain(getValue()));
+                label.setVisibility(View.VISIBLE);
+                label.setSingleLine(true);
+                label.setGravity(android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
+                ViewGroup.LayoutParams params = label.getLayoutParams();
+                params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                label.setLayoutParams(params);
+                label.setMinWidth(NativeCardTheme.dp(getContext(), 64));
+            }
+        }
+    }
+
+    static String formatGain(int millibels) {
+        return String.format(java.util.Locale.getDefault(), "%+.1f дБ", millibels / 100f);
+    }
+
     BtEqualizerPanel(Context context) { this.context = context; }
 
     static void restore(Context context) {
@@ -163,7 +195,7 @@ final class BtEqualizerPanel {
 
         for (int i = 0; i < rows.length; i++) {
             final int band = i;
-            SeekBarPreference row = new SeekBarPreference(context);
+            SeekBarPreference row = new BandPreference(context);
             row.setKey(KEY_BAND + band);
             row.setOrder(110 + band);
             row.setPersistent(false);
@@ -239,8 +271,7 @@ final class BtEqualizerPanel {
                 row.setMin(SESSION.effect.min());
                 row.setMax(SESSION.effect.max());
                 row.setValue(SESSION.levels[i]);
-                row.setSummary(String.format(java.util.Locale.getDefault(), "%+.1f дБ",
-                        SESSION.levels[i] / 100f));
+                row.setSummary(null);
                 row.setEnabled(saved == CUSTOM);
             } catch (RuntimeException | LinkageError unavailable) {
                 row.setVisible(false);

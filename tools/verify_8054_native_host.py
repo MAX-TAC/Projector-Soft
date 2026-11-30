@@ -43,6 +43,16 @@ required = {
     'androidx/fragment/app/FragmentManager': [
         'registerFragmentLifecycleCallbacks(Landroidx/fragment/app/FragmentManager$FragmentLifecycleCallbacks;Z)V',
         'unregisterFragmentLifecycleCallbacks(Landroidx/fragment/app/FragmentManager$FragmentLifecycleCallbacks;)V'],
+    'androidx/fragment/app/FragmentManager$FragmentLifecycleCallbacks': [
+        'onFragmentPreCreated(Landroidx/fragment/app/FragmentManager;Landroidx/fragment/app/Fragment;Landroid/os/Bundle;)V'],
+    'androidx/leanback/preference/LeanbackPreferenceDialogFragmentCompat': [
+        'getPreference()Landroidx/preference/DialogPreference;'],
+    'androidx/preference/PreferenceDialogFragmentCompat': [
+        'getPreference()Landroidx/preference/DialogPreference;'],
+    'androidx/preference/DialogPreference': [
+        'getDialogTitle()Ljava/lang/CharSequence;', 'setDialogTitle(Ljava/lang/CharSequence;)V'],
+    'androidx/preference/SeekBarPreference': [
+        'onBindViewHolder(Landroidx/preference/PreferenceViewHolder;)V', 'setShowSeekBarValue(Z)V'],
 }
 for name, invariants in required.items():
     code=stock(name)

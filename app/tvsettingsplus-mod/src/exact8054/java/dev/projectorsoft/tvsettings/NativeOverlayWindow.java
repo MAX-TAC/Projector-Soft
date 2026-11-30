@@ -20,6 +20,9 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
+import androidx.leanback.preference.LeanbackPreferenceDialogFragmentCompat;
+import androidx.preference.DialogPreference;
+import androidx.preference.PreferenceDialogFragmentCompat;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -96,6 +99,48 @@ public final class NativeOverlayWindow {
             }
         } catch (RuntimeException | LinkageError error) {
             Log.w(TAG, "Settings card presentation unavailable", error);
+        }
+    }
+
+    /** Programmatically created preferences set their row title after construction.
+     * DialogPreference only copies that title during construction, so its dialog title
+     * can remain empty. Both stock one- and two-pane pickers use this same contract. */
+    private static DialogPreference dialogPreference(Fragment fragment) {
+        if (fragment instanceof LeanbackPreferenceDialogFragmentCompat)
+            return ((LeanbackPreferenceDialogFragmentCompat) fragment).getPreference();
+        if (fragment instanceof PreferenceDialogFragmentCompat)
+            return ((PreferenceDialogFragmentCompat) fragment).getPreference();
+        return null;
+    }
+
+    static void prepareDialogTitle(Fragment fragment) {
+        try {
+            DialogPreference preference = dialogPreference(fragment);
+            if (preference != null && android.text.TextUtils.isEmpty(preference.getDialogTitle()))
+                preference.setDialogTitle(preference.getTitle());
+        } catch (RuntimeException | LinkageError error) {
+            Log.w(TAG, "Cannot prepare preference dialog heading", error);
+        }
+    }
+
+    static void restoreDialogHeading(Fragment fragment, View view) {
+        if (!(fragment instanceof LeanbackPreferenceDialogFragmentCompat) || view == null) return;
+        try {
+            DialogPreference preference = dialogPreference(fragment);
+            int id = NativeCardTheme.resourceId(view.getContext(), "decor_title");
+            View heading = id == 0 ? null : view.findViewById(id);
+            if (preference != null && heading instanceof android.widget.TextView) {
+                android.widget.TextView label = (android.widget.TextView) heading;
+                // Saved state from an older build can still contain an empty title.
+                if (android.text.TextUtils.isEmpty(label.getText())) {
+                    CharSequence title = preference.getDialogTitle();
+                    if (android.text.TextUtils.isEmpty(title)) title = preference.getTitle();
+                    label.setText(title);
+                    if (!android.text.TextUtils.isEmpty(title)) label.setVisibility(View.VISIBLE);
+                }
+            }
+        } catch (RuntimeException | LinkageError error) {
+            Log.w(TAG, "Cannot restore preference dialog heading", error);
         }
     }
 
@@ -207,7 +252,12 @@ public final class NativeOverlayWindow {
                     .setInterpolator(new DecelerateInterpolator(1.5f)).start();
         }
 
+        @Override public void onFragmentPreCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
+            prepareDialogTitle(fragment);
+        }
+
         @Override public void onFragmentViewCreated(FragmentManager manager, Fragment fragment, View view, Bundle saved) {
+            restoreDialogHeading(fragment, view);
             content.post(this::onGlobalLayout);
         }
 

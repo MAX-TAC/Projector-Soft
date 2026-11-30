@@ -105,6 +105,7 @@ public class CardThemeUiTest {
         assertEquals(Typeface.create("sans-serif-medium", Typeface.NORMAL), title.getTypeface());
         View heading = activity.findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
         assertEquals("Настройки", ((TextView) heading).getText());
+        assertEquals(android.view.Gravity.CENTER, ((TextView) heading).getGravity());
         assertFalse(allText(fragment.getView()).contains("FlixTone"));
         assertFalse(allText(fragment.getView()).contains("D11"));
         assertFalse(allText(fragment.getView()).contains("Назад"));
@@ -241,6 +242,7 @@ public class CardThemeUiTest {
         assertEquals(host.getWidth(), frame.getWidth());
         TextView heading = host.findViewById(NativeCardTheme.resourceId(activity, "decor_title"));
         assertEquals("Настройки системы", heading.getText());
+        assertEquals(android.view.Gravity.CENTER, heading.getGravity());
         assertEquals(0, heading.getScrollX());
         assertTrue(heading.getLayout().getLineLeft(0) >= 0);
         assertTrue(host.getClipChildren());

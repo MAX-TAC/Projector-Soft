@@ -296,7 +296,7 @@ final class NativeCardTheme {
             label.setMinHeight(0);
             label.setMinimumHeight(0);
             label.setIncludeFontPadding(false);
-            label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            label.setGravity(Gravity.CENTER);
             label.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
             ViewGroup.LayoutParams titleParams = label.getLayoutParams();
             if (titleParams instanceof ViewGroup.MarginLayoutParams) {
@@ -305,6 +305,7 @@ final class NativeCardTheme {
                 margins.setMarginStart(0);
                 margins.setMarginEnd(0);
                 margins.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                margins.width = ViewGroup.LayoutParams.MATCH_PARENT;
                 label.setLayoutParams(margins);
             }
             label.setSingleLine(false);

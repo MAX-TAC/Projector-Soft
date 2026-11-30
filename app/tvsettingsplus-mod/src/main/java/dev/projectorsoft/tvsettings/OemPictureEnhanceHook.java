@@ -16,9 +16,9 @@ public final class OemPictureEnhanceHook {
 
     /** AISR уровни: 0 = выкл, далее усиление по возрастанию. */
     private static final String[] AISR_ENTRIES = {
-            "Выключен", "Низкий", "Средний", "Высокий", "Максимальный"
+            "Выключен", "Низкий", "Средний", "Высокий"
     };
-    private static final String[] AISR_VALUES = {"0", "1", "2", "3", "4"};
+    private static final String[] AISR_VALUES = {"0", "1", "2", "3"};
 
 
     private OemPictureEnhanceHook() {}
@@ -26,8 +26,8 @@ public final class OemPictureEnhanceHook {
     public static void install(Context ctx, Object group, Class<?> preferenceClass) {
         try {
             addList(ctx, group, preferenceClass,
-                    "projectorsoft_aisr", "AISR (AI-улучшение детализации)",
-                    "Работает при разрешении источника ниже 4K.",
+                    "projectorsoft_aisr", "Улучшение детализации (AISR)",
+                    "Обработка деталей видеосигнала.",
                     KEY_AISR, AISR_ENTRIES, AISR_VALUES, 0, 225);
 
         } catch (Throwable e) {
@@ -59,6 +59,7 @@ public final class OemPictureEnhanceHook {
             if ("onPreferenceChange".equals(name) && args != null && args.length >= 2) {
                 try {
                     int v = Integer.parseInt(String.valueOf(args[1]));
+                    if (v < 0 || v > 3) return false;
                     boolean ok = Settings.Global.putInt(ctx.getContentResolver(), oemKey, v);
                     int back = Settings.Global.getInt(ctx.getContentResolver(), oemKey, Integer.MIN_VALUE);
                     Log.i(TAG, oemKey + "=" + v + " put=" + ok + " readback=" + back);
