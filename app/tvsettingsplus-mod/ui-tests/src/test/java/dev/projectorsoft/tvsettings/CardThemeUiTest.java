@@ -438,6 +438,11 @@ public class CardThemeUiTest {
                 .setPositiveButton("Продолжить", (item, which) -> confirmations.incrementAndGet()).show();
         NativeCardTheme.styleDialog(dialog);
         assertTrue(dialog.getWindow().getDecorView().getBackground() instanceof GradientDrawable);
+        int headingId = activity.getResources().getIdentifier("alertTitle", "id", "android");
+        TextView heading = dialog.getWindow().getDecorView().findViewById(headingId);
+        assertNotNull(heading);
+        assertEquals("Подтверждение", heading.getText());
+        assertEquals(android.view.Gravity.CENTER, heading.getGravity());
         assertEquals(0, confirmations.get());
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         shadowOf(Looper.getMainLooper()).idle();

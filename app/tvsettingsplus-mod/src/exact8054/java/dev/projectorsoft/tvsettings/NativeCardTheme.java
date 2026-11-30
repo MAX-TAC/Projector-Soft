@@ -522,9 +522,11 @@ final class NativeCardTheme {
         }
         // Platform and AppCompat alerts use alertTitle rather than the Leanback decor_title.
         int titleId = resourceId(dialog.getContext(), "alertTitle");
-        if (titleId == 0) titleId = dialog.getContext().getResources()
-                .getIdentifier("alertTitle", "id", "android");
         View title = titleId == 0 ? null : window.getDecorView().findViewById(titleId);
+        if (title == null) {
+            titleId = dialog.getContext().getResources().getIdentifier("alertTitle", "id", "android");
+            title = titleId == 0 ? null : window.getDecorView().findViewById(titleId);
+        }
         if (title instanceof TextView) {
             TextView label = (TextView) title;
             label.setGravity(Gravity.CENTER);
