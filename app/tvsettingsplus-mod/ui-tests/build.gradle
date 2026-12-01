@@ -11,7 +11,11 @@ android {
     sourceSets {
         main.java.srcDir '../src/main/java'
         main.java.srcDir '../src/exact8054/java'
-        main.java.srcDir '../../geometry8054-mod/src/main/java'
+        // Geometry is a separate APK. Its presentation classes are needed only
+        // by the UI test fixture, never by the production Settings module DEX.
+        if (!providers.gradleProperty('exactSources').isPresent()) {
+            main.java.srcDir '../../geometry8054-mod/src/main/java'
+        }
         if (providers.gradleProperty('exactSources').isPresent()) {
             main.java.srcDir providers.gradleProperty('exactSources').get()
         }
