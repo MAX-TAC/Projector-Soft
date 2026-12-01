@@ -11,6 +11,7 @@ android {
     sourceSets {
         main.java.srcDir '../src/main/java'
         main.java.srcDir '../src/exact8054/java'
+        main.java.srcDir '../../geometry8054-mod/src/main/java'
         if (providers.gradleProperty('exactSources').isPresent()) {
             main.java.srcDir providers.gradleProperty('exactSources').get()
         }

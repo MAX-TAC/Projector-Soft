@@ -22,6 +22,8 @@ on:
       - 'tools/verify_8054_smali_roundtrip.py'
       - 'tools/trace_8054_unified_inputs.py'
       - 'tools/diagnose_8054_v40.ps1'
+      - 'app/geometry8054-mod/**'
+      - 'tools/build_8054_geometry.py'
   workflow_dispatch:
 concurrency:
   group: tvsettings-exact-8054-v41-build-${{ github.ref_name }}
@@ -424,6 +426,20 @@ jobs:
           grep -F 'android:sharedUserId(0x0101000b)="android.uid.system"' /tmp/tv33/manifest-tree.txt
           aapt dump badging /tmp/tv33/TvSettingsPlus-8054-2.40-MAINSETTINGS.apk | grep "name='com.android.tv.settings' versionCode='240'"
           sha256sum /tmp/tv33/TvSettingsPlus-8054-2.40-MAINSETTINGS.apk
+      - name: Build exact 8054 Projection Correction with unchanged hardware handlers
+        run: |
+          set -euo pipefail
+          python3 tools/build_8054_geometry.py \
+            /tmp/flix8054_erofs/system_a_tree/system/priv-app/KeystoneCorrection/KeystoneCorrection.apk \
+            /tmp/geometry8054-work /tmp/geometry8054-release \
+            --apktool /tmp/tv33/apktool.jar \
+            --android-jar "$ANDROID_HOME/platforms/android-33/android.jar" \
+            --build-tools "$ANDROID_HOME/build-tools/33.0.3" --key-dir /tmp/tv33/keys
+          mkdir -p /tmp/geometry8054-tests
+          javac -d /tmp/geometry8054-tests \
+            app/geometry8054-mod/src/main/java/dev/projectorsoft/geometry/GeometryState.java \
+            app/geometry8054-mod/GeometryStateTest.java
+          java -cp /tmp/geometry8054-tests GeometryStateTest
       - name: Experimental-only metadata
         if: always()
         run: |
@@ -436,7 +452,7 @@ jobs:
           Static verification only. Code and CI links are in the integration audit for this commit.
           Package com.android.tv.settings, versionCode 240, original 8054 signing certificate.
           PIC18 reads only an existing stock panel cache. No new hardware settings on startup.
-          MOD navigation does not apply the inactivity policy. Dormant recovery components are disabled.
+          MOD navigation does not apply the inactivity policy. Recovery components are private and guarded by system UID and legacy ownership.
           Stock MainSettings hosts the redesigned root. Only classes13.dex changes, with reported root, common TvSettingsActivity visual hook and stock Bluetooth row routing.
           This candidate does not replace the pinned 9f8fc64 recovery/installation kit.
           Installation and rollback readiness require the owner's separately authorized read-only preflight.
@@ -459,5 +475,12 @@ jobs:
             /tmp/tv33/report/
           retention-days: 14
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: projection-correction-8054-v34
+          path: /tmp/geometry8054-release/
+          retention-days: 14
+          if-no-files-found: error
 
 

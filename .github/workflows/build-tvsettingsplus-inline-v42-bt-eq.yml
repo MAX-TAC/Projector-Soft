@@ -209,7 +209,7 @@ jobs:
             app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/OemScreenTimeoutPolicy.java \
             app/tvsettingsplus-mod/src/test/java/dev/projectorsoft/tvsettings/OemScreenTimeoutPolicyTest.java
           java -cp /tmp/tv42/safety-tests dev.projectorsoft.tvsettings.OemScreenTimeoutPolicyTest
-          grep -Fq 'OemScreenTimeoutSafetyHook.ensureNever(context)' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
+          ! grep -Fq 'OemScreenTimeoutSafetyHook.ensureNever(context)' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
           grep -Fq 'Settings.Secure.putInt' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/OemScreenTimeoutSafetyHook.java
           grep -Fq 'Settings.System.putInt' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/OemScreenTimeoutSafetyHook.java
           grep -Fq 'screensaver_enabled' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/OemScreenTimeoutPolicy.java
