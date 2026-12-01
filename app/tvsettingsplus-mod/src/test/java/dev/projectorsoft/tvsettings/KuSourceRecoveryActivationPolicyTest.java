@@ -39,6 +39,16 @@ public final class KuSourceRecoveryActivationPolicyTest {
                 "8052 default state retains OEM watchdog");
         check(KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("8052",2),
                 "Existing 8052 guarded recovery path remains available");
+        check(KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("8054",-1,true,true),
+                "Firmware without KuSettings activates the system UID replacement");
+        check(!KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("8054",-1,true,false),
+                "Filtered package absence must not activate replacement");
+        check(!KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("unknown",-1,true,true),
+                "Missing package does not authorize an unknown board");
+        check(!KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("8054",-1,false,true),
+                "Unknown existing package state is not absence");
+        check(!KuSourceRecoveryActivationPolicy.automaticRecoveryAllowed("8054",1,false,true),
+                "Enabled OEM watchdog still owns recovery");
         System.out.println("PASS KuSourceRecoveryActivationPolicy: explicit disable only");
     }
 }

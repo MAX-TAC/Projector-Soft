@@ -94,12 +94,19 @@ def verify_manifest(stock, module):
             raise ValueError('Unexpected implicit route for ' + name)
     for kind, name in DISABLED:
         node = additions[name]
-        for entry in ('enabled','exported'):
-            if not re.search(r'android:' + entry + r'[^\n]*0x0$',node,re.M):
-                raise ValueError('Recovery must remain dormant: ' + name)
-        if ('E: ' + kind + ' ') not in node or 'E: intent-filter' in node:
-            raise ValueError('Recovery must remain unregistered for implicit activation')
-    print('PASS original MainSettings, stock components, exact MOD TV launcher alias, recovery dormant')
+        if not re.search(r'android:enabled[^\n]*0xffffffff$',node,re.M):
+            raise ValueError('Guarded recovery component disabled: ' + name)
+        if not re.search(r'android:exported[^\n]*0x0$',node,re.M):
+            raise ValueError('Recovery must stay private: ' + name)
+        if ('E: ' + kind + ' ') not in node:
+            raise ValueError('Wrong recovery component type')
+        if kind == 'receiver':
+            for action in ('android.intent.action.BOOT_COMPLETED','android.intent.action.MY_PACKAGE_REPLACED'):
+                if action not in node:raise ValueError('Missing recovery action ' + action)
+            if node.count('E: action ')!=2:raise ValueError('Unexpected recovery receiver action')
+        elif 'E: intent-filter' in node:
+            raise ValueError('Recovery service must remain explicit')
+    print('PASS original MainSettings, stock components, private guarded boot/update recovery')
 
 
 def verify_payload(stock, module):

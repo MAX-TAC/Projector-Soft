@@ -17,10 +17,9 @@ import java.util.List;
  * Compatibility replacement for KuSettings.MySetTimeService, not a replacement
  * for the thermal protections inside KuSourceRJ.TimeService.
  *
- * Starts ONLY if com.my.settings was disabled by an authorized user before
- * BOOT_COMPLETED, so it cannot race with the original KuSettings watchdog.
- * Restarts OEM TimeService only if a system-level running-services snapshot
- * can see unrelated processes, allowing a meaningful absence check.
+ * Starts if com.my.settings is disabled or absent on a supported board. An
+ * enabled original watchdog retains ownership. Target and caller must share
+ * the verified system UID: Android 13 exposes running services of that UID.
  *
  * Requires device-level testing. Keep KuSettings installed as rollback.
  */
@@ -69,28 +68,22 @@ public final class KuSourceRecoveryService extends Service {
         try {
             ActivityManager am=(ActivityManager)getSystemService(Context.ACTIVITY_SERVICE);
             if(am==null)return;
-            List<ActivityManager.RunningServiceInfo> services=am.getRunningServices(1000);
+            List<ActivityManager.RunningServiceInfo> services=am.getRunningServices(Integer.MAX_VALUE);
             if(services==null || services.isEmpty()){
                 Log.w(TAG,"No reliable running services snapshot; recovery skipped");
                 return;
             }
-            boolean targetPackageVisible=false;
             for(ActivityManager.RunningServiceInfo current:services) {
                 if(current.service==null)continue;
                 if(TARGET_SERVICE.equals(current.service.getClassName())
                         && TARGET_PACKAGE.equals(current.service.getPackageName()))return;
-                if(TARGET_PACKAGE.equals(current.service.getPackageName()))
-                    targetPackageVisible=true;
             }
-            if(!targetPackageVisible) {
-                // Seeing a random third-party service proves NOTHING about
-                // whether Android lets us enumerate com.coolux.source services.
-                // Fail closed; service must not be restarted on guessed absence.
-                Log.w(TAG,"KuSourceRJ service visibility unproven; OEM recovery skipped");
+            if(!KuSourceRecoveryBootReceiver.targetAvailable(this)) {
+                Log.w(TAG,"System UID target not verified; recovery skipped");
                 return;
             }
             long now=android.os.SystemClock.uptimeMillis();
-            if(!KuSourceRecoveryPolicy.shouldRecover(true,targetPackageVisible,false,
+            if(!KuSourceRecoveryPolicy.shouldRecover(true,true,false,
                     lastAttemptUptime,now))return;
             lastAttemptUptime=now;
             Intent target=new Intent();

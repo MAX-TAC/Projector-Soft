@@ -1,4 +1,4 @@
-"""Append the isolated UI and disabled recovery to the original 8054 manifest."""
+"""Append UI and guarded system-UID recovery to the original 8054 manifest."""
 from patch_axml_compat_aliases import (
     END, NO, RESMAP, START, STRINGS, XML, StringPool, attr, chunkinfo, endnode,
     p32, refattr, startnode, u16, u32,
@@ -93,7 +93,16 @@ def patch_unified(data, version):
         extension += endnode(activity)
     for tag, name in DISABLED:
         node = pool.index(tag)
-        extension += startnode(node, attributes(name, False, False))
+        extension += startnode(node, attributes(name, False, True))
+        if tag == 'receiver':
+            intent_filter = pool.index('intent-filter')
+            action = pool.index('action')
+            extension += startnode(intent_filter)
+            for value in ('android.intent.action.BOOT_COMPLETED',
+                          'android.intent.action.MY_PACKAGE_REPLACED'):
+                extension += startnode(action, [attr(android, pool.index('name'),pool.index(value))])
+                extension += endnode(action)
+            extension += endnode(intent_filter)
         extension += endnode(node)
 
     # One new explicit launcher shortcut, not an extra APK or a rewrite of

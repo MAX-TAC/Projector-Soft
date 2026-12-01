@@ -97,9 +97,9 @@ jobs:
           strings /tmp/tv42/dex/classes.dex | grep -q 'KuSourceRecoveryBootReceiver'
           strings /tmp/tv42/dex/classes.dex | grep -q 'KuSourceRecoveryPolicy'
           strings /tmp/tv42/dex/classes.dex | grep -q 'KuSourceRecoveryActivationPolicy'
-          grep -q 'explicitlyDisabled(state)' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
-          ! grep -q 'NameNotFoundException' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
-          grep -q 'targetPackageVisible' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryService.java
+          grep -q 'systemCaller(context)' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
+          grep -q 'NameNotFoundException' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryBootReceiver.java
+          grep -q 'targetAvailable(this)' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryService.java
           ! grep -q 'sawOtherPackages' app/tvsettingsplus-mod/src/main/java/dev/projectorsoft/tvsettings/KuSourceRecoveryService.java
           strings /tmp/tv42/dex/classes.dex | grep -q 'A_RJ_MACHINE_ID'
           strings /tmp/tv42/dex/classes.dex | grep -q 'isSupportPowerConfirmed'
