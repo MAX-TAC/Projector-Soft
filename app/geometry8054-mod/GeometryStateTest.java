@@ -15,6 +15,12 @@ public final class GeometryStateTest {
         check(GeometryState.parse(new String[]{"0"})==null);
         check(full.corner(-1).contains("OK"));
         check(full.offsets[0]==0); // Parsing/readout never mutates the previous snapshot.
+        GeometryState asymmetric=GeometryState.parse(new String[]{"96","54","192","108","48","27","0","0"});
+        float[] outline=asymmetric.outline();
+        check(Math.abs(outline[0]-0.05f)<0.0001f && Math.abs(outline[1]-0.05f)<0.0001f);
+        check(Math.abs(outline[2]-0.1f)<0.0001f && Math.abs(outline[3]-0.9f)<0.0001f);
+        check(Math.abs(outline[4]-0.975f)<0.0001f && Math.abs(outline[5]-0.975f)<0.0001f);
+        check(outline[6]==1f && outline[7]==0f);
         System.out.println("PASS geometry readout: full/reduced area, corners, missing/invalid state, no writes");
     }
 }

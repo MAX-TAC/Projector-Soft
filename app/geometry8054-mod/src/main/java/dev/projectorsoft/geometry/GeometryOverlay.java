@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.View;
@@ -109,10 +110,13 @@ public final class GeometryOverlay extends View {
         if(mode.equals("DigitalZoomActivity") && state!=null) {
             View board=owner.findViewById(id(owner,"iv_bg_center"));
             if(board!=null && board.getWidth()>0) {
-                float cx=board.getLeft()+board.getWidth()/2f,cy=board.getTop()+board.getHeight()/2f;
-                float halfW=board.getWidth()*state.widthPercent()/200f,halfH=board.getHeight()*state.heightPercent()/200f;
+                float[] corners=state.outline();Path outline=new Path();
+                outline.moveTo(board.getLeft()+board.getWidth()*corners[0],board.getTop()+board.getHeight()*corners[1]);
+                for(int i=2;i<8;i+=2)
+                    outline.lineTo(board.getLeft()+board.getWidth()*corners[i],board.getTop()+board.getHeight()*corners[i+1]);
+                outline.close();
                 paint.setColor(0xff1976d2);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(2));
-                canvas.drawRect(cx-halfW,cy-halfH,cx+halfW,cy+halfH,paint);
+                canvas.drawPath(outline,paint);
             }
         }
     }

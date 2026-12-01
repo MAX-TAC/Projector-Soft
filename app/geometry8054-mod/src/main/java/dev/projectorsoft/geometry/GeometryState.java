@@ -24,4 +24,11 @@ public final class GeometryState {
         return CORNERS[index]+"   X: "+offsets[index*2]+"   Y: "+offsets[index*2+1];
     }
     public String area(){return String.format(java.util.Locale.ROOT,"Область: %.1f%% × %.1f%%",widthPercent(),heightPercent());}
+    /** LT, LB, RB, RT in the same logical frame used by the OEM SDK callback. */
+    public float[] outline() {
+        return new float[]{offsets[0]/1920f,offsets[1]/1080f,
+                offsets[2]/1920f,1f-offsets[3]/1080f,
+                1f-offsets[4]/1920f,1f-offsets[5]/1080f,
+                1f-offsets[6]/1920f,offsets[7]/1080f};
+    }
 }
