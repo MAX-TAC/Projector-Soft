@@ -58,7 +58,7 @@ public class OemScreens243UiTest {
         assertTrue(row.getOnPreferenceClickListener().onPreferenceClick(row));assertEquals(1,page.callbacks);
     }
     @Test public void powerUsesOriginalNetworkWakeFragmentWithoutInventingNetworkPowerOff() {
-        PowerSettingsActivity host=Robolectric.buildActivity(PowerSettingsActivity.class).setup().get();
+        ProjectorPowerSettingsActivity host=Robolectric.buildActivity(ProjectorPowerSettingsActivity.class).setup().get();
         NativeSections.Power page=(NativeSections.Power)host.getSupportFragmentManager().findFragmentById(android.R.id.content);
         Preference row=page.findPreference("network_wake");
         assertEquals("Пробуждение по сети",row.getTitle());
