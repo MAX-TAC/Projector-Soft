@@ -19,6 +19,7 @@ import org.json.JSONObject;
 /** Private, explicit, non-sticky probe process. Never touches TimeService or a vendor process. */
 public final class HiddenPictureProbeService extends Service {
     static final String ACTION = "dev.projectorsoft.tvsettings.PROBE_DEBLOCKING_ONCE";
+    static final String RESTORE = "dev.projectorsoft.tvsettings.RESTORE_DEBLOCKING_BASELINE";
     static final String SUFFIX = ":hidden_picture_probe";
     static final int TIMEOUT_MS = 20000;
     private final AtomicBoolean started = new AtomicBoolean();
@@ -32,16 +33,17 @@ public final class HiddenPictureProbeService extends Service {
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         UserManager users = getSystemService(UserManager.class);
-        if (intent == null || !ACTION.equals(intent.getAction()) || users == null
+        if (intent == null || !(ACTION.equals(intent.getAction()) || RESTORE.equals(intent.getAction())) || users == null
                 || !allowed(Process.myUid(), Application.getProcessName(), getPackageName(),
                             users.isUserUnlocked(), OemHdmiPortInfo.machineId())) {
             Log.w("TvSettingsPlusMOD", "DEBLOCKING launch rejected: process/UID/action/unlock/device");
             stopSelf(startId); return START_NOT_STICKY;
         }
-        if (started.compareAndSet(false, true)) new Thread(() -> runProbe(startId), "DeblockingProbe").start();
+        if (started.compareAndSet(false, true))
+            new Thread(() -> runProbe(RESTORE.equals(intent.getAction())), "DeblockingProbe").start();
         return START_NOT_STICKY;
     }
-    private void runProbe(int startId) {
+    private void runProbe(boolean recover) {
         HiddenPictureProbeStore store = new HiddenPictureProbeStore(this);
         Runnable timeout = () -> {
             if (finished.get()) return;
@@ -61,7 +63,8 @@ public final class HiddenPictureProbeService extends Service {
             if (held == null) { Log.w("TvSettingsPlusMOD", "DEBLOCKING another probe owns the journal"); return; }
             // Timeout/journal ownership must precede any RPC/JNI call.
             timer.postDelayed(timeout, TIMEOUT_MS);
-            Map<String, String> result = new HiddenPictureProbe(new HiddenPictureOemBackend(this), store).run();
+            HiddenPictureProbe probe = new HiddenPictureProbe(new HiddenPictureOemBackend(this), store);
+            Map<String, String> result = recover ? probe.recover() : probe.run();
             log(result);
         } catch (Exception | LinkageError failure) {
             Log.e("TvSettingsPlusMOD", "DEBLOCKING probe failed: " + failure.getClass().getName());

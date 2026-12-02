@@ -65,7 +65,9 @@ final class HiddenPictureProbe {
                 report.put("restore", "PENDING_CONTEXT_CHANGED"); return false;
             }
             int current = backend.get();
-            if (current == original) { report.put("restore", "ORIGINAL_READ_BACK"); return true; }
+            if (current == original && Objects.equals(source, backend.context())) {
+                report.put("restore", "ORIGINAL_READ_BACK"); return true;
+            }
             if ((current != 0 && current != 1) || !Objects.equals(source, backend.context())) {
                 report.put("restore", "PENDING_UNKNOWN_STATE"); return false;
             }
@@ -80,6 +82,43 @@ final class HiddenPictureProbe {
         } catch (Exception | LinkageError failure) {
             report.put("restore", "PENDING_EXCEPTION"); return false;
         }
+    }
+    static boolean canRecover(Map<String, String> saved) {
+        if (saved == null || !ID.equals(saved.get("probe")) || !KEY.equals(saved.get("key"))) return false;
+        String context = saved.get("context"), original = saved.get("original");
+        if (context == null || context.trim().isEmpty() || "UNKNOWN".equals(context)
+                || !("0".equals(original) || "1".equals(original))) return false;
+        return "STARTED".equals(saved.get("state")) || "TIMEOUT".equals(saved.get("state"))
+                || "RESTORE_PENDING".equals(saved.get("state"));
+    }
+    /** Explicit recovery is separate from the one-shot experiment. Never called on page entry. */
+    Map<String, String> recover() {
+        try {
+            Map<String, String> saved = journal.load();
+            if (!canRecover(saved)) return saved == null ? new LinkedHashMap<>() : saved;
+            report.putAll(saved);
+        } catch (Exception unreadable) {
+            report.put("state", "JOURNAL_UNREADABLE"); return report;
+        }
+        original = Integer.valueOf(report.get("original")); source = report.get("context");
+        report.put("state", "RESTORE_PENDING"); report.put("transportConfirmed", "false");
+        report.put("restore", "PENDING_EXPLICIT_RECOVERY");
+        try {
+            save("BEFORE_RECOVERY_RPC");
+            int rc = backend.initialize(); report.put("recoveryRpc", String.valueOf(rc));
+            if (rc != 0 || !backend.nativeBackend()) return report;
+            int range = backend.range(), enabled = backend.enabled();
+            report.put("recoveryRange", String.valueOf(range)); report.put("recoveryEnabled", String.valueOf(enabled));
+            if (minimum(range) != 0 || maximum(range) != 1 || enabled != 0) return report;
+            attemptedWrite = true;
+            if (restore()) report.put("state", "RECOVERED");
+        } catch (Exception | LinkageError failed) {
+            report.put("recoveryError", failed.getClass().getName());
+        } finally {
+            try { save("FINISHED"); }
+            catch (Exception failed) { report.put("state", "JOURNAL_ERROR"); }
+        }
+        return report;
     }
     Map<String, String> run() {
         // Never overwrite a durable baseline on re-entry, timeout, or read failure.

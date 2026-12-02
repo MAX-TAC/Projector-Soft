@@ -158,4 +158,43 @@ public class HiddenPictureProbeTest {
         Map<String, String> r = run(d, disk);
         assertEquals("JOURNAL_ERROR", r.get("state")); unconfirmed(r); assertEquals(0, d.value);
     }
+    private Disk interrupted() {
+        Disk disk = new Disk();
+        disk.saved.put("probe", HiddenPictureProbe.ID); disk.saved.put("key", HiddenPictureProbe.KEY);
+        disk.saved.put("state", "TIMEOUT"); disk.saved.put("original", "0");
+        disk.saved.put("context", "MPEG|0/2/0"); disk.saved.put("phase", "BEFORE_SET_1");
+        return disk;
+    }
+    @Test public void explicitRecoveryWritesOnlyTheSavedBaselineAndDoesNotReplayTheProbe() {
+        Device d = new Device(); d.value = 1; Disk disk = interrupted();
+        Map<String,String> r = new HiddenPictureProbe(d,disk).recover();
+        assertEquals(List.of(0),d.writes); assertEquals(0,d.value);
+        assertEquals("RECOVERED",r.get("state")); assertEquals("0",disk.saved.get("original"));
+        unconfirmed(r); assertFalse(HiddenPictureProbe.canRecover(r));
+        assertEquals(r,new HiddenPictureProbe(d,disk).run()); assertEquals(List.of(0),d.writes);
+    }
+    @Test public void recoveryNeverUsesTheBaselineInAnotherSourceOrProfile() {
+        Device d = new Device(); d.value = 1; d.context = "HDMI2|0/2/0";
+        Map<String,String> r = new HiddenPictureProbe(d,interrupted()).recover();
+        assertTrue(d.writes.isEmpty()); assertEquals(1,d.value); assertEquals("RESTORE_PENDING",r.get("state"));
+    }
+    @Test public void recoveryIsReadOnlyIfTheOriginalIsAlreadyPresent() {
+        Device d = new Device(); Map<String,String> r = new HiddenPictureProbe(d,interrupted()).recover();
+        assertTrue(d.writes.isEmpty()); assertEquals("RECOVERED",r.get("state")); unconfirmed(r);
+    }
+    @Test public void recoveryRequiresTheOriginalBooleanKeyAndContext() {
+        for (String key : new String[]{"original","context","key"}) {
+            Device d = new Device(); Disk disk = interrupted(); disk.saved.remove(key);
+            assertFalse(HiddenPictureProbe.canRecover(disk.saved));
+            new HiddenPictureProbe(d,disk).recover(); assertEquals(0,d.calls); assertTrue(d.writes.isEmpty());
+        }
+    }
+    @Test public void recoveryRechecksTheNativeContractBeforeAnyWrite() {
+        for (int reason = 0; reason < 3; reason++) {
+            Device d = new Device(); d.value = 1;
+            if(reason==0)d.rpc=-1; else if(reason==1)d.packed=196608; else d.enabled=-4;
+            Map<String,String> r = new HiddenPictureProbe(d,interrupted()).recover();
+            assertTrue(d.writes.isEmpty()); assertEquals("RESTORE_PENDING",r.get("state")); unconfirmed(r);
+        }
+    }
 }

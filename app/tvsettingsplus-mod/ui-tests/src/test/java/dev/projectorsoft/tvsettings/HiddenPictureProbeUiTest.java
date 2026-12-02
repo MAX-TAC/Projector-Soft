@@ -81,4 +81,17 @@ public class HiddenPictureProbeUiTest {
         assertFalse(HiddenPictureProbeService.allowed(1000, probe, own, false, "8054"));
         assertFalse(HiddenPictureProbeService.allowed(1000, probe, own, true, "8052"));
     }
+    @Test public void pendingBaselineHasASeparateConfirmedRecoveryAction() throws Exception {
+        HardwareStatusSettingsActivity activity = start(); Map<String,String> result = new LinkedHashMap<>();
+        result.put("probe",HiddenPictureProbe.ID); result.put("key",HiddenPictureProbe.KEY);
+        result.put("state","TIMEOUT"); result.put("original","0"); result.put("context","MPEG|0/2/0");
+        assertTrue(new HiddenPictureProbeStore(activity).save(result));
+        row(activity).getOnPreferenceClickListener().onPreferenceClick(row(activity));
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertNull(shadowOf(activity).getNextStartedService());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(HiddenPictureProbeService.RESTORE,shadowOf(activity).getNextStartedService().getAction());
+    }
 }

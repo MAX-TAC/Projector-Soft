@@ -32,6 +32,7 @@ final class HiddenPictureProbeUi {
         if ("true".equals(result.get("transportConfirmed")))
             return "Управление подтверждено; влияние на картинку ещё нужно проверить";
         if ("NOT_SUPPORTED".equals(result.get("state"))) return "API сообщил, что Deblocking недоступен";
+        if ("RECOVERED".equals(result.get("state"))) return "Исходное значение прочитано обратно; проба не повторялась";
         if ("RESTORE_PENDING".equals(result.get("state")) || "TIMEOUT".equals(result.get("state"))
                 || "STARTED".equals(result.get("state")))
             return "Проверка прервана — требуется проверить исходное значение";
@@ -42,24 +43,33 @@ final class HiddenPictureProbeUi {
             Map<String, String> result = new HiddenPictureProbeStore(context).display();
             if (!result.isEmpty()) {
                 android.util.Log.i("TvSettingsPlusMOD", "DEBLOCKING " + new org.json.JSONObject(result));
-                new AlertDialog.Builder(context).setTitle("Результат проверки Deblocking")
+                AlertDialog.Builder builder = new AlertDialog.Builder(context).setTitle("Результат проверки Deblocking")
                         .setMessage(summary(result) + "\n\nПовторного запуска не будет. Подробный результат записан в журнал диагностики.")
-                        .setPositiveButton("Закрыть", null).show(); return;
+                        .setPositiveButton("Закрыть", null);
+                if (HiddenPictureProbe.canRecover(result)) builder.setNeutralButton("Вернуть исходное значение", (dialog, which) ->
+                        new AlertDialog.Builder(context).setTitle("Возврат Deblocking")
+                                .setMessage("Будет возвращено только исходное значение Deblocking, если источник и профиль совпадают с сохранёнными. Продолжить?")
+                                .setNegativeButton("Отмена", null)
+                                .setPositiveButton("Вернуть", (item, button) -> start(context, row, HiddenPictureProbeService.RESTORE)).show());
+                builder.show(); return;
             }
             new AlertDialog.Builder(context).setTitle("Однократная проверка Deblocking")
                     .setMessage("Проверка временно изменит подавление блочности видео и попытается вернуть исходное значение. "
                             + "Проводите её после окончания просмотра. Если источник или профиль изменится, автоматический возврат остановится. Продолжить?")
                     .setNegativeButton("Отмена", null)
                     .setPositiveButton("Выполнить проверку", (dialog, which) -> {
-                        try {
-                            context.startService(new Intent(context, HiddenPictureProbeService.class).setAction(HiddenPictureProbeService.ACTION));
-                            row.setSummary("Запрошена проверка Deblocking");
-                        } catch (RuntimeException refused) {
-                            Toast.makeText(context, "Не удалось запустить проверку", Toast.LENGTH_LONG).show();
-                        }
+                        start(context, row, HiddenPictureProbeService.ACTION);
                     }).show();
         } catch (Exception unreadable) {
             Toast.makeText(context, "Результат недоступен. Повторная проверка не запущена", Toast.LENGTH_LONG).show();
+        }
+    }
+    private static void start(Context context, Preference row, String action) {
+        try {
+            context.startService(new Intent(context, HiddenPictureProbeService.class).setAction(action));
+            row.setSummary("Запрошена проверка Deblocking");
+        } catch (RuntimeException refused) {
+            Toast.makeText(context, "Не удалось запустить проверку", Toast.LENGTH_LONG).show();
         }
     }
 }
