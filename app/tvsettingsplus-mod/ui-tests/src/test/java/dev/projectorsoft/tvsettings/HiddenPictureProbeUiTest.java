@@ -35,6 +35,7 @@ public class HiddenPictureProbeUiTest {
         assertTrue(row(activity).getOnPreferenceClickListener().onPreferenceClick(row(activity)));
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog(); assertNotNull(dialog);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        shadowOf(android.os.Looper.getMainLooper()).idle();
         assertNull(shadowOf(activity).getNextStartedService());
         assertNull(android.provider.Settings.Global.getString(activity.getContentResolver(), HiddenPictureProbe.KEY));
     }
@@ -42,6 +43,8 @@ public class HiddenPictureProbeUiTest {
         HardwareStatusSettingsActivity activity = start(); Preference row = row(activity);
         row.getOnPreferenceClickListener().onPreferenceClick(row);
         ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        // AlertDialog dispatches its button listener through the main Handler.
+        shadowOf(android.os.Looper.getMainLooper()).idle();
         Intent intent = shadowOf(activity).getNextStartedService(); assertNotNull(intent);
         assertEquals(HiddenPictureProbeService.class.getName(), intent.getComponent().getClassName());
         assertEquals(HiddenPictureProbeService.ACTION, intent.getAction());
