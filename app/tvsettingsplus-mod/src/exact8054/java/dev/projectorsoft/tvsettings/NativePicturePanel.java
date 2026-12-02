@@ -45,6 +45,8 @@ final class NativePicturePanel {
 
     interface OptionsSource {
         String[][] options(String key) throws Exception;
+        default Integer userMode() throws Exception { return 0; }
+        default void invalidate() {}
     }
 
     private final Context context;
@@ -81,11 +83,11 @@ final class NativePicturePanel {
     private final Runnable commitStep = this::flushSlider;
     private boolean localSliderPending;
 
-    /** Mode must be OEM User (numeric ID 0, verified against the device's mode catalog). */
+    /** Mode must be OEM User, verified against the active family and customer catalog. */
     private boolean canEdit(Map<String, Integer> values) {
         try {
             return PictureUserEditPolicy.allows(OemHdmiPortInfo.machineId(), values,
-                    options.options(PicturePanelState.MODE));
+                    options.options(PicturePanelState.MODE), options.userMode());
         } catch (Exception | LinkageError unavailable) {
             Log.w(TAG, "OEM User picture mode not verified", unavailable);
             return false;
@@ -118,7 +120,7 @@ final class NativePicturePanel {
     }
 
     NativePicturePanel(NativeSections.Page host, PreferenceScreen screen, Page page) {
-        this(host, screen, page, key -> stockOptions(host.requireContext(), key));
+        this(host, screen, page, new OemPictureModes.Options(host.requireContext()));
     }
 
     NativePicturePanel(NativeSections.Page host, PreferenceScreen screen, Page page, OptionsSource options) {
@@ -304,6 +306,7 @@ final class NativePicturePanel {
     }
 
     void refresh() {
+        options.invalidate();
         Map<String, Integer> snapshot = snapshot();
         // Own scalar changes are expected while the overlay is open. Only an
         // unrelated mode/input/HDR/temperature change invalidates the editor.
@@ -360,13 +363,13 @@ final class NativePicturePanel {
             String[][] table = options.options(PicturePanelState.MODE);
             if (value != null && OemCustomerOptions.valid(table)) {
                 for (int i = 0; i < table[1].length; i++)
-                    if (value.toString().equals(table[1][i])) return table[0][i].replace("%", "%%");
+                    if (value.toString().equals(table[1][i])) return OemPictureModes.displayName(table[0][i]).replace("%", "%%");
             }
         } catch (Exception | LinkageError unavailable) {
             Log.d(TAG, "Picture preset label unavailable", unavailable);
         }
         // A non-SDR preset is resolved by the original picker, not invented here.
-        return value == null ? "Выбрать профиль" : "Выбрать профиль · " + value;
+        return "Выбрать профиль";
     }
 
     private void renderList(ListPreference list, String key, Integer value) {
@@ -394,7 +397,7 @@ final class NativePicturePanel {
         list.setEnabled(true);
     }
 
-    private static String[][] stockOptions(Context context, String key) throws Exception {
+    static String[][] stockOptions(Context context, String key) throws Exception {
         if (!"8054".equals(OemHdmiPortInfo.machineId())) return null;
         if (PicturePanelState.TEMPERATURE.equals(key)) return OemCustomerOptions.read(context, 0x7f0300ad, 0x7f0300ae);
         if (MEMC.equals(key)) return OemCustomerOptions.read(context, 0x7f030084, 0x7f030085);

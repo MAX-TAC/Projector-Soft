@@ -107,10 +107,14 @@ final class OemStockUserSettings {
     }
 
     static boolean installSwitchOffTimer(Context context,Object group,Class<?> pref) {
-        if (installActivity(context,group,pref,"TIMER_ACTIVITY","projectorsoft_switch_off_timer",
-                "Таймер выключения",287)) return true;
         String target = target("TIMER_FRAGMENT");
-        if (target.isEmpty() || !"8054".equals(OemHdmiPortInfo.machineId())) return false;
+        if (installTimerFragment(context,group,pref,target)) return true;
+        return installActivity(context,group,pref,"TIMER_ACTIVITY","projectorsoft_switch_off_timer","Таймер выключения",287);
+    }
+
+    static boolean installTimerFragment(Context context,Object group,Class<?> pref,String target) {
+        if (target.isEmpty() || !"8054".equals(OemHdmiPortInfo.machineId()))
+            return false;
         try {
             Class<?> fragment = Class.forName(target,false,context.getClassLoader());
             if (!Class.forName("androidx.preference.PreferenceFragmentCompat").isAssignableFrom(fragment)) return false;

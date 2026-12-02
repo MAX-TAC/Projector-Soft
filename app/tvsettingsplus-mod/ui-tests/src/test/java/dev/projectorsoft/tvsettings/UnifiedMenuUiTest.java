@@ -312,14 +312,16 @@ public class UnifiedMenuUiTest {
         Preference equalizer = screen.findPreference("projectorsoft_page_EQUALIZER");
         Preference delay = screen.findPreference("projectorsoft_page_DELAY");
         assertEquals(NativePage.EQUALIZER.fragment, equalizer.getFragment());
-        assertEquals(NativePage.DELAY.fragment, delay.getFragment());
+        assertNull(delay);
         // Stock SPDIF Activity is absent in an isolated Robolectric fixture.
         Preference spdif = screen.findPreference("projectorsoft_audio_output");
         if (spdif != null) assertEquals("Цифровой выход (SPDIF)", spdif.getTitle());
         assertNull(screen.findPreference("projectorsoft_media_volume"));
         assertNull(screen.findPreference("sound_mute"));
         assertNull(screen.findPreference("projectorsoft_sound_mode"));
-        assertNull(screen.findPreference(NativeAudioOutputReadout.KEY));
+        assertNotNull(screen.findPreference(NativeAudioOutputReadout.KEY));
+        assertFalse(screen.findPreference(NativeAudioOutputReadout.KEY).isSelectable());
+        assertEquals(1000, screen.findPreference(NativeAudioOutputReadout.KEY).getOrder());
 
         EqualizerSettingsActivity eq = Robolectric.buildActivity(EqualizerSettingsActivity.class).setup().get();
         NativeSections.Equalizer eqPage = (NativeSections.Equalizer)

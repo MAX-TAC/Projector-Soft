@@ -26,13 +26,10 @@ final class NativeAudioOutputReadout {
     static void install(Context context, PreferenceScreen screen) {
         Preference row = new Preference(context);
         row.setKey(KEY);
-        row.setTitle("Устройство вывода звука");
-        row.setOrder(195);
+        row.setTitle("Вывод звука");
+        row.setOrder(1000);
         row.setPersistent(false);
-        row.setOnPreferenceClickListener(item -> {
-            NativeMediaRoutePicker.show(context, screen);
-            return true;
-        });
+        row.setSelectable(false);
         screen.addPreference(row);
         refresh(context, screen);
     }
@@ -43,22 +40,19 @@ final class NativeAudioOutputReadout {
         AudioManager audio = context.getSystemService(AudioManager.class);
         if (audio == null || !"8054".equals(OemHdmiPortInfo.machineId())) {
             row.setSummary("Аудиомаршрут недоступен");
-            row.setEnabled(false);
             return;
         }
         try {
             List<AudioDeviceInfo> routed = audio.getAudioDevicesForAttributes(MEDIA);
-            AudioDeviceInfo[] available = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
             List<String> activeNames = new ArrayList<>();
             if (routed != null) for (AudioDeviceInfo device : routed) {
-                if (device != null) activeNames.add(name(device));
+                if (device != null) {
+                    String text=name(device);
+                    String format=audio.isMusicActive() ? NativeAudioStreamInfo.read(device) : null;
+                    activeNames.add(format==null ? text : text+" · "+format);
+                }
             }
-            List<String> availableNames = new ArrayList<>();
-            if (available != null) for (AudioDeviceInfo device : available) {
-                if (device != null && isMediaCandidate(device)) availableNames.add(name(device));
-            }
-            row.setSummary("Сейчас: " + (activeNames.isEmpty() ? "не определён" : String.join(", ", activeNames))
-                    + "\nДоступные: " + (availableNames.isEmpty() ? "нет данных" : String.join(", ", availableNames)));
+            row.setSummary(activeNames.isEmpty() ? "Устройство вывода не определено" : String.join("\n",activeNames));
         } catch (RuntimeException | LinkageError error) {
             Log.w(TAG, "Media output readout unavailable", error);
             row.setSummary("Аудиомаршрут недоступен для чтения");
@@ -76,18 +70,6 @@ final class NativeAudioOutputReadout {
         }
     }
 
-    private static boolean isMediaCandidate(AudioDeviceInfo device) {
-        switch (device.getType()) {
-            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER:
-            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
-            case AudioDeviceInfo.TYPE_HDMI_ARC:
-            case AudioDeviceInfo.TYPE_HDMI_EARC:
-                return true;
-            default:
-                return false;
-        }
-    }
-
     static String label(int type, String productName) {
         if (type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return "Встроенные динамики";
         if (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
@@ -95,11 +77,23 @@ final class NativeAudioOutputReadout {
                     ? "Bluetooth A2DP" : productName;
         if (type == AudioDeviceInfo.TYPE_HDMI_ARC) return "HDMI ARC";
         if (type == AudioDeviceInfo.TYPE_HDMI_EARC) return "HDMI eARC";
-        return "Аудиоустройство (" + type + ")";
+        if (type == AudioDeviceInfo.TYPE_HDMI) return "HDMI";
+        if (type == AudioDeviceInfo.TYPE_LINE_DIGITAL) return "S/PDIF";
+        if (type == AudioDeviceInfo.TYPE_USB_DEVICE || type == AudioDeviceInfo.TYPE_USB_HEADSET) return "USB-аудио";
+        if (type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || type == AudioDeviceInfo.TYPE_WIRED_HEADSET) return "Проводные наушники";
+        if (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER) return "Bluetooth LE Audio";
+        return "Внешнее аудиоустройство";
     }
 
     private static String name(AudioDeviceInfo device) {
         CharSequence product = device.getProductName();
-        return label(device.getType(), product == null ? null : product.toString());
+        String text=label(device.getType(),null);
+        String name=product==null ? "" : product.toString().trim();
+        if(device.getType()==AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) text="Bluetooth A2DP";
+        if(device.getType()!=AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && !name.isEmpty()
+                && !name.equals(android.os.Build.MODEL) && !name.equalsIgnoreCase("Unknown") && !name.equalsIgnoreCase(text))
+            text+=" · "+name;
+        // A generic audio address is NOT a verified physical HDMI1/2 mapping.
+        return text;
     }
 }

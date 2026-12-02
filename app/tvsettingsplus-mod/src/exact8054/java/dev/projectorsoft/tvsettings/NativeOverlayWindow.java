@@ -219,6 +219,7 @@ public final class NativeOverlayWindow {
                 }
                 // A picker can coexist with the previous page during navigation.
                 // Style each recognized menu frame, not only findViewById's first match.
+                NativeOemScreens.updateAll(fragments);
                 NativeCardTheme.scan(content, palette);
                 if (!opened && root.getWidth() > 0) {
                     opened = true;
@@ -273,6 +274,11 @@ public final class NativeOverlayWindow {
 
         @Override public void onFragmentCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
             prepareStockSecurity(fragment);
+            NativeOemScreens.update(fragment);
+        }
+
+        @Override public void onFragmentResumed(FragmentManager manager, Fragment fragment) {
+            NativeOemScreens.update(fragment);
         }
 
         @Override public void onFragmentViewCreated(FragmentManager manager, Fragment fragment, View view, Bundle saved) {

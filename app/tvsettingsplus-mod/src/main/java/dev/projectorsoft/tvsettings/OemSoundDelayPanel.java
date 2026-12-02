@@ -28,8 +28,8 @@ final class OemSoundDelayPanel implements View.OnAttachStateChangeListener,
     static void install(Context context,Object group,Class<?> pref) {
         if (!"8054".equals(OemHdmiPortInfo.machineId())) return;
         OemSoundDelayPanel panel=new OemSoundDelayPanel();
-        panel.add(context,group,pref,"sound_speaker_delay","g_audio__speaker_delay","Задержка динамиков",242);
-        panel.add(context,group,pref,"sound_spdif_delay","g_audio__spdif_delay","Задержка SPDIF",243);
+        panel.add(context,group,pref,"sound_speaker_delay","g_audio__speaker_delay","Задержка встроенных динамиков",242);
+        panel.add(context,group,pref,"sound_spdif_delay","g_audio__spdif_delay","Задержка цифрового выхода (S/PDIF)",243);
         if (!panel.rows.isEmpty()) PANELS.put(group,new WeakReference<>(panel));
     }
 

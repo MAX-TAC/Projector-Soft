@@ -10,11 +10,15 @@ final class OemCustomerOptions {
     private OemCustomerOptions() {}
 
     static String[][] forKey(Context context, String key) throws Exception {
+        return read(context, resourceIds(context, key));
+    }
+
+    static int[] resourceIds(Context context, String key) throws Exception {
         if (!"8054".equals(OemHdmiPortInfo.machineId())) return null;
         Class<?> type = Class.forName("com.android.tv.settings.partnercustomizer.tvsettingservice.util.PreferenceConfigUtils");
         Object config = type.getMethod("getInstance", Context.class).invoke(null, context);
         int[] ids = (int[]) type.getMethod("getArrayIdsByCustomer", String.class).invoke(config, key);
-        return read(context, ids);
+        return ids;
     }
 
     static String[][] read(Context context, int... ids) {

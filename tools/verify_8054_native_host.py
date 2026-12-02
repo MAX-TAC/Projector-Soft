@@ -113,4 +113,21 @@ for method, tokens in [('getMinValue(I)I', ['0xffff', 'int-to-short']),
     code = base[begin:base.index('.end method', begin)]
     if any(token not in code for token in tokens):
         raise ValueError('Changed native signed min/max contract')
-print('PASS exact stock host, HDMI callbacks, input reader, theme and hidden-picture SDK contracts')
+for path in ('partnercustomizer/timer/TimerFragment','partnercustomizer/network/NetworkWakeConfigsFragment'):
+    code=stock(prefix+path)
+    if '.super Lcom/android/tv/settings/SettingsPreferenceFragment;' not in code or '.method public constructor <init>()V' not in code:
+        raise ValueError('Missing embeddable OEM fragment: '+path)
+network=stock(prefix+'partnercustomizer/network/NetworkWakeConfigsFragment')
+for call in ('setEnableWoWL(Z)Z','setEnableWol(Z)Z','setEnableWoPacket(Z)Z'):
+    if 'MtkNetworkManager;->'+call not in network:
+        raise ValueError('Missing original network wake callback: '+call)
+picture=stock(prefix+'partnercustomizer/picture/PictureModeFragment')
+for token in ('getEntriesValue([Ljava/lang/String;I)[Ljava/lang/String;', 'add-int v2, p2, v1',
+              'picture_mode_hlg','picture_mode_hdr10plus','picture_mode_hdr10',
+              'g_video__vid_pic_hlg_min_max','g_video__vid_pic_hdr10plus_min_max','g_video__vid_pic_hdr10_min_max'):
+    if token not in picture:
+        raise ValueError('Changed original HDR picture catalog: '+token)
+for key in ('connected_inputs','standby_inputs','disconnected_inputs','tv_input_hdmi_edid_version'):
+    if '"'+key+'"' not in inputs:
+        raise ValueError('Changed OEM CEC presentation key: '+key)
+print('PASS exact stock host, HDMI callbacks, HDR catalogs, timer/network fragments and hidden-picture SDK contracts')

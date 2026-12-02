@@ -435,13 +435,18 @@ public final class NativeSections {
     }
 
     public static final class Sound extends Page {
+        private final Handler routeHandler = new Handler(Looper.getMainLooper());
+        private final Runnable routeUpdate = new Runnable() {
+            @Override public void run() {
+                if (isAdded() && getPreferenceScreen() != null)
+                    NativeAudioOutputReadout.refresh(requireContext(), getPreferenceScreen());
+                routeHandler.postDelayed(this, 2000);
+            }
+        };
         @Override NativePage section(){return NativePage.SOUND;}
         @Override void populate(PreferenceScreen screen){
             Context context = requireContext();
-            // NativeAudioOutputReadout used to add a second, read-only
-            // "Устройство вывода звука" row above the real dropdown. Removed.
             link(screen, NativePage.EQUALIZER, 200);
-            link(screen, NativePage.DELAY, 230);
             // Audio output switching and speaker duplication were removed:
             // setPreferredDevicesForStrategy returns false on this board, so the
             // controls only reported failure to the user.
@@ -452,8 +457,17 @@ public final class NativeSections {
                 Preference tone = screen.findPreference("projectorsoft_key_tone");
                 if (tone != null) tone.setOrder(500);
             }
+            PreferenceCategory delay=group(screen,"projectorsoft_sound_category",null);
+            delay.setOrder(900);
+            OemSoundDelayPanel.install(context,delay,Preference.class);
+            if(delay.getPreferenceCount()==0) screen.removePreference(delay);
+            NativeAudioOutputReadout.install(context,screen);
+        }
+        @Override public void onStart() {
+            super.onStart(); routeHandler.post(routeUpdate);
         }
         @Override public void onStop() {
+            routeHandler.removeCallbacks(routeUpdate);
             NativeMediaRoutePicker.cancelOnStop();
             super.onStop();
         }
@@ -490,9 +504,6 @@ public final class NativeSections {
         @Override void populate(PreferenceScreen screen){
             PreferenceCategory controls = group(screen, "projectorsoft_sound_category", null);
             OemSoundDelayPanel.install(requireContext(), controls, Preference.class);
-            if ("8054".equals(OemHdmiPortInfo.machineId())
-                    && controls.findPreference("projectorsoft_sound_speaker_delay") == null)
-                info(controls, "speaker_delay_unavailable", "Задержка динамиков", OemSoundDelayPanel.speakerUnavailableReason());
             if (controls.getPreferenceCount() == 0) screen.removePreference(controls);
         }
     }
@@ -771,6 +782,8 @@ public final class NativeSections {
             Context context = requireContext();
             OemAcPowerBootHook.install(context,screen,Preference.class);
             OemStockUserSettings.installSwitchOffTimer(context,screen,Preference.class);
+            stockFragmentOrdered(screen,"network_wake","Пробуждение по сети",
+                    "partnercustomizer.network.NetworkWakeConfigsFragment",300);
         }
     }
 
