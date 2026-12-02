@@ -124,3 +124,33 @@ JVM: обе исходные позиции, rc0/-1/-4/NO_ACTION, emulator, boun
 журнал, сбои durable commit. AndroidX: открытие/Cancel без запуска, только явное
 подтверждение, private Intent, disk journal, FileLock, process/UID/unlock/device gate.
 Реальный native rc и видимый эффект остаются **RUNTIME_TEST_REQUIRED**.
+
+## Подтверждённая сборка
+
+Финальный source **1b7687ed8ed5c0b955735890f939787c6a53c6fc** (включает явный
+возврат baseline после прерванной пробы).
+[Exact46933765600](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46933765600) — success.
+[Финальный APK2.42 / versionCode242](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46933765600/artifacts/15637002668).
+APK SHA256 `514fea63ed6ea5f0d68e375c9998c475b51f271ffb67b0954c481367b4c71c31`.
+ZIP SHA256 `e73fc1cd459d9b38b8acbde9e8629b4b19fcbb21462af7f94a1c8cdb9b3c29c6`.
+Подписьv3, сертификат original8054
+`c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8`.
+OEMversionName1.0 сохранён;2.42 — обозначение MOD-сборки.
+
+[AndroidX46933765524](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46933765524):
+**145tests/0failures/0errors/0skipped**,17XML скачаны/пересчитаны.
+Включены24 JVM +7 AndroidX регрессий новой пробы/восстановления.
+Source-safety/Windows+Ubuntu preflight46933765521 и OEM46933765572 — success.
+В Exact: private/exported=false/process/Manifest,15 исходныхDEX/все ресурсы,
+ожидаемый classes13diff, подпись и повтор AndroidX — PASS.
+
+Первый7bc9760 UI-прогон имел1 ошибку ожидания AlertDialog; c63da1b исправил
+тест и прошёл139/0. Затем выявлена необходимость отдельного восстановления
+скрытого параметра и добавлена в1b7687e с6 новыми тестами. Промежуточный
+artifact15634940919 без этого действия не является финальным кандидатом.
+
+Статус программного кандидата **BUILT_UNTESTED**. Проба/rc/визуальный эффект
+на устройстве **NOT_RUN / RUNTIME_TEST_REQUIRED**. Установка и выполнение
+не произведены. При-1 в частном процессе отдельно проверять регистрацию
+клиента/процесс/SELinux/native init: это не доказательство, что SDK основного
+процесса тоже откажет. Переносить зависающий init в UI-поток автоматически нельзя.
