@@ -1,6 +1,6 @@
 # Цветокоррекция по семи цветам —2.44
 
-Статус до завершения CI: SOURCE_ONLY. Основной интерфейс остаётся originalMainSettings. Исправления2.43 включены; сохранённые комплекты242/243 не изменяются.
+Статус: **BUILT_UNTESTED**. Основной интерфейс остаётся originalMainSettings. Исправления2.43 включены; сохранённые комплекты242/243 не изменяются.
 
 ## Что реализовано
 
@@ -33,3 +33,17 @@ ColorTunerState/NativeColorTunerPanel: setPersistent(false), никакихShare
 Добавлены JVM и Android13/AndroidX: exact21keys/опечатки/границы/whitelist, повторная запись, masterOFF→ON→OFF, UNKNOWN/input/profile/masterstale, nullисходник, providerrefusal/exception/partial/lyingreadback, полный/частичныйнейтральныйсброс, noautoreplay. NativeUI:21SeekBarсшагом1, настоящаяGlobalзаписьчерезproductionadapter, повторный вход, actualreadback, подтверждение/отмена/сменаконтекстаreset, сохранениеостальныхпараметров, маршрутвMainSettingsиlifecycle.
 
 Аппаратная приёмка отдельно: видео с нужными цветами, один параметр ±1…2→сравнение→возврат, masterOFF/ONсвозвратом, visualeffectиnative rc всуществующихлогах. Не запускать21экстремальныйтеставтоматически. ADB/установка/питание/настройки агентом не выполнялись.
+
+## Подтверждённый выпуск
+
+Исходный коммит [e70addd](https://github.com/MAX-TAC/Projector-Soft/commit/e70addde91e8bafd41da272ba2e2b1cfc0ac423b).
+[Exact46959413095](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46959413095) и [AndroidX46959412706](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46959412706) — success. Скачаны/проверены22XML: **171tests/0failures/0errors/0skipped**, новые8state+7UI PASS. SourceSafety46959412724 + Windows/Linux preflight PASS. Все22OEMмаршрута проверены непосредственно при декомпиляции точной оригинальной TvServices.apk в Exact. Публичные методы SeekBarPreference (включая finalsetMax/setSeekBarIncrement) дополнительно сверены с exactstock, а не только современной AndroidX.
+
+[Подписанный APK artifact15646808460](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46959413095/artifacts/15646808460), versionCode244 / MOD2.44 / исходныйOEMversionName1.0.
+APK SHA256: `5a33ca16e2d24f93b51ae9eb93e6e6d4b2ef52e9db89c3b8042c5e673bacb412`.
+ZIP SHA256: `0f570d913aebe4c8272144714a4dc6c0270fb22fa84043fa88fe94268391b1d8`.
+Подпись v3 STOCK `c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8` проверена в CI; сертификат v3 независимо извлечён из скачанногоAPK и совпал.
+
+В CI: originalMainSettings/stockManifest/компоненты/15stockDEX/все ресурсы/expectedclasses13diff PASS. Локально source/SHA256SUMS/AXML244/ZIPdigest совпали,16DEXвключаяранееисправленныйclasses13 byte-identicalс2.43; меняетсятолькомoduleclasses17иManifest(+подпись). Новый ColorTuner Activity следует существующему exported UI-контракту MOD; входящиеextras не применяются, экран сам не пишет значения. Диагностический сервис по-прежнему exported=false/отдельныйprocess. FixtureклассPictureModeFragment вmoduleDEX отсутствует, используются оригинальные OEMклассы.
+
+[Результаты исправлений2.43](8054_OWNER_FIXES_243.md) включены. Известные ограничения: номер физического HDMI-порта пока не определяется; формат выхода Android показывается только при предоставленной активной конфигурации, не подменяя кодек файла; сетевое выключение не реализовано без установленногоOEMконтракта; аппаратный эффект CMS/сохранение поsource/profile и новыйUI ещё требуют приёмки. Новыхблокировокстарыхфункций нет. AgentADB/установок/переключений0, probeDeblocking не запускался. PR2Draftсохранён, mergeнет.
