@@ -14,6 +14,14 @@ def stock(name):
 
 prefix = 'com/android/tv/settings/'
 required = {
+    'com/mediatek/twoworlds/tv/MtkTvConfig': ['getInstance()Lcom/mediatek/twoworlds/tv/MtkTvConfig;'],
+    'com/mediatek/twoworlds/tv/MtkTvConfigBase': [
+        'getMinMaxConfigValue(Ljava/lang/String;)I', 'getConfigValue(Ljava/lang/String;)I',
+        'isConfigEnabled(Ljava/lang/String;)I', 'setConfigValue(Ljava/lang/String;I)I',
+        'getMinValue(I)I', 'getMaxValue(I)I'],
+    'com/mediatek/twoworlds/tv/TVNativeWrapper': ['is_emulator()Z'],
+    'vendor/mediatek/tv/mtkdmservice/V1_0/IMtkDmCommon': [
+        'getService(Z)Lvendor/mediatek/tv/mtkdmservice/V1_0/IMtkDmCommon;', 'mtk_hidl_rpc_init()I'],
     prefix+'system/SecurityFragment': [
         '.method private refresh()V',
         'restricted_profile_group',
@@ -91,4 +99,18 @@ if 'getInstance()Lcom/mediatek/twoworlds/tv/MtkTvInputSource;' not in source:
     raise ValueError('Missing OEM input manager')
 if '.method public getCurrentInputSourceName()Ljava/lang/String;' not in source_base:
     raise ValueError('Missing OEM active input reader')
-print('PASS exact stock host, HDMI callbacks, active video input reader and theme prerequisites')
+config = stock(prefix+'partnercustomizer/tvsettingservice/TVSettingConfig')
+begin = config.index('.method public isConfigEnabled(Ljava/lang/String;)Z')
+enabled = config[begin:config.index('.end method', begin)]
+for token in ('MtkTvConfigBase;->isConfigEnabled(Ljava/lang/String;)I',
+              'if-nez p0, :cond_0', 'const/4 p0, 0x1', 'const/4 p0, 0x0'):
+    if token not in enabled:
+        raise ValueError('Changed native enabled return-code contract: ' + token)
+base = stock('com/mediatek/twoworlds/tv/MtkTvConfigBase')
+for method, tokens in [('getMinValue(I)I', ['0xffff', 'int-to-short']),
+                       ('getMaxValue(I)I', ['-0x10000', 'shr-int/lit8', 'int-to-short'])]:
+    begin = base.index('.method public static ' + method)
+    code = base[begin:base.index('.end method', begin)]
+    if any(token not in code for token in tokens):
+        raise ValueError('Changed native signed min/max contract')
+print('PASS exact stock host, HDMI callbacks, input reader, theme and hidden-picture SDK contracts')

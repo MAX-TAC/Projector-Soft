@@ -29,6 +29,7 @@ ACTIVITIES = (
     ('MemcSettingsActivity', 'MEMC'),
 )
 DISABLED = (('receiver', 'KuSourceRecoveryBootReceiver'), ('service', 'KuSourceRecoveryService'))
+DIAGNOSTICS = (('HiddenPictureProbeService', ':hidden_picture_probe'),)
 
 
 def patch_unified(data, version):
@@ -50,7 +51,7 @@ def patch_unified(data, version):
     if pool is None or resource_map is None:
         raise ValueError('Missing stock manifest resources')
     android = pool.lookup['http://schemas.android.com/apk/res/android']
-    for key in ('name', 'label', 'enabled', 'exported', 'icon', 'banner', 'theme', 'targetActivity'):
+    for key in ('name', 'label', 'enabled', 'exported', 'icon', 'banner', 'theme', 'targetActivity', 'process'):
         index = pool.lookup[key]
         if index >= len(resource_map) or not resource_map[index]:
             raise ValueError('Missing Android resource-map attribute: ' + key)
@@ -103,6 +104,13 @@ def patch_unified(data, version):
                 extension += startnode(action, [attr(android, pool.index('name'),pool.index(value))])
                 extension += endnode(action)
             extension += endnode(intent_filter)
+        extension += endnode(node)
+
+    for name, process in DIAGNOSTICS:
+        node = pool.index('service')
+        attrs = attributes(name, False, True)
+        attrs.append(attr(android, pool.index('process'), pool.index(process)))
+        extension += startnode(node, attrs)
         extension += endnode(node)
 
     # One new explicit launcher shortcut, not an extra APK or a rewrite of

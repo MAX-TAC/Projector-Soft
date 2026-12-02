@@ -744,9 +744,24 @@ public final class NativeSections {
     }
 
     public static final class Hardware extends Page {
+        private final Handler probeRefresh = new Handler(Looper.getMainLooper());
+        private final Runnable updateProbe = new Runnable() {
+            @Override public void run() {
+                if (isAdded() && getPreferenceScreen() != null)
+                    HiddenPictureProbeUi.refresh(requireContext(), getPreferenceScreen());
+                probeRefresh.postDelayed(this, 1000);
+            }
+        };
         @Override NativePage section(){return NativePage.HARDWARE;}
         @Override void populate(PreferenceScreen screen){
             OemThermalTelemetryHook.install(requireContext(),screen,Preference.class);
+            HiddenPictureProbeUi.install(requireContext(), screen);
+        }
+        @Override public void onStart() {
+            super.onStart(); probeRefresh.post(updateProbe);
+        }
+        @Override public void onStop() {
+            probeRefresh.removeCallbacks(updateProbe); super.onStop();
         }
     }
 
