@@ -113,6 +113,19 @@ public final class NativeOverlayWindow {
         return null;
     }
 
+    /** Apply the stock capability policy before the first adapter/view is drawn.
+     * onResume continues to refresh it normally. No PIN/user/admin policy is changed. */
+    static void prepareStockSecurity(Fragment fragment) {
+        if (!"com.android.tv.settings.system.SecurityFragment".equals(fragment.getClass().getName())) return;
+        try {
+            java.lang.reflect.Method refresh = fragment.getClass().getDeclaredMethod("refresh");
+            refresh.setAccessible(true);
+            refresh.invoke(fragment);
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            Log.w(TAG, "Initial stock security refresh unavailable", unavailable);
+        }
+    }
+
     static void prepareDialogTitle(Fragment fragment) {
         try {
             DialogPreference preference = dialogPreference(fragment);
@@ -256,6 +269,10 @@ public final class NativeOverlayWindow {
 
         @Override public void onFragmentPreCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
             prepareDialogTitle(fragment);
+        }
+
+        @Override public void onFragmentCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
+            prepareStockSecurity(fragment);
         }
 
         @Override public void onFragmentViewCreated(FragmentManager manager, Fragment fragment, View view, Bundle saved) {

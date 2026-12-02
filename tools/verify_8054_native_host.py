@@ -14,6 +14,14 @@ def stock(name):
 
 prefix = 'com/android/tv/settings/'
 required = {
+    prefix+'system/SecurityFragment': [
+        '.method private refresh()V',
+        'restricted_profile_group',
+        '.method public onCreate(Landroid/os/Bundle;)V'],
+    prefix+'partnercustomizer/picture/PictureModeFragment': [
+        '.method private getEntries()V',
+        'picture_mode_hdr10', 'picture_mode_hlg', 'picture_mode_fmm_sdr',
+        'picture_mode_aipq', 'g_video__vid_pic_hdr10_min_max'],
     prefix+'TvSettingsActivity': [
         '.super Landroidx/fragment/app/FragmentActivity;',
         '<init>()V', 'isStartupVerificationRequired()Z',

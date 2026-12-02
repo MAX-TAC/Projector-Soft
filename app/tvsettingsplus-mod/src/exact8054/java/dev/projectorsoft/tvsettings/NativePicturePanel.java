@@ -162,7 +162,13 @@ final class NativePicturePanel {
 
     private void add(NativeSections.Page host, PreferenceScreen screen, String key, String title, int order) {
         Preference row;
-        if (PicturePanelState.HDR.equals(key)) {
+        if (PicturePanelState.MODE.equals(key)) {
+            // The original Android TV picker owns HDR/HLG/Dolby/FMM catalogs,
+            // offsets and mode-change side effects. A base SDR ListPreference
+            // cannot represent that contract. Keep it inside the same host.
+            row = new Preference(context);
+            row.setFragment(ROOT + ".partnercustomizer.picture.PictureModeFragment");
+        } else if (PicturePanelState.HDR.equals(key)) {
             row = new SwitchPreference(context);
         } else if (!SLIDER_CONFIG.containsKey(key)) {
             row = new ListPreference(context);
@@ -307,7 +313,10 @@ final class NativePicturePanel {
             String key = item.getKey();
             Preference row = item.getValue();
             Integer value = snapshot == null ? null : snapshot.get(key);
-            if (row instanceof ListPreference) {
+            if (PicturePanelState.MODE.equals(key)) {
+                row.setSummary(modeLabel(value));
+                row.setEnabled(true);
+            } else if (row instanceof ListPreference) {
                 if (snapshot != null && GAMMA.equals(key))
                     value = storedGamma();
                 renderList((ListPreference) row, key, value);
@@ -346,6 +355,20 @@ final class NativePicturePanel {
         catch (RuntimeException unavailable) { return null; }
     }
 
+    private String modeLabel(Integer value) {
+        try {
+            String[][] table = options.options(PicturePanelState.MODE);
+            if (value != null && OemCustomerOptions.valid(table)) {
+                for (int i = 0; i < table[1].length; i++)
+                    if (value.toString().equals(table[1][i])) return table[0][i].replace("%", "%%");
+            }
+        } catch (Exception | LinkageError unavailable) {
+            Log.d(TAG, "Picture preset label unavailable", unavailable);
+        }
+        // A non-SDR preset is resolved by the original picker, not invented here.
+        return value == null ? "Выбрать профиль" : "Выбрать профиль · " + value;
+    }
+
     private void renderList(ListPreference list, String key, Integer value) {
         String[][] table = null;
         try { table = options.options(key); }
@@ -365,7 +388,10 @@ final class NativePicturePanel {
         CharSequence label = list.getEntry();
         list.setSummary(label == null ? "Текущий режим недоступен"
                 : label.toString().replace("%", "%%"));
-        list.setEnabled(label != null);
+        // An unknown current value must not make all valid choices inaccessible.
+        // No default selection/write is invented; updateChoice still requires a
+        // stable, known source and original provider markers before any write.
+        list.setEnabled(true);
     }
 
     private static String[][] stockOptions(Context context, String key) throws Exception {

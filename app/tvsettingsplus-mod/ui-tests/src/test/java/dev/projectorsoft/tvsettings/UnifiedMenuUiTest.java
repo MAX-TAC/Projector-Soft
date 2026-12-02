@@ -696,7 +696,7 @@ public class UnifiedMenuUiTest {
                         ? new String[][]{{"Профиль OEM", "Пользовательский"}, {"7", "0"}}
                         : new String[][]{{"Вариант OEM", "Другой вариант"}, {"2", "3"}},
                 () -> "AndroidVideo");
-        androidx.preference.ListPreference profile = screen.findPreference("projectorsoft_picture_read_picture_mode");
+        Preference profile = screen.findPreference("projectorsoft_picture_read_picture_mode");
         androidx.preference.ListPreference gamma = screen.findPreference("projectorsoft_picture_read_picture_gamma");
         SwitchPreference hdr = screen.findPreference("projectorsoft_picture_read_picture_list_hdr");
         assertTrue(profile.isEnabled());
@@ -705,7 +705,8 @@ public class UnifiedMenuUiTest {
         assertFalse(gamma.callChangeListener("3"));
         assertEquals("2", Settings.Global.getString(resolver, "picture_gamma"));
         assertEquals("2", Settings.Global.getString(resolver, "picture_gamma"));
-        assertEquals("Профиль OEM", profile.getEntry());
+        assertEquals("Профиль OEM", profile.getSummary());
+        assertEquals("com.android.tv.settings.partnercustomizer.picture.PictureModeFragment", profile.getFragment());
         assertEquals("Вариант OEM", gamma.getEntry());
         assertTrue(hdr.isChecked());
         assertTrue(hdr.isEnabled());
