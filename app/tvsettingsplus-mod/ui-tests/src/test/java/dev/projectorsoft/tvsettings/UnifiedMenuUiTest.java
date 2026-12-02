@@ -126,7 +126,7 @@ public class UnifiedMenuUiTest {
             LeanbackPreferenceFragmentCompat fragment=(LeanbackPreferenceFragmentCompat)
                     activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
             assertEquals(page.fragment,fragment.getClass().getName());
-            String title = page == NativePage.HDMI_CEC ? "Входы" : page.title;
+            String title = page.title;
             assertEquals(title,fragment.getPreferenceScreen().getTitle().toString());
             assertNotNull(fragment.getListView().getAdapter());
             assertFalse(fragment.getArguments().containsKey("volumeUuid"));
