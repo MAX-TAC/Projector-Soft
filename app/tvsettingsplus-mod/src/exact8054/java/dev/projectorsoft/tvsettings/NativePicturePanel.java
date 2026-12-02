@@ -518,6 +518,10 @@ final class NativePicturePanel {
 
 
     private String readInput() {
+        return readActiveInput();
+    }
+
+    static String readActiveInput() {
         try {
             Class<?> input = Class.forName("com.mediatek.twoworlds.tv.MtkTvInputSource");
             Object backend = input.getMethod("getInstance").invoke(null);

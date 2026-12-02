@@ -665,7 +665,7 @@ public class UnifiedMenuUiTest {
                 processing.getPreference(0).getKey());
         assertEquals("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect",
                 processing.getPreference(1).getKey());
-        assertEquals(1, color.getPreferenceCount());
+        assertEquals(2, color.getPreferenceCount());
         assertEquals("projectorsoft_page_COLOR_TEMPERATURE",
                 color.getPreference(0).getKey());
         assertEquals("projectorsoft_picture_read_picture_mode",

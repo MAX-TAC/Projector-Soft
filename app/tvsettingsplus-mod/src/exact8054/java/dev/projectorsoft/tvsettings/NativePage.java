@@ -28,6 +28,7 @@ enum NativePage {
     ACCESSORIES("Управление устройствами",BluetoothDevicesSettingsActivity.class,"com.android.tv.settings.accessories.AccessoriesFragment"),
     MEMC("MEMC",MemcSettingsActivity.class,NativeSections.Memc.class.getName()),
     COLOR_TEMPERATURE("Цветовая температура",ColorTemperatureSettingsActivity.class,NativeSections.ColorTemperature.class.getName()),
+    COLOR_TUNER("Цветокоррекция",ColorTunerSettingsActivity.class,NativeSections.ColorTuner.class.getName()),
     LANGUAGE_INPUT("Язык и ввод",LanguageInputSettingsActivity.class,NativeSections.LanguageInput.class.getName()),
     BOOT_APP("Приложение при включении",BootAppPickerSettingsActivity.class,NativeSections.BootApp.class.getName()),
     KEYBOARD("Клавиатура",KeyboardSettingsActivity.class,NativeSections.Keyboard.class.getName()),

@@ -373,6 +373,7 @@ public final class NativeSections {
         @Override void populate(PreferenceScreen screen) {
             super.populate(screen);
             link(screen, NativePage.COLOR_TEMPERATURE, 130);
+            link(screen, NativePage.COLOR_TUNER, 131);
             OemStockUserSettings.installPictureFormat(requireContext(), screen, Preference.class);
 
             // PreferenceCategory uses the stock blue section-heading style.
@@ -396,6 +397,7 @@ public final class NativeSections {
             // The color-temperature page (Standard/Warm/Cool/User) follows
             // directly after MEMC, independently of the Picture Mode preset.
             move(screen, color, "projectorsoft_page_COLOR_TEMPERATURE");
+            move(screen, color, "projectorsoft_page_COLOR_TUNER");
 
             String[] videoKeys = {
                 "projectorsoft_picture_read_picture_mode",
@@ -427,6 +429,15 @@ public final class NativeSections {
     public static final class ColorTemperature extends PictureRows {
         @Override NativePage section() { return NativePage.COLOR_TEMPERATURE; }
         @Override NativePicturePanel.Page picturePage() { return NativePicturePanel.Page.COLOR; }
+    }
+
+    public static final class ColorTuner extends Page {
+        private NativeColorTunerPanel panel;
+        @Override NativePage section(){return NativePage.COLOR_TUNER;}
+        @Override void populate(PreferenceScreen screen){panel=new NativeColorTunerPanel(requireContext(),screen);}
+        @Override public void onStart(){super.onStart();if(panel!=null)panel.start();}
+        @Override public void onResume(){super.onResume();if(panel!=null)panel.refresh();}
+        @Override public void onStop(){if(panel!=null)panel.stop();super.onStop();}
     }
 
     public static final class Memc extends PictureRows {
