@@ -85,3 +85,25 @@ PIN/admin/enterprise пункты. Security fixture проверяет hook/life
 
 Центрирование, цвета, порядок разделов и анимация сохраняются. Новый вариант
 оформления применяется после выбора владельца.
+
+## Подтверждённый результат CI
+
+Функциональный commit: [1d7def8845d251635961f7fe00fc787595904937](https://github.com/MAX-TAC/Projector-Soft/commit/1d7def8845d251635961f7fe00fc787595904937).
+[Exact8054 run46893765437](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46893765437) успешно завершён.
+[Подписанный APK2.41 / versionCode241](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46893765437/artifacts/15610587752).
+VersionName в исходном Manifest остаётся OEM1.0;2.41 — обозначение MOD-сборки.
+
+APK SHA256: `f30d5d8bf30e6c6b25ca84b6ffe429422236cb0e0894be963a792b5744419650`.
+ZIP SHA256: `b601103168e6a2701ec83409611f8c5cdf8ae06da41349c5351a773c7bfb548b`.
+Подпись v3; сертификат совпал с original8054:
+`c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8`.
+
+[AndroidX46893765476](https://github.com/MAX-TAC/Projector-Soft/actions/runs/46893765476):
+114tests/0failures/0errors/0skipped,15XML; скачанный ZIP и XML пересчитаны локально.
+Новые7 регрессий прошли. Source-safety46893765341/OEM46893765526/legacyv33 иv42
+также успешны. В Exact повтор AndroidX, Manifest/stock components,
+15 неизменных OEM DEX/все ресурсы и ожидаемый classes13 smali diff — PASS.
+
+Статус: **BUILT_UNTESTED**. На проекторе эту сборку агент не устанавливал
+и работоспособность новых изменений на оборудовании не подтверждает.
+PR#2 сохранён Draft на прежней ветке; его head не подменялся этой веткой разработки.
