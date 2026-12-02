@@ -58,12 +58,17 @@ final class OemSoundDelayPanel implements View.OnAttachStateChangeListener,
     private void add(Context context,Object group,Class<?> pref,String key,String configId,String title,int order) {
         try {
             if (!available(key)) return;
-            Row row=new Row(context,pref,key,configId,title,order);
-            if (Boolean.TRUE.equals(group.getClass().getMethod("addPreference",pref).invoke(group,row.item)))
-                rows.add(row);
+            addControl(context,group,pref,key,title,order,new Bridge(context,key,configId));
         } catch (Exception | LinkageError error) {
             Log.w(TAG,"Sound delay editor unavailable for "+key,error);
         }
+    }
+
+    void addControl(Context context,Object group,Class<?> pref,String key,String title,int order,
+                    SoundDelayState.Backend backend) throws Exception {
+        Row row=new Row(context,pref,key,title,order,backend);
+        if (Boolean.TRUE.equals(group.getClass().getMethod("addPreference",pref).invoke(group,row.item)))
+            rows.add(row);
     }
 
     static void bind(Object fragment,View view) {
@@ -161,16 +166,24 @@ final class OemSoundDelayPanel implements View.OnAttachStateChangeListener,
     private final class Row {
         private final Handler main=new Handler(Looper.getMainLooper());
         private final Class<?> pref,bar;
+        private final Method milliseconds;
         private final Object item;
-        private final Bridge bridge;
+        private final SoundDelayState.Backend bridge;
         private SoundDelayState.Snapshot displayed;
         private boolean pending;
 
-        Row(Context context,Class<?> pref,String key,String configId,String title,int order) throws Exception {
+        Row(Context context,Class<?> pref,String key,String title,int order,SoundDelayState.Backend backend) throws Exception {
             this.pref=pref;
-            bridge=new Bridge(context,key,configId);
+            bridge=backend;
             bar=Class.forName("androidx.preference.SeekBarPreference");
-            item=bar.getConstructor(Context.class).newInstance(context);
+            Class<?> widget;
+            Method formatter;
+            try {
+                widget=Class.forName("dev.projectorsoft.tvsettings.NativeSoundDelayPreference");
+                formatter=widget.getMethod("setMilliseconds",Integer.class);
+            } catch(ClassNotFoundException legacy) {widget=bar;formatter=null;}
+            item=widget.getConstructor(Context.class).newInstance(context);
+            milliseconds=formatter;
             pref.getMethod("setKey",String.class).invoke(item,"projectorsoft_"+key);
             pref.getMethod("setTitle",CharSequence.class).invoke(item,title);
             pref.getMethod("setOrder",int.class).invoke(item,order);
@@ -246,13 +259,14 @@ final class OemSoundDelayPanel implements View.OnAttachStateChangeListener,
 
         private void render(SoundDelayState.Snapshot state,String text) throws ReflectiveOperationException {
             displayed=state;
+            if(milliseconds!=null) milliseconds.invoke(item,state==null?null:state.storedMs);
             boolean enabled=state!=null && state.synchronizedValue();
             pref.getMethod("setEnabled",boolean.class).invoke(item,enabled);
             if (enabled) {
                 bar.getMethod("setMax",int.class).invoke(item,(state.maxMs-state.minMs)/SoundDelayState.STEP_MS);
                 bar.getMethod("setValue",int.class).invoke(item,(state.storedMs-state.minMs)/SoundDelayState.STEP_MS);
             }
-            summary(text);
+            summary(milliseconds!=null && enabled ? null : text);
         }
 
         private void summary(String text) throws ReflectiveOperationException {

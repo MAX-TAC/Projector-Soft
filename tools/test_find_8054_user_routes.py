@@ -1,6 +1,11 @@
 import unittest
+import tempfile
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 from find_8054_user_routes import (PICTURE_FORMAT_ACTIVITY, TIMER_ACTIVITY,
-                                   stock_picture_format, stock_timer_activity)
+                                   TIMER_FRAGMENT, write_routes, stock_picture_format, stock_timer_activity)
 
 
 MANIFEST = f'''
@@ -24,6 +29,24 @@ FRAGMENT = '''
 
 
 class TimerRouteTest(unittest.TestCase):
+    def test_generated_fragment_field_uses_proven_schedule_editor_without_legacy_package(self):
+        # Regression: 2.44 proved the Activity but generated an EMPTY fragment field.
+        for valid in (True,False):
+            with tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);package=root/'smali/com/android/tv/settings/partnercustomizer/timer'
+                package.mkdir(parents=True)
+                (package/'TimerSetActivity.smali').write_text(ACTIVITY if valid else ACTIVITY.replace('0x0','0x1'))
+                (package/'TimerFragment.smali').write_text(FRAGMENT)
+                apk=root/'stock.apk'
+                with zipfile.ZipFile(apk,'w'):pass
+                output=root/'Exact8054UserRoutes.java'
+                with patch('find_8054_user_routes.subprocess.run',return_value=SimpleNamespace(stdout=MANIFEST)):
+                    write_routes(str(apk),root,output)
+                generated=output.read_text()
+                expected=TIMER_FRAGMENT if valid else ''
+                self.assertIn(f'TIMER_FRAGMENT = "{expected}";',generated)
+                self.assertIn(f'TIMER_ACTIVITY = "{TIMER_ACTIVITY if valid else ""}";',generated)
+
     def test_stock_editor_uses_no_extras(self):
         self.assertTrue(stock_timer_activity(MANIFEST, ACTIVITY, FRAGMENT))
 

@@ -130,15 +130,17 @@ def discover(apk, decoded):
         format_arrays = stock_picture_format(manifest, format_activity[0].read_text(), format_fragment[0].read_text())
     print("Stock picture format activity:", PICTURE_FORMAT_ACTIVITY if format_arrays else "unconfirmed")
     print("Stock power schedule activity:", TIMER_ACTIVITY if activity_proven else "unconfirmed")
+    # TIMER_FRAGMENT is the schedule editor created by TimerSetActivity.
+    # The optional switchofftimer package is a different, legacy route.
+    selected_timer = TIMER_FRAGMENT if activity_proven else timer[0] if len(timer) == 1 else ""
     print("Exact user routes:", "audio output" if AUDIO in proven else "audio output unconfirmed",
-          "timer " + timer[0] if len(timer) == 1 else "timer fragment unconfirmed")
+          "timer " + selected_timer if selected_timer else "timer fragment unconfirmed")
     print("Stock timer classes:", ", ".join(path.stem for path in timer_files) or "none")
-    return (AUDIO in proven and len(audio_activity) == 1, timer[0] if len(timer) == 1 else "",
+    return (AUDIO in proven and len(audio_activity) == 1, selected_timer,
             TIMER_ACTIVITY if activity_proven else "", format_arrays)
 
 
-if __name__ == "__main__":
-    apk, decoded, output = sys.argv[1:]
+def write_routes(apk, decoded, output):
     audio, timer, timer_activity, format_arrays = discover(apk, Path(decoded))
     format_labels, format_values = format_arrays if format_arrays else (0, 0)
     Path(output).write_text(
@@ -152,3 +154,7 @@ if __name__ == "__main__":
         f'    public static final int PICTURE_FORMAT_VALUES = {format_values};\n'
         "}\n", encoding="utf-8"
     )
+
+
+if __name__ == "__main__":
+    write_routes(*sys.argv[1:])

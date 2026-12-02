@@ -538,6 +538,7 @@ public final class NativeSections {
             stockFragmentOrdered(screen,"security","Безопасность","system.SecurityFragment",70);
             stockFragmentOrdered(screen,"accessibility","Специальные возможности","accessibility.AccessibilityFragment",80);
             stockFragmentOrdered(screen,"developer","Для разработчиков","system.development.DevelopmentFragment",90);
+            link(screen, NativePage.HARDWARE, 100);
         }
     }
 
