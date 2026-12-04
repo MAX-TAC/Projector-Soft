@@ -264,7 +264,9 @@ public final class NativeOverlayWindow {
                 NativeCardTheme.scan(content, palette);
                 if (!opened && root.getWidth() > 0) {
                     opened = true;
-                    open(root);
+                    int hostId = NativeCardTheme.resourceId(activity, "settings_preference_fragment_container");
+                    View host = hostId == 0 ? null : content.findViewById(hostId);
+                    open(host == null ? root : host);
                 }
             } catch (RuntimeException | LinkageError error) {
                 Log.w(TAG, "Cannot style a settings view", error);
@@ -337,6 +339,28 @@ public final class NativeOverlayWindow {
             while (view != null) {
                 if (view == ancestor) return true;
                 view = view.getParent() instanceof View ? (View) view.getParent() : null;
+            }
+            return false;
+        }
+
+        @Override public void onFragmentViewDestroyed(FragmentManager manager, Fragment fragment) {
+            if (!(fragment instanceof androidx.leanback.app.GuidedStepSupportFragment)) return;
+            // Some OEM editors add a sibling without pausing the preference fragment.
+            // On pop there is then no preference onResume to restore the pane.
+            if (!hasGuidedEditor(fragments, fragment)) {
+                int id = NativeCardTheme.resourceId(content.getContext(), "settings_preference_fragment_container");
+                View pane = id == 0 ? null : content.findViewById(id);
+                if (pane != null) pane.setVisibility(View.VISIBLE);
+            }
+        }
+
+        private boolean hasGuidedEditor(FragmentManager manager, Fragment excluded) {
+            if (manager == null || manager.isDestroyed()) return false;
+            for (Fragment fragment : manager.getFragments()) {
+                if (fragment == excluded || !fragment.isAdded() || fragment.isHidden()) continue;
+                if (fragment instanceof androidx.leanback.app.GuidedStepSupportFragment
+                        && fragment.getView() != null) return true;
+                if (hasGuidedEditor(fragment.getChildFragmentManager(), excluded)) return true;
             }
             return false;
         }

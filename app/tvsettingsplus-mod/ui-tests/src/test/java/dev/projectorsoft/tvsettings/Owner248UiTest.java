@@ -73,6 +73,16 @@ public class Owner248UiTest {
         NativeOverlayWindow.enterScene(scene,new Slide(android.view.Gravity.BOTTOM));assertEquals(1,calls.get());
         assertEquals(0f,root.getTranslationY(),0f);assertEquals(1f,root.getScaleX(),0f);
     }
+    @Test public void siblingGuidedEditorHidesPaneAndRestoresItEvenWithoutPreferenceResume(){
+        CardThemeUiTest.StockPaneActivity a=Robolectric.buildActivity(CardThemeUiTest.StockPaneActivity.class).setup().visible().get();settle(a);
+        View pane=a.findViewById(NativeCardTheme.resourceId(a,"settings_preference_fragment_container"));
+        FrameLayout editors=new FrameLayout(a);editors.setId(0x7e0d0820);((ViewGroup)content(a)).addView(editors,new ViewGroup.LayoutParams(-1,-1));
+        androidx.leanback.app.GuidedStepSupportFragment editor=new androidx.leanback.app.GuidedStepSupportFragment();
+        a.getSupportFragmentManager().beginTransaction().add(editors.getId(),editor).commitNow();
+        assertEquals(View.INVISIBLE,pane.getVisibility());assertEquals(View.VISIBLE,editor.getView().getVisibility());
+        a.getSupportFragmentManager().beginTransaction().remove(editor).commitNow();
+        assertEquals(View.VISIBLE,pane.getVisibility());
+    }
     @Test public void allPreferencePagesUseWholeRootHorizontal190msTransitions(){
         for(Fragment page:new Fragment[]{new NativeSections.System(),new NativeSections.Power(),new DaydreamFragment(),new NativeSections.ColorTuner()}) {
             FrameLayout view=new FrameLayout(RuntimeEnvironment.getApplication());NativePictureTransitions.prepare(page,view);
@@ -114,7 +124,9 @@ public class Owner248UiTest {
         NativeOemScreens.update(f);NativeOemScreens.update(f);Preference row=f.findPreference("dreamTime");
         assertEquals("Заставка",f.getPreferenceScreen().getTitle());assertEquals(0,f.callbacks);
         Settings.System.putInt(a.getContentResolver(),"screen_off_timeout",300000);Settings.Secure.putInt(a.getContentResolver(),"screensaver_enabled",1);
-        row.getOnPreferenceChangeListener().onPreferenceChange(row,"300000");assertEquals(1,f.callbacks);
+        f.accept=false;assertFalse(row.callChangeListener("300000"));
+        assertFalse(a.getSharedPreferences("projectorsoft_presentation",0).getBoolean("user_screensaver",false));
+        f.accept=true;row.getOnPreferenceChangeListener().onPreferenceChange(row,"300000");assertEquals(2,f.callbacks);
         OemScreenTimeoutSafetyHook.ensureNever(a);
         assertEquals(300000,Settings.System.getInt(a.getContentResolver(),"screen_off_timeout",0));
         assertEquals(1,Settings.Secure.getInt(a.getContentResolver(),"screensaver_enabled",0));

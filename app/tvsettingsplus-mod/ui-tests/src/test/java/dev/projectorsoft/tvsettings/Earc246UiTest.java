@@ -37,7 +37,7 @@ public class Earc246UiTest {
  }
  @Test public void confirmedUiChangeAndFailureUseReadback(){
   OemScreens243UiTest.Host host=Robolectric.buildActivity(OemScreens243UiTest.Host.class).setup().get();Device d=new Device();d.cec=1;NativeEarcPreference row=new NativeEarcPreference(host,d);
-  row.callChangeListener(true);assertTrue(row.isChecked());assertTrue(row.getSummary().toString().contains("согласование"));d.driverFails=true;row.callChangeListener(false);assertTrue(row.isChecked());
+  row.callChangeListener(true);assertTrue(row.isChecked());assertNull(row.getSummary());d.driverFails=true;row.callChangeListener(false);assertTrue(row.isChecked());
  }
  @Test public void arcAndEarcAreInSoundAndAbsentFromSources(){
   org.robolectric.shadows.ShadowSystemProperties.override("ro.rjpj.machine.id","8054");
