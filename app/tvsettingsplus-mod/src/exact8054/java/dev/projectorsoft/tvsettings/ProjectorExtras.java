@@ -16,12 +16,8 @@ final class ProjectorExtras {
     static final String GAME_MODE_MIRROR = "tv_picture_video_game_mode";
     static final String ALLM = "g_video__vid_allm_switch";
     static final String ALLM_MIRROR = "tv_picture_video_allm";
-    static final String AISR = "tv_picture_video_aisr";
-    static final String LIVE_TONE = "tv_picture_video_live_tone";
     private static final String KEY_GAME = "projectorsoft_extras_game_mode";
     private static final String KEY_ALLM = "projectorsoft_extras_allm";
-    private static final String KEY_AISR = "projectorsoft_extras_aisr";
-    static final String KEY_LIVE_TONE = "projectorsoft_extras_live_tone";
     private ProjectorExtras() {}
     static void installSources(Context context, PreferenceGroup parent) {
         addSwitch(context, parent, KEY_GAME,
@@ -32,104 +28,6 @@ final class ProjectorExtras {
                 "ALLM (авто-игровой режим)",
                 "Источник сам просит игровой режим. Требует совместимую консоль.",
                 251, ALLM, ALLM_MIRROR);
-    }
-
-    // ---------------- Picture ----------------
-
-    /** The owner restored Live Tone for comparison; construction never applies a value. */
-    static void installPicture(Context context, PreferenceGroup parent) {
-        if (parent == null) return;
-        parent.addPreference(new LiveToneRow(context));
-        ListPreference row = new ListPreference(context);
-        row.setKey(KEY_AISR);
-        row.setTitle("Улучшение детализации (AISR)");
-        row.setOrder(226);
-        row.setPersistent(false);
-        row.setEntries(new String[]{"Выключено", "Низкий", "Средний", "Высокий"});
-        row.setEntryValues(new String[]{"0", "1", "2", "3"});
-        renderAisr(context, row);
-        row.setOnPreferenceChangeListener((pref, value) -> {
-            int level;
-            try { level = Integer.parseInt(String.valueOf(value)); }
-            catch (NumberFormatException invalid) { return false; }
-            if (level < 0 || level > 3) return false;
-            try {
-                String actual = Settings.Global.getString(context.getContentResolver(), AISR);
-                if (!java.util.Objects.equals(row.getValue(), actual)) {
-                    renderAisr(context, row);
-                    feedback(context, "Значение изменилось. Выберите уровень ещё раз.");
-                    return false;
-                }
-                boolean accepted = Settings.Global.putInt(context.getContentResolver(), AISR, level);
-                renderAisr(context, row);
-                if (!accepted || !String.valueOf(level).equals(row.getValue()))
-                    feedback(context, "Не удалось сохранить уровень детализации");
-            } catch (RuntimeException unavailable) {
-                renderAisr(context, row);
-                feedback(context, "Не удалось сохранить уровень детализации");
-            }
-            return false;
-        });
-        parent.addPreference(row);
-    }
-
-    private static final class LiveToneRow extends SwitchPreference {
-        private String observed;
-
-        LiveToneRow(Context context) {
-            super(context);
-            setKey(KEY_LIVE_TONE);
-            setTitle("Живой тон (Live Tone)");
-            setSummary("Дополнительная обработка тонов и контраста видео.");
-            setOrder(225);
-            setPersistent(false);
-            refresh();
-            setOnPreferenceChangeListener((pref, value) -> change(value));
-        }
-
-        void refresh() {
-            try {
-                observed = Settings.Global.getString(getContext().getContentResolver(), LIVE_TONE);
-                setChecked("1".equals(observed));
-            } catch (RuntimeException unavailable) {
-                Log.w(TAG, "Cannot read Live Tone state", unavailable);
-            }
-        }
-
-        private boolean change(Object value) {
-            if (!(value instanceof Boolean)) return false;
-            Context context = getContext();
-            String wanted = (Boolean) value ? "1" : "0";
-            try {
-                String actual = Settings.Global.getString(context.getContentResolver(), LIVE_TONE);
-                if (!java.util.Objects.equals(observed, actual)) {
-                    refresh();
-                    feedback(context, "Значение изменилось. Повторите выбор.");
-                    return false;
-                }
-                boolean accepted = Settings.Global.putInt(context.getContentResolver(),
-                        LIVE_TONE, (Boolean) value ? 1 : 0);
-                refresh();
-                if (!accepted || !wanted.equals(observed))
-                    feedback(context, "Не удалось подтвердить изменение Live Tone");
-            } catch (RuntimeException unavailable) {
-                Log.w(TAG, "Cannot change Live Tone", unavailable);
-                refresh();
-                feedback(context, "Не удалось изменить Live Tone");
-            }
-            // Readback, including a partial provider write, owns the displayed state.
-            return false;
-        }
-    }
-
-    private static void renderAisr(Context context, ListPreference row) {
-        try {
-            // Retain an absent/unknown value instead of inventing OFF or coercing levels 2/3 to false.
-            row.setValue(Settings.Global.getString(context.getContentResolver(), AISR));
-            row.setSummary(row.getEntry() == null ? "Текущий уровень не определён" : row.getEntry());
-        } catch (RuntimeException unavailable) {
-            Log.w(TAG, "Cannot read AISR level", unavailable);
-        }
     }
 
     static void installKeystoneReset(Context context, PreferenceGroup parent) {
@@ -350,10 +248,6 @@ final class ProjectorExtras {
         }
         Preference edid = screen.findPreference("projectorsoft_edid_version");
         if (edid instanceof ListPreference) renderEdid(context, (ListPreference) edid);
-        Preference aisr = screen.findPreference(KEY_AISR);
-        if (aisr instanceof ListPreference) renderAisr(context, (ListPreference) aisr);
-        Preference liveTone = screen.findPreference(KEY_LIVE_TONE);
-        if (liveTone instanceof LiveToneRow) ((LiveToneRow) liveTone).refresh();
         Preference earc=screen.findPreference(NativeEarcPreference.UI_KEY);
         if(earc instanceof NativeEarcPreference)((NativeEarcPreference)earc).refresh();
     }

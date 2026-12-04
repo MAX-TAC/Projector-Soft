@@ -100,22 +100,7 @@ public class UnifiedMenuUiTest {
                 shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 
-    @Test public void rootStartsAndBuildsOrderedNativePreviewRoutes(){
-        ModMainSettingsActivity root=Robolectric.buildActivity(ModMainSettingsActivity.class).setup().get();
-        NativeRootFragment fragment=(NativeRootFragment)root.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        assertNotNull(fragment.getView());
-        assertNotNull(fragment.getListView().getAdapter());
-        PreferenceScreen screen=fragment.getPreferenceScreen();
-        String[] titles={"Wi-Fi и сеть","Bluetooth","Источники","Проекция","Изображение","Звук","Приложения","Настройки системы","Питание"};
-        assertEquals(titles.length,screen.getPreferenceCount());
-        for(int i=0;i<titles.length;i++){
-            Preference row=screen.getPreference(i);
-            assertEquals(titles[i],row.getTitle().toString());
-            assertEquals(NativePage.ROOT.get(i).fragment,row.getFragment());
-            assertFalse(row.getFragment().contains("uicustom"));
-            assertNull(row.getIntent());
-        }
-    }
+
 
     @Test public void standaloneSectionsUseLeanbackLifecycleAndIgnoreExternalExtras(){
         Intent external=new Intent("android.intent.action.FACTORY_RESET")
@@ -145,7 +130,7 @@ public class UnifiedMenuUiTest {
     }
 
     @Test public void foregroundMediaInputLaunchesOnlyNativeSources(){
-        ModMainSettingsActivity activity=Robolectric.buildActivity(ModMainSettingsActivity.class).setup().get();
+        PictureSettingsActivity activity=Robolectric.buildActivity(PictureSettingsActivity.class).setup().get();
         assertTrue(activity.onKeyUp(KeyEvent.KEYCODE_TV_INPUT,new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_TV_INPUT)));
         assertEquals(SourcesSettingsActivity.class.getName(),
                 shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
@@ -330,22 +315,7 @@ public class UnifiedMenuUiTest {
         assertNull(eqPage.findPreference("projectorsoft_page_DELAY"));
     }
 
-    @Test public void directHdmiStatusDoesNotInventAnActivePortOrLaunchLiveTv() {
-        HdmiOneStatusActivity one = Robolectric.buildActivity(HdmiOneStatusActivity.class).setup().get();
-        HdmiTwoStatusActivity two = Robolectric.buildActivity(HdmiTwoStatusActivity.class).setup().get();
-        NativeSections.HdmiOne first = (NativeSections.HdmiOne)
-                one.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        NativeSections.HdmiTwo second = (NativeSections.HdmiTwo)
-                two.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        Preference hw6 = first.findPreference("projectorsoft_hdmi_info_HW6");
-        Preference hw7 = second.findPreference("projectorsoft_hdmi_info_HW7");
-        assertFalse(hw6.isSelectable());
-        assertFalse(hw7.isSelectable());
-        assertEquals("Вход недоступен", hw6.getSummary());
-        assertEquals("Вход недоступен", hw7.getSummary());
-        assertNull(shadowOf(one).getNextStartedActivity());
-        assertNull(shadowOf(two).getNextStartedActivity());
-    }
+
 
     @Test public void projectionRetainsTheWorkingResetAndRequestsConfirmation() {
         ProjectionSettingsActivity activity =
@@ -659,9 +629,10 @@ public class UnifiedMenuUiTest {
         assertSame(processing, screen.getPreference(0));
         assertSame(color, screen.getPreference(1));
         assertSame(video, screen.getPreference(2));
-        assertEquals(4, processing.getPreferenceCount());
-        assertNotNull(processing.findPreference("projectorsoft_extras_aisr"));
-        assertTrue(processing.findPreference(ProjectorExtras.KEY_LIVE_TONE) instanceof androidx.preference.SwitchPreference);
+        assertEquals(6, processing.getPreferenceCount());
+        assertNull(processing.findPreference("projectorsoft_extras_aisr"));
+        for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(processing.findPreference(key) instanceof ListPreference);
+        assertNull(processing.findPreference("projectorsoft_extras_live_tone"));
         assertEquals("projectorsoft_picture_read_picture_list_hdr",
                 processing.getPreference(0).getKey());
         assertEquals("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect",
@@ -730,11 +701,8 @@ public class UnifiedMenuUiTest {
         assertTrue(gamma.isEnabled());
         assertFalse(gamma.callChangeListener("3"));
         assertEquals(3, Settings.Global.getInt(resolver, "picture_gamma", -1));
-        MemcSettingsActivity activityMemc = Robolectric.buildActivity(MemcSettingsActivity.class).setup().get();
-        NativeSections.Memc memc = (NativeSections.Memc)
-                activityMemc.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        assertTrue(memc.findPreference("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect") instanceof androidx.preference.ListPreference);
-        assertNull(memc.findPreference("tv_picture_video_mjc_demo_partition"));
+        assertTrue(picture.findPreference("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect") instanceof androidx.preference.ListPreference);
+        assertNull(picture.findPreference("tv_picture_video_mjc_demo_partition"));
     }
 
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)

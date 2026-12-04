@@ -17,17 +17,9 @@ ACTIVITIES = (
     ('SystemSettingsActivity', 'Настройки устройства'),
     ('HdmiCecSettingsActivity', 'HDMI-CEC'),
     ('EqualizerSettingsActivity', 'Эквалайзер и звуковые профили'),
-    ('SoundDelaySettingsActivity', 'Задержка звука'),
-    ('DeviceAboutSettingsActivity', 'Об устройстве'),
-    ('HardwareStatusSettingsActivity', 'Состояние оборудования'),
     ('ProjectorPowerSettingsActivity', 'Питание'),
-    ('RemoteSettingsActivity', 'Пульт управления'),
-    ('HdmiOneStatusActivity', 'HDMI 1'),
-    ('HdmiTwoStatusActivity', 'HDMI 2'),
-    ('BluetoothDevicesSettingsActivity', 'Управление устройствами'),
     ('ColorTemperatureSettingsActivity', 'Цветовая температура'),
     ('ColorTunerSettingsActivity', 'Цветокоррекция'),
-    ('MemcSettingsActivity', 'MEMC'),
 )
 DISABLED = (('receiver', 'KuSourceRecoveryBootReceiver'), ('service', 'KuSourceRecoveryService'))
 DIAGNOSTICS = (('HiddenPictureProbeService', ':hidden_picture_probe'),)

@@ -17,7 +17,7 @@ def declare(ids, area, activity, status, widget, adapter, getter='', setter='', 
         contracts[key] = (area, activity, status, widget, adapter, getter, setter, bounds, readback, tests)
 
 
-declare('NAV01','Главное','ModMainSettingsActivity','WORKING_STATIC','Preference → Fragment',
+declare('NAV01','Главное','com.android.tv.settings.MainSettings','WORKING_STATIC','Preference → Fragment',
         'stock TvSettingsActivity/SettingsFragmentProvider','stock flavor','','','stock preview','UnifiedMenuUiTest')
 declare('NAV02','Wi-Fi и сеть','NetworkSettingsActivity','WORKING_STATIC','stock NetworkFragment',
         'original Android NetworkFragment','stock','','OEM platform limits','stock UI','UnifiedMenuUiTest')
@@ -99,23 +99,23 @@ new_activities = {
     'NAV02': 'com.android.tv.settings.connectivity.NetworkActivity',
     'NAV06': 'com.android.tv.settings.device.apps.AppsActivity',
     'SYS09': 'com.android.tv.settings.device.apps.AppsActivity',
-    'NAV07': 'DeviceAboutSettingsActivity',
-    'NAV14': 'DeviceAboutSettingsActivity',
-    'FAC01': 'DeviceAboutSettingsActivity',
+    'NAV07': 'com.android.tv.settings.about.AboutFragment',
+    'NAV14': 'com.android.tv.settings.about.AboutFragment',
+    'FAC01': 'com.android.tv.settings.about.AboutFragment',
     'NAV09': 'ProjectorPowerSettingsActivity',
-    'PIC18': 'DeviceAboutSettingsActivity',
+    'PIC18': 'com.android.tv.settings.about.AboutFragment',
     'PIC02': 'ColorTemperatureSettingsActivity',
     'PIC08': 'ColorTemperatureSettingsActivity',
     'PIC09': 'ColorTemperatureSettingsActivity',
     'PIC10': 'ColorTemperatureSettingsActivity',
     'SND01': 'EqualizerSettingsActivity',
     'SND07': 'EqualizerSettingsActivity',
-    'SND12': 'SoundDelaySettingsActivity',
+    'SND12': 'SoundSettingsActivity',
     'HDMI04': 'HdmiCecSettingsActivity',
     'SYS01': 'ProjectorPowerSettingsActivity',
-    'SYS02': 'RemoteSettingsActivity',
-    'SYS06': 'RemoteSettingsActivity',
-    'SYS04': 'HardwareStatusSettingsActivity',
+    'SYS02': 'BluetoothSettingsActivity',
+    'SYS06': 'BluetoothSettingsActivity',
+    'SYS04': 'com.android.tv.settings.about.AboutFragment',
     'SYS07': 'ProjectorPowerSettingsActivity',
 }
 held_tone = ('SND02', 'SND03')
@@ -155,7 +155,7 @@ v41_updates = {
         "software_tests": "PicturePanelStateTest / UnifiedMenuUiTest",
     },
     "PIC12": {
-        "new_activity": "MemcSettingsActivity",
+        "new_activity": "PictureSettingsActivity",
         "ui_control": "ListPreference (read-only)",
         "range_or_values": "OEM user effect catalogue",
         "adapter": "NativePicturePanel",

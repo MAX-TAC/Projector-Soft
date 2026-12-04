@@ -134,6 +134,12 @@ def verify_payload(stock, module):
         classes = dex_classes(candidate.read('classes17.dex'))
         if not classes or any(not name.startswith('Ldev/projectorsoft/tvsettings/') for name in classes):
             raise ValueError('Non-MOD class in module DEX; stock fixtures or libraries must not ship')
+        removed=('HardwareStatusSettingsActivity','RemoteSettingsActivity','HdmiOneStatusActivity','HdmiTwoStatusActivity',
+                 'BluetoothDevicesSettingsActivity','SoundDelaySettingsActivity','DeviceAboutSettingsActivity','MemcSettingsActivity',
+                 'ModMainSettingsActivity','NativeRootFragment','OemPictureEnhanceHook')
+        for name in removed:
+            if 'Ldev/projectorsoft/tvsettings/'+name+';' in classes:
+                raise ValueError('Obsolete MOD class still shipped: '+name)
         for name, _ in ACTIVITIES:
             descriptor = 'L' + (PREFIX + name).replace('.', '/') + ';'
             if descriptor not in classes:

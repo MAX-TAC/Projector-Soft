@@ -216,8 +216,6 @@ public final class OemInlinePreferencesHook {
             });
         }
         ProjectorMenuSections.optional("picture-sliders",()->OemInlineSlidersHook.installPicture(context,category,pref));
-        // AISR and Live Tone depend on the video path; owner verifies on HDMI.
-        OemPictureEnhanceHook.install(context,category,pref);
         if(!exact || OemPictureState.mayEdit())
             ProjectorMenuSections.optional("picture-state",()->OemPictureState.install(context,category,pref));
     }

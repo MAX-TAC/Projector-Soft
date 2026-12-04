@@ -11,23 +11,20 @@ import java.util.Map;
 /** Diagnostic action, not an unconfirmed picture toggle. Opening a page never starts it. */
 final class HiddenPictureProbeUi {
     static final String ROW = "projectorsoft_deblocking_probe";
-    static void install(Context context, PreferenceScreen screen) {
-        if (!"8054".equals(OemHdmiPortInfo.machineId())) return;
-        Preference row = new Preference(context);
-        row.setKey(ROW); row.setTitle("Проверка обработки видео"); row.setOrder(900);
-        row.setOnPreferenceClickListener(item -> { open(context, row); return true; });
-        screen.addPreference(row); refresh(context, screen);
-    }
-    static void refresh(Context context, PreferenceScreen screen) {
-        Preference row = screen.findPreference(ROW);
-        if (row == null) return;
+    static void installRecovery(Context context, androidx.preference.PreferenceGroup screen) {
+        if(!"8054".equals(OemHdmiPortInfo.machineId()))return;
+        Preference existing=screen.findPreference(ROW);
         try {
-            Map<String, String> result = new HiddenPictureProbeStore(context).display();
-            row.setSummary(summary(result));
-        } catch (Exception unavailable) { row.setSummary("Не удалось прочитать результат проверки"); }
+            Map<String,String> saved=new HiddenPictureProbeStore(context).display();
+            if(!HiddenPictureProbe.canRecover(saved)) {if(existing!=null)existing.setVisible(false);return;}
+            if(existing!=null){existing.setVisible(true);return;}
+            Preference row=new Preference(context);row.setKey(ROW);row.setTitle("Восстановление после пробы Deblocking");row.setOrder(9999);
+            row.setSummary("Сохранён исходный параметр прерванной проверки");
+            row.setOnPreferenceClickListener(item->{open(context,row);return true;});screen.addPreference(row);
+        }catch(Exception unavailable){android.util.Log.w("TvSettingsPlusMOD","Deblocking recovery journal unavailable",unavailable);}
     }
     static String summary(Map<String, String> result) {
-        if (result.isEmpty()) return "Однократная проверка Deblocking — только по вашему запуску";
+        if (result.isEmpty()) return "Нет сохранённого результата Deblocking";
         if ("RUNNING".equals(result.get("state"))) return "Выполняется проверка Deblocking";
         if ("true".equals(result.get("transportConfirmed")))
             return "Управление подтверждено; влияние на картинку ещё нужно проверить";
@@ -53,13 +50,7 @@ final class HiddenPictureProbeUi {
                                 .setPositiveButton("Вернуть", (item, button) -> start(context, row, HiddenPictureProbeService.RESTORE)).show());
                 builder.show(); return;
             }
-            new AlertDialog.Builder(context).setTitle("Однократная проверка Deblocking")
-                    .setMessage("Проверка временно изменит подавление блочности видео и попытается вернуть исходное значение. "
-                            + "Проводите её после окончания просмотра. Если источник или профиль изменится, автоматический возврат остановится. Продолжить?")
-                    .setNegativeButton("Отмена", null)
-                    .setPositiveButton("Выполнить проверку", (dialog, which) -> {
-                        start(context, row, HiddenPictureProbeService.ACTION);
-                    }).show();
+            Toast.makeText(context,"Сохранённого результата нет. Новая проба не запускается",Toast.LENGTH_SHORT).show();
         } catch (Exception unreadable) {
             Toast.makeText(context, "Результат недоступен. Повторная проверка не запущена", Toast.LENGTH_LONG).show();
         }
@@ -67,7 +58,7 @@ final class HiddenPictureProbeUi {
     private static void start(Context context, Preference row, String action) {
         try {
             context.startService(new Intent(context, HiddenPictureProbeService.class).setAction(action));
-            row.setSummary("Запрошена проверка Deblocking");
+            row.setSummary("Запрошено восстановление Deblocking");
         } catch (RuntimeException refused) {
             Toast.makeText(context, "Не удалось запустить проверку", Toast.LENGTH_LONG).show();
         }

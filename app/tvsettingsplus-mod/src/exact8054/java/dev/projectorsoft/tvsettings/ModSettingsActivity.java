@@ -26,7 +26,8 @@ public abstract class ModSettingsActivity extends TvSettingsActivity {
 
     @Override protected Fragment createSettingsFragment() {
         NativePage current=page();
-        String name=current==null?NativeRootFragment.class.getName():current.fragment;
+        if(current==null)throw new IllegalStateException("A section must be selected; root belongs to original MainSettings");
+        String name=current.fragment;
         return FlavorUtils.getFeatureFactory(this).getSettingsFragmentProvider()
                 .newSettingsFragment(name,new Bundle());
     }

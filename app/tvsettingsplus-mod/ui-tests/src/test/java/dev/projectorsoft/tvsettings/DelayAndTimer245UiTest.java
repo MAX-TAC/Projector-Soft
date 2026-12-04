@@ -77,14 +77,12 @@ public class DelayAndTimer245UiTest {
             assertEquals("Изменение не подтверждено",row.getSummary());assertEquals(130,page.audio.saved);
         } finally {host.finish();}
     }
-    @Test public void ordinarySystemMenuExposesExistingProbePageWithoutStartingIt() {
+    @Test public void ordinarySystemMenuHasNoHardwareOrProbePage() {
         org.robolectric.shadows.ShadowSystemProperties.override("ro.rjpj.machine.id","8054");
         SystemSettingsActivity host=Robolectric.buildActivity(SystemSettingsActivity.class).setup().get();
         NativeSections.System page=(NativeSections.System)host.getSupportFragmentManager().findFragmentById(android.R.id.content);
-        Preference route=page.findPreference("projectorsoft_page_HARDWARE");assertNotNull(route);assertEquals(NativeSections.Hardware.class.getName(),route.getFragment());
-        assertNull(route.getOnPreferenceClickListener());assertNull(shadowOf(host).getNextStartedService());
-        NativeSections.Hardware probe=new NativeSections.Hardware();host.getSupportFragmentManager().beginTransaction().replace(android.R.id.content,probe).commitNow();
-        assertNotNull(probe.findPreference(HiddenPictureProbeUi.ROW));assertNull(shadowOf(host).getNextStartedService());host.finish();
+        assertNull(page.findPreference("projectorsoft_page_HARDWARE"));
+        assertNull(shadowOf(host).getNextStartedService());host.finish();
     }
     @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) public void capturePhysicalMillisecondsLayout() throws Exception {
         org.robolectric.shadows.ShadowSystemProperties.override("ro.rjpj.machine.id","8054");

@@ -250,17 +250,6 @@ public final class NativeSections {
         }
     }
 
-    public static final class Remote extends Page {
-        @Override NativePage section(){return NativePage.REMOTE;}
-        @Override void populate(PreferenceScreen screen){
-            Context context = requireContext();
-            OemBluetoothRemoteHook.install(context,screen,Preference.class);
-            guarded("bluetooth-autopair",()->info(screen,"bt-auto","Автоматическое подключение пульта",
-                OemBluetoothRemotePolicy.autoPairSettingSummary(Settings.Global.getString(
-                        context.getContentResolver(),"autopair_status"))));
-        }
-    }
-
     public static final class Sources extends Page {
         @Override NativePage section(){return NativePage.SOURCES;}
         @Override void populate(PreferenceScreen screen){
@@ -299,29 +288,6 @@ public final class NativeSections {
             }
         }
 
-    }
-
-    public abstract static class PortStatus extends Page {
-        abstract String hardware();
-        @Override void populate(PreferenceScreen screen) {
-            info(screen, "projectorsoft_hdmi_info_" + hardware(), "Подключение",
-                    OemHdmiPortInfo.currentStatus(requireContext(), hardware()));
-        }
-        @Override public void onResume() {
-            super.onResume();
-            Preference row = findPreference("projectorsoft_hdmi_info_" + hardware());
-            if (row != null) row.setSummary(OemHdmiPortInfo.currentStatus(requireContext(), hardware()));
-        }
-    }
-
-    public static final class HdmiOne extends PortStatus {
-        @Override NativePage section() { return NativePage.HDMI1_INFO; }
-        @Override String hardware() { return "HW6"; }
-    }
-
-    public static final class HdmiTwo extends PortStatus {
-        @Override NativePage section() { return NativePage.HDMI2_INFO; }
-        @Override String hardware() { return "HW7"; }
     }
 
     public static final class Projection extends Page {
@@ -369,6 +335,7 @@ public final class NativeSections {
     }
 
     public static final class Picture extends PictureRows {
+        private NativeVideoProcessingPanel processingPanel;
         @Override NativePage section(){return NativePage.PICTURE;}
         @Override NativePicturePanel.Page picturePage() { return NativePicturePanel.Page.PICTURE; }
 
@@ -384,7 +351,7 @@ public final class NativeSections {
             PreferenceCategory processing = group(screen,
                     "projectorsoft_picture_group_processing", "Обработка изображения");
             processing.setOrder(0);
-            ProjectorExtras.installPicture(requireContext(),processing);
+            processingPanel=new NativeVideoProcessingPanel(requireContext(),processing);
             PreferenceCategory color = group(screen,
                     "projectorsoft_picture_group_color", "Цвет и баланс белого");
             color.setOrder(1);
@@ -415,6 +382,10 @@ public final class NativeSections {
             for (String key : videoKeys) move(screen, video, key);
         }
 
+        @Override public void onStart(){super.onStart();if(processingPanel!=null)processingPanel.start();}
+        @Override public void onResume(){super.onResume();if(processingPanel!=null)processingPanel.refresh();}
+        @Override public void onStop(){if(processingPanel!=null)processingPanel.stop();super.onStop();}
+
         private void move(PreferenceScreen screen, PreferenceCategory destination,
                           String key) {
             Preference item = screen.findPreference(key);
@@ -440,11 +411,6 @@ public final class NativeSections {
         @Override public void onStart(){super.onStart();if(panel!=null)panel.start();}
         @Override public void onResume(){super.onResume();if(panel!=null)panel.refresh();}
         @Override public void onStop(){if(panel!=null)panel.stop();super.onStop();}
-    }
-
-    public static final class Memc extends PictureRows {
-        @Override NativePage section() { return NativePage.MEMC; }
-        @Override NativePicturePanel.Page picturePage() { return NativePicturePanel.Page.MEMC; }
     }
 
     public static final class Sound extends Page {
@@ -514,15 +480,6 @@ public final class NativeSections {
         }
     }
 
-    public static final class Delay extends Page {
-        @Override NativePage section(){return NativePage.DELAY;}
-        @Override void populate(PreferenceScreen screen){
-            PreferenceCategory controls = group(screen, "projectorsoft_sound_category", null);
-            OemSoundDelayPanel.install(requireContext(), controls, Preference.class);
-            if (controls.getPreferenceCount() == 0) screen.removePreference(controls);
-        }
-    }
-
     public static final class System extends Page {
         @Override NativePage section(){return NativePage.SYSTEM;}
         @Override void populate(PreferenceScreen screen){
@@ -542,7 +499,6 @@ public final class NativeSections {
             stockFragmentOrdered(screen,"security","Безопасность","system.SecurityFragment",70);
             stockFragmentOrdered(screen,"accessibility","Специальные возможности","accessibility.AccessibilityFragment",80);
             stockFragmentOrdered(screen,"developer","Для разработчиков","system.development.DevelopmentFragment",90);
-            link(screen, NativePage.HARDWARE, 100);
         }
     }
 
@@ -744,51 +700,6 @@ public final class NativeSections {
                 row.setSelectable(false);
                 screen.addPreference(row);
             }
-        }
-    }
-    public static final class About extends Page {
-        @Override NativePage section(){return NativePage.ABOUT;}
-        @Override void populate(PreferenceScreen screen){
-            Context context = requireContext();
-            OemSystemInfoHook.install(context,screen,Preference.class);
-            OemPanelInfoHook.install(context,screen,Preference.class);
-            info(screen,"kernel","Ядро",java.lang.System.getProperty("os.version","Нет данных"));
-            String machine = OemHdmiPortInfo.machineId();
-            info(screen,"hardware","Аппаратная ревизия",machine.isEmpty()?"Нет данных":machine);
-            // Live temperatures live here rather than only in the stock About
-            // fragment, which is a separate activity the bridge cannot reach.
-            info(screen, "projectorsoft_temp_cpu", "Температура CPU", OemCpuTemperature.read(context));
-            link(screen, NativePage.HARDWARE, 400);
-        }
-        @Override public void onResume() {
-            super.onResume();
-            PreferenceScreen screen = getPreferenceScreen();
-            if (screen == null) return;
-            Context context = requireContext();
-            Preference cpu = screen.findPreference("projectorsoft_temp_cpu");
-            if (cpu != null) cpu.setSummary(OemCpuTemperature.read(context));
-        }
-    }
-
-    public static final class Hardware extends Page {
-        private final Handler probeRefresh = new Handler(Looper.getMainLooper());
-        private final Runnable updateProbe = new Runnable() {
-            @Override public void run() {
-                if (isAdded() && getPreferenceScreen() != null)
-                    HiddenPictureProbeUi.refresh(requireContext(), getPreferenceScreen());
-                probeRefresh.postDelayed(this, 1000);
-            }
-        };
-        @Override NativePage section(){return NativePage.HARDWARE;}
-        @Override void populate(PreferenceScreen screen){
-            OemThermalTelemetryHook.install(requireContext(),screen,Preference.class);
-            HiddenPictureProbeUi.install(requireContext(), screen);
-        }
-        @Override public void onStart() {
-            super.onStart(); probeRefresh.post(updateProbe);
-        }
-        @Override public void onStop() {
-            probeRefresh.removeCallbacks(updateProbe); super.onStop();
         }
     }
 

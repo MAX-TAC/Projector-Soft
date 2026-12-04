@@ -14,6 +14,8 @@ final class NativeOemScreens {
         if (!(fragment instanceof PreferenceFragmentCompat)) return;
         PreferenceGroup screen=((PreferenceFragmentCompat)fragment).getPreferenceScreen();
         if(screen==null) return;
+        if("com.android.tv.settings.system.development.DevelopmentFragment".equals(fragment.getClass().getName()))
+            HiddenPictureProbeUi.installRecovery(fragment.requireContext(),screen);
         if(PICTURE.equals(fragment.getClass().getName())) cleanNames(screen);
         if(CEC.equals(fragment.getClass().getName())) {
             screen.setTitle("HDMI-CEC");
