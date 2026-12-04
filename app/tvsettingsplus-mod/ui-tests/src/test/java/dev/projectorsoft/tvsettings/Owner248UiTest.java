@@ -130,6 +130,7 @@ public class Owner248UiTest {
         OemScreenTimeoutSafetyHook.ensureNever(a);
         assertEquals(300000,Settings.System.getInt(a.getContentResolver(),"screen_off_timeout",0));
         assertEquals(1,Settings.Secure.getInt(a.getContentResolver(),"screensaver_enabled",0));
+        assertFalse("Legacy status must not call an enabled Dream disabled",OemScreenTimeoutSafetyHook.allDisabled(a));
         lifecycle.pause().stop().destroy();
     }
     @Test public void soundSwitchesHaveNoExplanatorySummariesAndFrameRateRouteIsInPicture(){

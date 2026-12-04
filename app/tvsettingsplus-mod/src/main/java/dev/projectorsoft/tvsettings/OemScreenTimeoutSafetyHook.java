@@ -51,8 +51,10 @@ public final class OemScreenTimeoutSafetyHook {
     }
 
     public static boolean allDisabled(Context context) {
+        // This is a literal status label, not compliance with the user's chosen policy.
+        // Honouring an enabled Dream must not make legacy status claim it is disabled.
         return context!=null &&
-            OemScreenTimeoutPolicy.inspectOrApply(store(context),false,userScreensaver(context)).isComplete();
+            OemScreenTimeoutPolicy.inspectOrApply(store(context),false).isComplete();
     }
 
     public static boolean installStatus(Context context,Object category,Class<?> preference) {
