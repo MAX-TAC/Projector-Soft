@@ -1,40 +1,80 @@
-# 8054 — Projection, Bluetooth, audio routing and card UI (2.46)
+# TvSettingsPlus 8054 — исправления 2.46
 
-Status: SOURCE_ONLY pending CI. No projector operations or installation. Original MainSettings and section ordering retained. APK245 and older kits remain unchanged. No factory calibration, reset, critical service or partition changes.
+**Статус: BUILT_UNTESTED.** Сборка и программные проверки завершены. Новую версию агент не устанавливал, к проектору не подключался и настройки на нём не менял.
 
-## Owner issues and implementation
+## Готовая сборка и проверки
 
-| Issue | Owning implementation | Change and original contract | Verification boundary |
-|---|---|---|---|
-| Settings shadow | NativeCardTheme.prepareLeanbackPaneHost / panel / RoundedSurface.getOutline | Native elevation from Android DeviceDefault dialog theme (16dp fallback), rounded outline with nonzero opacity; only the outer Leanback host casts a shadow. Nested frame elevation remains zero; 24dp insets and clipping retained. No bitmap/software blur. | UI tests check outline opacity, positive elevation, nested navigation/clipping. Actual GPU shadow appearance needs owner comparison; this is not a screenshot of PackageInstaller. |
-| Missing boot keystone | OemAdditionalProjectionPreferences.boot | Original private KeystoneSettingsSecondaryController.setPowerOnAutoKeystone(boolean), property persist.rjpj.autokeystone.poweron, OEM default0. Order199 before movement200. Only changes the future boot option; no immediate correction/reset or reboot. | Exact method body checked; production reflection adapter OFF→ON→OFF, stale state/refusal/reentry tests. Physical action at next boot not tested. |
-| Accurate focusing | OemAdditionalProjectionPreferences.accurate | Original FocusSettingsSecondaryController.setAccurateFocus(boolean). Inverted persist.rjpj.tof.autofocus: Accurate ON→0, OFF→1; OEM default1. System RuiAutoFocus4 prerequisite retained. OEM tip explicitly warns of longer focusing. RuiAutoFocus.AiTools/VAF2S selects fast TOF focusing when property1; property0 skips this fast branch. | Inversion/callback/readback tests and exact stock ABI; no claim of universally better sharpness. Other autofocus flags and sensor calibration are unchanged. |
-| ARC/eARC discrepancy | ProjectorExtras.installArc, NativeEarcPreference, EarcState | Both controls now in Sound, absent from Sources. ARC retained as before. Independent eARC is sound_earc: Auto0, Off1, not a live-link indicator. Full original EarcFragment order: MtkTvCecAnBase.setEarcEnable → CompatibleApis.setHdmiCecControlEnabled(true) for Auto → save sound_earc. Explicit confirmation if enabling would turn CEC on. Disable eARC does not disable CEC or ARC. | Service state read through CompatibleApis (not only Global CEC flag). Mock order, stale dialog, cancellation, driver refusal, partial failure and actual readback tests. Provider state does not prove a negotiated eARC link. ARC consumer remains unresolved, see below. |
-| Nearby Bluetooth | NativeBluetoothDiscovery + NativeBluetoothPage | Category below paired devices. Reuses exact stock BluetoothDevicePairer (HID/A2DP criteria/scanner, bond/PIN/connector), with auto-selection disabled only on this pairer instance. Click starts original pairing/connection sequence. Existing paired rows and stock device editor remain. One Add row restarts inline scan, original Activity fallback retained. No hardcoded device names. | Mock found/lost/dedup/bonding/stale target/cleanup/in-flight pairing tests plus exact ABI. Active Bluetooth and SCAN/CONNECT permissions checked before start: merely opening the page never enables a disabled adapter. OEM AutoPair/reconnect services unchanged. Actual discovered models and connection/PIN need owner testing. |
-| Picture mode return distorts rows | NativePictureTransitions via NativeOverlayWindow lifecycle callbacks | Replace stock FadeAndShortSlide only for picture page and exact PictureModeFragment with a 190ms platform Slide targeting the whole fragment root. Root is a transition group. Shared-element transforms cleared; no ChangeBounds or scale animation. Picture entries, provider writes, callback and back stack retained. | Real fragment navigation + profile callback + back-stack test, whole-root target tests, unrelated pages unchanged. Perceived motion on hardware remains untested. |
+- Исходники: [11f4afa72b10e74ef8336818f1ed328e4306c826](https://github.com/MAX-TAC/Projector-Soft/commit/11f4afa72b10e74ef8336818f1ed328e4306c826). Основной функциональный коммит: [3ec40ab](https://github.com/MAX-TAC/Projector-Soft/commit/3ec40abed6c8ac5a9ac0ed0f1fa7786c2f7409c6).
+- [Exact-8054 CI47383634153](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47383634153), первая попытка, SUCCESS. [APK artifact15865521446](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47383634153/artifacts/15865521446).
+- Файл: `TvSettingsPlus-8054-2.46-MAINSETTINGS.apk`, пакет `com.android.tv.settings`, versionCode246. Штатный Manifest versionName остаётся1.0; версия MOD —2.46.
+- APK SHA-256: `5cff52bdf0a3bb4532d8584bd27dbc5733ee60502daaad45a3e5bf557d721b52`.
+- ZIP SHA-256: `99a6678088268a88a4e64b19439693e9af22536186c88f4c31f1e292b2b95975`.
+- Подпись v3 проверена apksigner в CI, сертификат совпадает со STOCK8054: `c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8`. Локально независимо извлечён сертификат из v3-блока.
+- [AndroidX CI47383634482](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47383634482): скачаны и пересчитаны27XML — **195тестов,0ошибок,0отказов,0пропусков**. Из них20новых сценариев этого этапа. Исходники проверяются также source-safety, JVM/OEM-регрессиями и host-preflight на Windows/Linux. Все6checks последнего кода успешны; legacyv33/v42 и OEMverify успешно прошли на основном3ec40ab, их исходники последующим исправлением не менялись.
+- Локально:4теста генератора маршрутов и2теста patcher PASS; exact ABI подтверждён по реальным телам методов8054 и повторён CI.
+- Готовый APK сравнен с2.45: те же записи ZIP,16DEX без изменений, изменились только module `classes17.dex`, Manifest versionCode и подписи. Все Manifest-элементы/атрибуты кроме versionCode совпали. Тестовые `com.android`/`com.mediatek` fixtures в module DEX отсутствуют. Исходный commit, SHA256SUMS и кодированный TIMER_FRAGMENT проверены непосредственно в готовом APK.
+- Локальные воспроизводимые проверки: `TVSettings-8054-document-review/ui-fix-246/verify_release.py`, `release-verification.json`, `androidx-verification.json`. Архивы прежних версий сохранены. PR2 остаётся Draft, ветка разработки `mod/v41-bt-eq-gamemode`; старую ветку PR не подменяли, merge не выполняли.
 
-## ARC and eARC: what is known
+## 1. Тень окна
 
-The existing ARC control stores `hdmi_arc_control_enabled`. Its native consumer has **not** been established in the inspected exact Settings/TvServices code. A saved1 is not proof of an active ARC return channel. This control is preserved, rather than silently removed or disabled, as requested by the owner. Its backend was not replaced by a guessed MediaTek setter.
+В `NativeCardTheme.prepareLeanbackPaneHost/panel` включена штатная Android-тень через elevation диалоговой темы. Если тема не задаёт положительное значение, используется16dp. Контур задаёт `RoundedSurface.getOutline`: скруглённая форма и ненулевая прозрачность контура. Тень только у внешней панели; вложенный frame её повторно не отбрасывает. Отступы24dp и ограничения движения содержимого сохранены. Программного размытия/битмапов нет.
 
-The Chinese eARC entry uses a different, proven key and complete callback. `sound_earc=1` means eARC Off even when the ARC flag is1; this alone is not a contradiction. `sound_earc=0` means Auto, not “audio currently uses eARC”. Exact HDMI audio port, receiver link/codec and supported capabilities require a connected receiver and owner observation; the application does not fabricate them.
+Тесты проверяют elevation, контур после отрисовки, его alpha, размеры окна и clipping при переходе вперёд/назад. Первые2теста падали, потому что запрашивали контур до отрисовки фона в тестовой среде. Исправлен порядок теста; проверки контура не удалены. Реальный GPU-рисунок тени и сходство с установщиком должен оценить владелец: программный снимок этого не доказывает.
 
-Enabling eARC may enable HDMI-CEC as in stock. The confirmation states this. A failed native/provider step can leave a partial change: no automatic replay is attempted. UI rereads saved state and reports unconfirmed change. Manual restoration: note original eARC and CEC states, restore eARC in Sound (or original EarcFragment), then restore CEC separately in its original screen, recheck actual audio. Stored state and native link state can diverge on a driver failure; the UI does not claim full hardware rollback.
+## 2. Автокоррекция при включении
 
-## Bluetooth lifecycle
+В «Проекция → Коррекция изображения» добавлена «Автокоррекция трапеции при включении», непосредственно над коррекцией при перемещении (порядок199/200).
 
-Search is limited to the supported device types selected by the stock engine, not a promise to list every BLE advertisement. Bonded devices remain in the original category and use the original connected-state/controller implementation. A nearby row means discovery, not connection. BOND_BONDING rows cannot start a second request. Existing rows are reused by address to avoid focus jumps. Leaving an idle page disposes only its scan; an in-flight pairing survives a system PIN dialog, then disposes on completion or a bounded60s timeout. OEM AutoPair, BluetoothReconnectService, BluetoothDevicesService, HID reconnect and boot receivers are untouched. Original Manifest already contains BLUETOOTH_SCAN, CONNECT, ADVERTISE and PRIVILEGED; no new permissions/appops are granted.
+`OemAdditionalProjectionPreferences.boot` вызывает настоящий private callback `KeystoneSettingsSecondaryController.setPowerOnAutoKeystone(boolean)`. Он сохраняет `persist.rjpj.autokeystone.poweron=0/1`, OEM default0. По exact8054 тело callback содержит только обновление собственного поля, преобразование значения и штатный SystemPropertiesUtil.set. Запуск коррекции на старте выполняет существующий TrdService; новый переключатель его не заменяет. Изменение влияет на следующий запуск и не выполняет немедленный reset/перезагрузку.
 
-## Verification and release
+Production reflection-adapter тестируется через test-only точный класс: OFF→ON→OFF, отсутствие записи при открытии, отказ callback, устаревшее значение, повторный вход. Прочие свойства не меняются. Физическая коррекция при загрузке остаётся непроверенной.
 
-Pending: bundled AndroidX/JVM suite, source-safety Windows/Linux, OEM regressions, exact8054 compile/build/signature/Manifest/original-DEX comparison. Test-only controller fixtures must not enter production DEX. Hardware status remains BUILT_UNTESTED only after successful CI; no claim of device verification.
+## 3. Accurate focusing
 
-## Owner acceptance (manual, after owner installs)
+Добавлена «Точная фокусировка» в блок фокусировки. Используется `FocusSettingsSecondaryController.setAccurateFocus(boolean)` и существующая проверка системного RuiAutoFocus4.
 
-1. Compare rounded shadow on main Settings, nested page and a picker. Check that left edge and moving content stay within card.
-2. Projection: record boot-keystone value, toggle once and back. Do not reboot merely for UI testing. Compare Accurate focusing only when convenient; record TOF selection and return it, without changing geometry/calibration.
-3. Sound: verify separate ARC/eARC rows and absence in Sources. With no receiver, test only saved-state/UI behavior; do not infer a live link. With a receiver, note original eARC/CEC and audio, test Auto/Off and restore both explicitly.
-4. Bluetooth: adapter OFF must stay OFF upon page open. With adapter ON, discover an expendable accessory, pair using the real PIN dialog, check connected state in paired category and original device management. Do not unpair the owner's remote for this test.
-5. Picture: open profiles, select one, observe whole-page horizontal return and saved profile; restore initial profile. Other picture controls and existing User-context protections are unchanged.
+У штатного callback обратная логика: точный режим ВКЛ→`persist.rjpj.tof.autofocus=0`, ВЫКЛ→1; OEM default1. По `RuiAutoFocus.AiTools.GetSensorCurTofAutoFocus/VAF2S` значение1 разрешает быстрый этап с датчиком расстояния,0 исключает этот быстрый этап. Штатная подсказка прямо предупреждает об увеличении времени фокусировки. Это выбор другого штатного режима, а не доказанная гарантия лучшей резкости на любом расстоянии.
 
-No automatic install, ADB diagnosis, hardware toggles, service restart or merge is part of this source/CI release.
+Проверены инверсия, вызов оригинального callback, чтение после записи, отсутствие фоновых изменений, сохранение подсказки после обновления. Геометрия, калибровки, два существующих флага автофокуса и датчики не сбрасываются. Визуальный результат сравнивается владельцем отдельно.
+
+## 4. ARC и eARC
+
+Оба пункта теперь в «Звуке», из «Источников» убраны. Вывод текущего аудиомаршрута по-прежнему внизу «Звука».
+
+Старый ARC сохраняет `hdmi_arc_control_enabled`. Найти его native consumer в изученном Settings/TvServices пока не удалось. Флаг1 сам по себе не доказывает действующий ARC-канал. Контрол сохранён с прежним обработчиком, а не выключен/удалён или подменён выдуманным MediaTek setter. Это открытый вопрос для отдельного подтверждения при наличии ресивера.
+
+Китайский пункт eARC использует другой, подтверждённый ключ `sound_earc`: **0=Авто,1=Выкл**. Поэтому сохранённый ARC1 и eARC Off не обязаны совпадать. Авто означает разрешение согласования, а не сообщение об уже установленном eARC-соединении.
+
+`NativeEarcPreference/EarcState` воспроизводят полный штатный порядок `EarcFragment.onPfTreeClick`: `MtkTvCecAnBase.setEarcEnable` → при Авто `CompatibleApis.setHdmiCecControlEnabled(true)` → сохранение `sound_earc`. Для driver ожидается rc0; затем выполняется readback. CEC читается через `CompatibleApis.isHdmiCecControlEnabled`, а не только через сохранённый Global-флаг. Если для включения потребуется включить CEC, сначала выводится явное подтверждение. Выключение eARC не выключает отдельно ARC или CEC.
+
+Тесты: порядок вызовов, отсутствие записи при открытии/отмене, устаревший диалог, неизвестные значения, отказ driver, частичная ошибка provider, фактическое повторное чтение. Отдельный production-adapter тест доказывает, что служба CEC важнее противоречащего ей сохранённого флага.
+
+Не подтверждены: реальный ARC consumer, согласованный канал eARC с ресивером, физический HDMI-номер и кодек в этом подключении. Неизвестный индекс `getEarcStatus(int)` не угадывался. Ошибка между driver и provider может оставить частичное состояние. Автоматического replay/полного аппаратного rollback нет. Ручной возврат: записать исходные eARC/CEC, вернуть eARC в «Звуке» или оригинальном EarcFragment, отдельно вернуть CEC, перепроверить настоящий звук. Сохранённое значение и состояние драйвера могут расходиться при отказе.
+
+## 5. Устройства Bluetooth рядом
+
+Новое дерево: Bluetooth-переключатель → «Сопряжённые устройства» → **«Устройства рядом»** → одна кнопка «Добавить устройство».
+
+`NativeBluetoothDiscovery` использует оригинальный `com.android.tv.settings.accessories.BluetoothDevicePairer`, его BluetoothScanner, HID/A2DP-критерии, bond/PIN/connector. Найденное устройство выбирается одной строкой. Оригинальный AccessoriesFragment продолжает обслуживать сопряжённые устройства, реальное состояние подключения и экран управления ими. Bonded и connected не смешиваются. Имена берутся с устройств.
+
+Перед запуском проверяются включённый адаптер, политика пользователя и SCAN/CONNECT. Открытие страницы при выключенном адаптере его не включает. Разрешения SCAN/CONNECT/ADVERTISE/PRIVILEGED уже есть в Manifest, permissions/appops не менялись. В отдельном экземпляре pairer отключён автоматический выбор цели; глобальные AutoPair и reconnect-службы не менялись. Штатный публичный manual startPairing уже устанавливает manual-mode через инверсию своего аргумента; повторный disableAutoPairing не отменяет выбранную цель.
+
+Строки переиспользуются по адресу, без пересоздания всего списка. Bonded исключаются из nearby, BOND_BONDING не запускает повторное сопряжение. Стандартные found/lost callbacks обновляют listener. При выходе прекращается собственный поиск. Текущее сопряжение переживает системный PIN-диалог; освобождение после завершения или ограниченного60s ожидания. Кнопка «Добавить устройство» повторяет поиск; штатный Activity сохранён как fallback при недоступности inline engine.
+
+6тестов покрывают found/lost/dedup, bonded/bonding, stale target, явное действие пользователя, выключенный адаптер, lifecycle/занятое сопряжение. Реальные модели, PIN и подключение остаются для проверки владельцем. Список ограничен типами, поддержанными OEM HID/A2DP engine; это не обещание показать любую BLE-рекламу.
+
+## 6. Возврат из режима изображения
+
+`NativePictureTransitions` через lifecycle `NativeOverlayWindow` заменяет переходы только у «Изображения» и точного `PictureModeFragment`. Вместо OEM FadeAndShortSlide для отдельных элементов используется platform Slide190ms с единственной целью — корень всей страницы, transitionGroup=true. Вход/возврат справа, уход/возобновление слева. Shared-element преобразования убраны; масштабирование и ChangeBounds не добавляются.
+
+Профили, ключи, запись значений, штатный callback и back stack не менялись. Тестируется реальный переход между фрагментами с вызовом выбора профиля, возврат к тому же объекту страницы и Slide на всём корне. Другие страницы сохраняют свои переходы. Плавность и отсутствие описанного владельцем визуального дефекта нужно подтвердить на проекторе.
+
+## Короткая приёмка владельцем
+
+1. После самостоятельной установки сравнить тень главного окна, вложенной страницы и списка; проверить границы панели.
+2. В «Проекции» сохранить и вернуть выбор коррекции при включении. Ради этой проверки перезагрузка не нужна. Точную фокусировку сравнивать отдельно, записав исходный выбор; не менять геометрию/калибровки.
+3. Проверить отдельные ARC/eARC в «Звуке». Без ресивера можно подтвердить только UI/сохранение; для согласования eARC нужен совместимый ресивер. Возвращать исходные eARC и CEC отдельно.
+4. Bluetooth: OFF остаётся OFF при открытии. При ON найти тестовое устройство, пройти штатный PIN, проверить подключение в сопряжённых и штатное управление. Пульт владельца для этого не удалять из сопряжения.
+5. Выбрать профиль изображения, оценить горизонтальный возврат и вернуть исходный профиль. Защиты User-контекста/PictureStateTransaction сохранены.
+
+Аппаратная приёмка не заменяется успешным CI. Автоматических установок, диагностик, переключений проектора и запуска Deblocking-пробы этот этап не выполняет.
