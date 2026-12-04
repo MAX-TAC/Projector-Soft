@@ -36,6 +36,7 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
     private boolean registered;
     private boolean enabling;
     private boolean disabling;
+    private NativeBluetoothDiscovery nearby;
     private final Runnable enableTimeout = () -> {
         enabling = false;
         disabling = false;
@@ -45,6 +46,7 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
         @Override public void onReceive(Context context, Intent intent) {
             if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(intent.getAction())) refreshAccessories();
             refreshToggle(null);
+            if(nearby!=null)nearby.update();
         }
     };
 
@@ -75,17 +77,20 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
         devices.setTitle("Сопряжённые устройства");
         devices.setOrder(10);
         screen.addPreference(devices);
+        nearby=new NativeBluetoothDiscovery(context,screen,()->mayChange(context) && NativeBluetoothDiscovery.mayScan(context,adapter()));
 
         Preference add = screen.findPreference(ADD);
         if (add != null) {
             add.setTitle("Добавить устройство");
             add.setOrder(20);
+            add.setOnPreferenceClickListener(item->nearby.restart());
         }
         refreshToggle(null);
     }
 
     @Override public void onStart() {
         super.onStart();
+        if(nearby!=null)nearby.start();
         IntentFilter filter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
         filter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         try {
@@ -102,6 +107,7 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
     }
 
     @Override public void onStop() {
+        if(nearby!=null)nearby.leave();
         if (registered) {
             requireContext().unregisterReceiver(changes);
             registered = false;
@@ -167,6 +173,7 @@ public final class NativeBluetoothPage extends AccessoriesFragment {
                 return;
             }
             disabling = adapter.disable();
+            if(nearby!=null)nearby.stop(true);
             if (disabling) handler.postDelayed(enableTimeout, 15000);
             refreshToggle(disabling ? null : "Не удалось отключить Bluetooth");
         } catch (RuntimeException refused) {

@@ -25,12 +25,17 @@ final class OemProjectionSwitches implements View.OnAttachStateChangeListener,
 
     static void add(Context context, Object group, Class<?> pref, String key, String title,
                     int order, ProjectionToggleState.Backend backend) throws Exception {
+        add(context, group, pref, key, title, order, backend, null);
+    }
+
+    static void add(Context context, Object group, Class<?> pref, String key, String title,
+                    int order, ProjectionToggleState.Backend backend, String help) throws Exception {
         ProjectionToggleState state = new ProjectionToggleState(backend);
         if (state.refresh() == null) return;
         WeakReference<OemProjectionSwitches> previous = PANELS.get(group);
         OemProjectionSwitches panel = previous == null ? null : previous.get();
         if (panel == null) panel = new OemProjectionSwitches();
-        if (panel.addRow(context, group, pref, key, title, order, state)) {
+        if (panel.addRow(context, group, pref, key, title, order, state, help)) {
             PANELS.put(group, new WeakReference<>(panel));
         }
     }
@@ -51,11 +56,11 @@ final class OemProjectionSwitches implements View.OnAttachStateChangeListener,
     }
 
     private boolean addRow(Context context, Object group, Class<?> pref, String key, String title,
-                           int order, ProjectionToggleState state) throws Exception {
+                           int order, ProjectionToggleState state, String help) throws Exception {
         Class<?> type = Class.forName("androidx.preference.SwitchPreference");
         Object item = type.getConstructor(Context.class).newInstance(context);
         Row row = new Row(item, state, type.getMethod("setChecked", boolean.class),
-                pref.getMethod("setEnabled", boolean.class), pref.getMethod("setSummary", CharSequence.class));
+                pref.getMethod("setEnabled", boolean.class), pref.getMethod("setSummary", CharSequence.class), help);
         pref.getMethod("setKey", String.class).invoke(item, key);
         pref.getMethod("setTitle", CharSequence.class).invoke(item, title);
         pref.getMethod("setPersistent", boolean.class).invoke(item, false);
@@ -154,13 +159,15 @@ final class OemProjectionSwitches implements View.OnAttachStateChangeListener,
         private final Method checked;
         private final Method enabled;
         private final Method summary;
+        private final String help;
 
-        Row(Object item, ProjectionToggleState state, Method checked, Method enabled, Method summary) {
+        Row(Object item, ProjectionToggleState state, Method checked, Method enabled, Method summary, String help) {
             this.item = item;
             this.state = state;
             this.checked = checked;
             this.enabled = enabled;
             this.summary = summary;
+            this.help = help;
         }
 
         void render() throws ReflectiveOperationException {
@@ -170,7 +177,7 @@ final class OemProjectionSwitches implements View.OnAttachStateChangeListener,
             // restriction disables the switch.
             String reason = state.restriction();
             enabled.invoke(item, reason == null);
-            summary.invoke(item, value == null ? "Сохранённое значение недоступно" : reason);
+            summary.invoke(item, value == null ? "Сохранённое значение недоступно" : reason != null ? reason : help);
             if (value != null) checked.invoke(item, value);
         }
     }

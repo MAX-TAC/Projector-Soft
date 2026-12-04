@@ -131,3 +131,35 @@ for key in ('connected_inputs','standby_inputs','disconnected_inputs','tv_input_
     if '"'+key+'"' not in inputs:
         raise ValueError('Changed OEM CEC presentation key: '+key)
 print('PASS exact stock host, HDMI callbacks, HDR catalogs, timer/network fragments and hidden-picture SDK contracts')
+
+# New controls use only these complete exact-stock callbacks, not guessed properties.
+def method_body(code, declaration):
+    start=code.index('.method '+declaration)
+    return code[start:code.index('.end method',start)]
+projector=prefix+'uicustom/floatmenu/controller/projector/'
+for owner,callback,key,inverted in [
+    ('KeystoneSettingsSecondaryController','setPowerOnAutoKeystone','persist.rjpj.autokeystone.poweron',False),
+    ('FocusSettingsSecondaryController','setAccurateFocus','persist.rjpj.tof.autofocus',True)]:
+    code=stock(projector+owner)
+    constructor=method_body(code,'public constructor <init>()V')
+    assert 'BaseSubMenuController;-><init>()V' in constructor
+    body=method_body(code,'private '+callback+'(Z)V')
+    assert '"'+key+'"' in body
+    assert ('xor-int/lit8 p1, p1, 0x1' in body)==inverted
+    calls=[line.strip() for line in body.splitlines() if line.strip().startswith('invoke-')]
+    assert len(calls)==2 and 'String;->valueOf(I)' in calls[0] and 'SystemPropertiesUtil;->set(Ljava/lang/String;Ljava/lang/String;)V' in calls[1],calls
+    assert '->reset' not in body and 'getActivity' not in body
+    print('PASS exact projection callback',callback,key,'inverted' if inverted else 'direct')
+earc=stock(prefix+'partnercustomizer/sound/EarcFragment')
+body=method_body(earc,'private onPfTreeClick(Landroidx/preference/Preference;Ljava/lang/String;)V')
+sequence=['EarcFragment;->setEarcEnable(Z)V','CompatibleApis;->setHdmiCecControlEnabled(Z)V','PreferenceConfigUtils;->putSettingValueInt(Landroid/content/ContentResolver;Ljava/lang/String;I)V']
+positions=[body.index(token) for token in sequence];assert positions==sorted(positions)
+assert '"sound_earc"' in body
+assert 'MtkTvCecAnBase;->setEarcEnable(Z)I' in method_body(earc,'private setEarcEnable(Z)V')
+cec=stock('com/mediatek/twoworlds/tv/MtkTvCecAnBase');assert '.method public setEarcEnable(Z)I' in cec
+pairer=stock(prefix+'accessories/BluetoothDevicePairer')
+for signature in ('constructor <init>(Landroid/content/Context;Lcom/android/tv/settings/accessories/BluetoothDevicePairer$EventListener;)V','start()V','disableAutoPairing()V','getAvailableDevices()Ljava/util/List;','getStatus()I','getTargetDevice()Landroid/bluetooth/BluetoothDevice;','startPairing(Landroid/bluetooth/BluetoothDevice;)V','dispose()V'):
+    assert '.method public '+signature in pairer,signature
+listener=stock(prefix+'accessories/BluetoothDevicePairer$EventListener');assert '.method public abstract statusChanged()V' in listener
+body=method_body(pairer,'public disableAutoPairing()V');assert '->mAutoMode:Z' in body and 'invoke-' not in body
+print('PASS exact eARC driver/CEC/provider order and Bluetooth HID/A2DP engine ABI')

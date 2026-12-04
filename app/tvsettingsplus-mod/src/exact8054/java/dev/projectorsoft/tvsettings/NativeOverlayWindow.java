@@ -273,6 +273,7 @@ public final class NativeOverlayWindow {
         }
 
         @Override public void onFragmentCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
+            NativePictureTransitions.prepare(fragment,null);
             prepareStockSecurity(fragment);
             NativeOemScreens.update(fragment);
         }
@@ -282,6 +283,7 @@ public final class NativeOverlayWindow {
         }
 
         @Override public void onFragmentViewCreated(FragmentManager manager, Fragment fragment, View view, Bundle saved) {
+            NativePictureTransitions.prepare(fragment,view);
             restoreDialogHeading(fragment, view);
             content.post(this::onGlobalLayout);
         }

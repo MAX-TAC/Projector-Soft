@@ -24,7 +24,6 @@ final class ProjectorExtras {
     static final String KEY_LIVE_TONE = "projectorsoft_extras_live_tone";
     private ProjectorExtras() {}
     static void installSources(Context context, PreferenceGroup parent) {
-        installArc(context, parent, 201);
         addSwitch(context, parent, KEY_GAME,
                 "Игровой режим (низкая задержка)",
                 "Режим изображения с уменьшенной задержкой.",
@@ -275,10 +274,9 @@ final class ProjectorExtras {
     static final String ARC_ENABLED = "hdmi_arc_control_enabled";
 
     /**
-     * HDMI ARC on/off. Verified key on the 8054: Settings.Global
-     * hdmi_arc_control_enabled (currently 1). eARC has no equivalent switch:
-     * only informational g_audio__earc_info_* fields exist, so no eARC toggle
-     * is offered rather than inventing one.
+     * Retained legacy ARC preference. Native consumer is not established: Settings.Global
+     * hdmi_arc_control_enabled. This saved ARC flag is independent of the OEM
+     * sound_earc Auto/Off control and is not a report of the current HDMI audio link.
      */
     static void installArc(Context context, PreferenceGroup parent, int order) {
         if (parent == null) return;
@@ -356,5 +354,7 @@ final class ProjectorExtras {
         if (aisr instanceof ListPreference) renderAisr(context, (ListPreference) aisr);
         Preference liveTone = screen.findPreference(KEY_LIVE_TONE);
         if (liveTone instanceof LiveToneRow) ((LiveToneRow) liveTone).refresh();
+        Preference earc=screen.findPreference(NativeEarcPreference.UI_KEY);
+        if(earc instanceof NativeEarcPreference)((NativeEarcPreference)earc).refresh();
     }
 }

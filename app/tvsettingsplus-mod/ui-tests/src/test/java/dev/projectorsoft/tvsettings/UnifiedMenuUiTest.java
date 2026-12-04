@@ -411,8 +411,9 @@ public class UnifiedMenuUiTest {
         PreferenceCategory devices = screen.findPreference(NativeBluetoothPage.BONDED);
         assertEquals("Сопряжённые устройства", devices.getTitle());
         assertSame(devices, NativeBluetoothPage.deviceRows(page));
-        assertEquals(3, screen.getPreferenceCount());
-        assertEquals(NativeBluetoothPage.ADD, screen.getPreference(2).getKey());
+        assertEquals(4, screen.getPreferenceCount());
+        assertEquals(NativeBluetoothDiscovery.CATEGORY, screen.getPreference(2).getKey());
+        assertEquals(NativeBluetoothPage.ADD, screen.getPreference(3).getKey());
         assertNull(screen.findPreference("bt-paired"));
         assertNull(screen.findPreference("projectorsoft_page_ACCESSORIES"));
         assertNull(screen.findPreference("projectorsoft_page_REMOTE"));
@@ -422,7 +423,7 @@ public class UnifiedMenuUiTest {
         devices.addPreference(stockRow);
         assertSame(stockRow, screen.findPreference("BluetoothDevice:test"));
         devices.removeAll();
-        assertEquals(3, screen.getPreferenceCount());
+        assertEquals(4, screen.getPreferenceCount());
     }
 
     @Test public void bluetoothSwitchesOffAndOnWithoutConfirmationAndRefreshesActualState() {

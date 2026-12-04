@@ -15,7 +15,7 @@ final class OemFocusPreferences {
 
     private OemFocusPreferences() {}
 
-    private static boolean available(Context context) {
+    static boolean available(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
             ApplicationInfo info = pm.getApplicationInfo(PACKAGE,0);

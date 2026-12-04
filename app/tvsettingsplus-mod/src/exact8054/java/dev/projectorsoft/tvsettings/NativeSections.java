@@ -333,8 +333,10 @@ public final class NativeSections {
             if (light.getPreferenceCount() == 0) screen.removePreference(light);
             PreferenceCategory focus = group(screen, "projection_focus", "Фокусировка");
             OemFocusPreferences.install(context, focus, Preference.class);
+            OemAdditionalProjectionPreferences.accurate(context, focus, Preference.class);
             if (focus.getPreferenceCount() == 0) screen.removePreference(focus);
             PreferenceCategory geometry = group(screen, "projection_geometry", "Коррекция изображения");
+            OemAdditionalProjectionPreferences.boot(context, geometry, Preference.class);
             OemMoveKeystonePreference.install(context, geometry, Preference.class);
             Preference movement = geometry.findPreference("projectorsoft_keystone_move");
             if (movement != null) movement.setOrder(200);
@@ -464,6 +466,8 @@ public final class NativeSections {
             guarded("sound-processing", () -> OemInlinePreferencesHook.populateSoundProcessing(
                     context, screen, Preference.class));
             OemAdvancedSoundRoutes.install(context, screen, Preference.class);
+            ProjectorExtras.installArc(context,screen,410);
+            NativeEarcPreference.install(context,screen);
             if (OemKeyToneHook.install(context, screen, Preference.class)) {
                 Preference tone = screen.findPreference("projectorsoft_key_tone");
                 if (tone != null) tone.setOrder(500);

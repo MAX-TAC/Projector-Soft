@@ -48,6 +48,11 @@ import androidx.recyclerview.widget.RecyclerView;
 final class NativeCardTheme {
     static final int PANEL_RADIUS_DP = 24;
     static final int PANEL_INSET_DP = 24;
+    static float panelElevation(Context context) {
+        Context dialog=new ContextThemeWrapper(context,android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        TypedArray values=dialog.obtainStyledAttributes(new int[]{android.R.attr.windowElevation});
+        try {float value=values.getDimension(0,dp(context,16));return value>0?value:dp(context,16);} finally {values.recycle();}
+    }
     static final int ROW_RADIUS_DP = 14;
     // Private View tag keys use a namespace outside the stock 0x7f resource IDs.
     private static final int PANEL_TAG = 0x7e0d0801;
@@ -168,7 +173,7 @@ final class NativeCardTheme {
             paint.setColorFilter(getColorFilter());
             canvas.drawRoundRect(bounds.left, bounds.top, bounds.right, bounds.bottom, radius, radius, paint);
         }
-        @Override public void getOutline(Outline outline) { outline.setRoundRect(getBounds(), radius); }
+        @Override public void getOutline(Outline outline) { outline.setRoundRect(getBounds(), radius); outline.setAlpha(Color.alpha(surface)/255f); }
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
@@ -226,9 +231,9 @@ final class NativeCardTheme {
         host.setClipToOutline(true);
         host.setClipChildren(true);
         host.setClipToPadding(true);
-        // The stock bounds-outline elevation casts a rectangular shadow outside the rounded surface.
+        // The rounded BACKGROUND outline casts the platform dialog shadow, not a square bounds shadow.
         host.setStateListAnimator(null);
-        host.setElevation(0);
+        host.setElevation(panelElevation(host.getContext()));
         host.setTranslationZ(0);
         host.setTag(PANEL_TAG, Boolean.TRUE);
     }
@@ -274,7 +279,7 @@ final class NativeCardTheme {
         view.setBackground(new RoundedSurface(palette.surface, dp(context, PANEL_RADIUS_DP)));
         view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         view.setClipToOutline(true);
-        view.setElevation(0);
+        view.setElevation(isLeanbackPaneHost((View)view.getParent())?0:panelElevation(context));
         if (view instanceof ViewGroup) ((ViewGroup) view).setClipChildren(true);
         view.setTag(PANEL_TAG, Boolean.TRUE);
         int header = resourceId(context, "decor_title_container");

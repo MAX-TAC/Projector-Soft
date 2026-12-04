@@ -52,6 +52,8 @@ public class FunctionalRepairsUiTest {
         Context context = RuntimeEnvironment.getApplication();
         PreferenceScreen screen = screen(context);
         ProjectorExtras.installSources(context, screen);
+        assertNull(screen.findPreference("projectorsoft_arc_enabled"));
+        ProjectorExtras.installArc(context, screen, 410);
         ProjectorExtras.installPicture(context, screen);
         String[][] keys = {
             {"projectorsoft_arc_enabled", "hdmi_arc_control_enabled"},

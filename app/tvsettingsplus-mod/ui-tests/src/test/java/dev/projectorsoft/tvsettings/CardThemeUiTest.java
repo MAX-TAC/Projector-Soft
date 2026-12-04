@@ -224,7 +224,10 @@ public class CardThemeUiTest {
         assertTrue(heading.getGlobalVisibleRect(visible));
         assertEquals(heading.getWidth(), visible.width());
         assertEquals(heading.getHeight(), visible.height());
-        assertEquals(0f, host.getElevation(), 0f);
+        assertEquals(NativeCardTheme.panelElevation(activity), host.getElevation(), 0f);
+        assertTrue(host.getElevation() > 0f);
+        android.graphics.Outline shadow=new android.graphics.Outline();host.getOutlineProvider().getOutline(host,shadow);
+        assertFalse(shadow.isEmpty());assertTrue(shadow.getAlpha()>0f);
         assertEquals(0f, frame.getElevation(), 0f);
     }
 
@@ -258,7 +261,10 @@ public class CardThemeUiTest {
         navigator.getChildFragmentManager().popBackStackImmediate();
         settle(activity);
         assertSame(background, host.getBackground());
-        assertEquals(0f, host.getElevation(), 0f);
+        assertEquals(NativeCardTheme.panelElevation(activity), host.getElevation(), 0f);
+        assertTrue(host.getElevation() > 0f);
+        android.graphics.Outline shadow=new android.graphics.Outline();host.getOutlineProvider().getOutline(host,shadow);
+        assertFalse(shadow.isEmpty());assertTrue(shadow.getAlpha()>0f);
         assertEquals("Настройки", ((TextView) host.findViewById(
                 NativeCardTheme.resourceId(activity, "decor_title"))).getText());
     }
