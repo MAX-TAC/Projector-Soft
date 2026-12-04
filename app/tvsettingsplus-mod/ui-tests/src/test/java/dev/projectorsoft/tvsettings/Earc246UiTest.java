@@ -8,7 +8,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 import java.util.*;
 import static org.junit.Assert.*;
-@RunWith(RobolectricTestRunner.class) @Config(sdk=33)
+@RunWith(RobolectricTestRunner.class) @Config(sdk=33,shadows=FunctionalRepairsUiTest.SerializedGlobal.class)
 public class Earc246UiTest {
  static class Device implements EarcState.Backend {
   int mode=1,cec=0,rc=0;boolean store=true,readFails,driverFails;List<String> calls=new ArrayList<>();
@@ -48,4 +48,19 @@ public class Earc246UiTest {
   NativeSections.Sources source=(NativeSections.Sources)sources.getSupportFragmentManager().findFragmentById(android.R.id.content);
   assertNull(source.findPreference("projectorsoft_arc_enabled"));assertNull(source.findPreference(NativeEarcPreference.UI_KEY));
  }
+ @Test public void productionAdapterReadsServiceInsteadOfStaleCecFlagAndUsesExactDriver() {
+  android.content.Context c=RuntimeEnvironment.getApplication();
+  android.provider.Settings.Global.putString(c.getContentResolver(),EarcState.KEY,"1");
+  android.provider.Settings.Global.putString(c.getContentResolver(),"hdmi_control_enabled","1");
+  com.mediatek.support.androidversioncompatiblelib.CompatibleApis.enabled=false;
+  com.mediatek.support.androidversioncompatiblelib.CompatibleApis.writes=0;
+  com.mediatek.twoworlds.tv.MtkTvCecAnBase.calls=0;com.mediatek.twoworlds.tv.MtkTvCecAnBase.rc=0;
+  NativeEarcPreference.Provider provider=new NativeEarcPreference.Provider(c);
+  assertEquals(Integer.valueOf(0),provider.read().cec);assertEquals(0,com.mediatek.twoworlds.tv.MtkTvCecAnBase.calls);
+  assertEquals(EarcState.Result.CONFIRM_CEC,EarcState.change(provider,provider.read(),true,false));assertEquals(0,com.mediatek.support.androidversioncompatiblelib.CompatibleApis.writes);
+  assertEquals(EarcState.Result.SAVED,EarcState.change(provider,provider.read(),true,true));
+  assertEquals(1,com.mediatek.twoworlds.tv.MtkTvCecAnBase.calls);assertTrue(com.mediatek.twoworlds.tv.MtkTvCecAnBase.enabled);
+  assertEquals(1,com.mediatek.support.androidversioncompatiblelib.CompatibleApis.writes);assertEquals(Integer.valueOf(0),provider.read().mode);assertEquals(Integer.valueOf(1),provider.read().cec);
+ }
+
 }

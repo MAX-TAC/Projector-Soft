@@ -226,6 +226,7 @@ public class CardThemeUiTest {
         assertEquals(heading.getHeight(), visible.height());
         assertEquals(NativeCardTheme.panelElevation(activity), host.getElevation(), 0f);
         assertTrue(host.getElevation() > 0f);
+        host.draw(new Canvas(Bitmap.createBitmap(host.getWidth(),host.getHeight(),Bitmap.Config.ARGB_8888)));
         android.graphics.Outline shadow=new android.graphics.Outline();host.getOutlineProvider().getOutline(host,shadow);
         assertFalse(shadow.isEmpty());assertTrue(shadow.getAlpha()>0f);
         assertEquals(0f, frame.getElevation(), 0f);
@@ -263,6 +264,7 @@ public class CardThemeUiTest {
         assertSame(background, host.getBackground());
         assertEquals(NativeCardTheme.panelElevation(activity), host.getElevation(), 0f);
         assertTrue(host.getElevation() > 0f);
+        host.draw(new Canvas(Bitmap.createBitmap(host.getWidth(),host.getHeight(),Bitmap.Config.ARGB_8888)));
         android.graphics.Outline shadow=new android.graphics.Outline();host.getOutlineProvider().getOutline(host,shadow);
         assertFalse(shadow.isEmpty());assertTrue(shadow.getAlpha()>0f);
         assertEquals("Настройки", ((TextView) host.findViewById(

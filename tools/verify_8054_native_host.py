@@ -163,3 +163,8 @@ for signature in ('constructor <init>(Landroid/content/Context;Lcom/android/tv/s
 listener=stock(prefix+'accessories/BluetoothDevicePairer$EventListener');assert '.method public abstract statusChanged()V' in listener
 body=method_body(pairer,'public disableAutoPairing()V');assert '->mAutoMode:Z' in body and 'invoke-' not in body
 print('PASS exact eARC driver/CEC/provider order and Bluetooth HID/A2DP engine ABI')
+
+compatible=stock('com/mediatek/support/androidversioncompatiblelib/CompatibleApis')
+for signature in ('isHdmiCecControlEnabled()Z','setHdmiCecControlEnabled(Z)V'):
+    assert '.method public '+signature in compatible,signature
+print('PASS exact CEC service read/write ABI (not merely a saved Global flag)')

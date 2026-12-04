@@ -18,10 +18,10 @@ final class EarcState {
     enum Result { SAVED, STALE, CONFIRM_CEC, UNCONFIRMED }
     static Result change(Backend backend,Snapshot shown,boolean enabled,boolean consent) {
         try {
-        if(shown==null || !shown.valid() || !shown.same(backend.read()))return Result.STALE;
-        int requested=enabled?0:1;
-        if(shown.mode==requested)return Result.SAVED;
-        if(enabled && shown.cec==0 && !consent)return Result.CONFIRM_CEC;
+            if(shown==null || !shown.valid() || !shown.same(backend.read()))return Result.STALE;
+            int requested=enabled?0:1;
+            if(shown.mode==requested)return Result.SAVED;
+            if(enabled && shown.cec==0 && !consent)return Result.CONFIRM_CEC;
             // Same order as the complete OEM EarcFragment callback.
             if(backend.setDriver(enabled)!=0)return Result.UNCONFIRMED;
             if(enabled)backend.enableCec();
@@ -29,6 +29,6 @@ final class EarcState {
             Snapshot after=backend.read();
             return after!=null && Integer.valueOf(requested).equals(after.mode)
                     && (!enabled || Integer.valueOf(1).equals(after.cec))?Result.SAVED:Result.UNCONFIRMED;
-        } catch(Exception error){return Result.UNCONFIRMED;}
+        } catch(Exception | LinkageError error){return Result.UNCONFIRMED;}
     }
 }

@@ -42,7 +42,14 @@ final class NativeEarcPreference extends SwitchPreference {
         final Context context;
         Provider(Context context){this.context=context;}
         private Integer value(String key){try{return Integer.valueOf(Settings.Global.getString(context.getContentResolver(),key));}catch(RuntimeException error){return null;}}
-        public EarcState.Snapshot read(){return new EarcState.Snapshot(value(EarcState.KEY),value("hdmi_control_enabled"));}
+        private Integer cec() {
+            try {
+                Class<?> type=Class.forName("com.mediatek.support.androidversioncompatiblelib.CompatibleApis");
+                Object actual=type.getMethod("isHdmiCecControlEnabled").invoke(type.getConstructor(Context.class).newInstance(context));
+                return actual instanceof Boolean?((Boolean)actual?1:0):null;
+            }catch(Exception | LinkageError unavailable){return null;}
+        }
+        public EarcState.Snapshot read(){return new EarcState.Snapshot(value(EarcState.KEY),cec());}
         public int setDriver(boolean enabled)throws Exception {
             Class<?> type=Class.forName("com.mediatek.twoworlds.tv.MtkTvCecAnBase");
             return (Integer)type.getMethod("setEarcEnable",boolean.class).invoke(type.getConstructor().newInstance(),enabled);
