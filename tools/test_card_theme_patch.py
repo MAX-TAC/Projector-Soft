@@ -1,6 +1,6 @@
 """Reject changed OEM entry-animation anchors rather than patching an unknown method."""
 import unittest
-from patch_8054_mainsettings import activity_cards
+from patch_8054_mainsettings import activity_cards, entrance_scene
 
 STOCK = '''.method protected onCreate(Landroid/os/Bundle;)V
     .locals 3
@@ -20,6 +20,15 @@ class CardHookTest(unittest.TestCase):
                                       '    const/high16 v0, 0x10b0000\n    const/high16 v0, 0x10b0000')):
             with self.assertRaises(ValueError):
                 activity_cards(changed)
+
+    def test_single_pane_scene_preserves_enter_action_and_rejects_unknown_anchor(self):
+        anchor = 'Landroid/transition/TransitionManager;->go(Landroid/transition/Scene;Landroid/transition/Transition;)V'
+        code = 'invoke-virtual {v0, v2}, Landroid/transition/Scene;->setEnterAction(Ljava/lang/Runnable;)V\ninvoke-static {v0, v1}, ' + anchor
+        changed = entrance_scene(code)
+        self.assertIn('Scene;->setEnterAction', changed)
+        self.assertIn('NativeOverlayWindow;->enterScene', changed)
+        for invalid in ('', code + code, changed):
+            with self.assertRaises(ValueError): entrance_scene(invalid)
 
     def test_hook_is_single_and_preserves_the_stock_host_transaction(self):
         patched = activity_cards(STOCK)

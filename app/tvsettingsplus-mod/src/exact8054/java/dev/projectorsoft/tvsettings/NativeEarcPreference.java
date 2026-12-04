@@ -36,7 +36,7 @@ final class NativeEarcPreference extends SwitchPreference {
         try {displayed=backend.read();}catch(RuntimeException error){displayed=null;}
         Integer mode=displayed==null?null:displayed.mode;
         setChecked(Integer.valueOf(0).equals(mode));
-        setSummary((mode==null || (mode!=0 && mode!=1))?"Состояние не прочитано":mode==0?"Автоматическое согласование eARC с совместимым ресивером":"eARC выключен; обычный ARC настраивается отдельно");
+        setSummary(null);
     }
     static final class Provider implements EarcState.Backend {
         final Context context;

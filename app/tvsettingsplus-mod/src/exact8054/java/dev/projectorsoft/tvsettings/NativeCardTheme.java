@@ -209,6 +209,15 @@ final class NativeCardTheme {
                 && view.getId() == resourceId(view.getContext(), "settings_preference_fragment_container");
     }
 
+    private static boolean insideLeanbackHost(View view) {
+        android.view.ViewParent parent = view.getParent();
+        while (parent instanceof View) {
+            if (isLeanbackPaneHost((View) parent)) return true;
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
     /** The shipping 8054 uses the 360dp single-pane Leanback host, not the TV two-pane strip.
      * Put the surface and transition clipping on that host, outside its animated fragments. */
     static void prepareLeanbackPaneHost(ViewGroup host, Palette palette) {
@@ -240,10 +249,10 @@ final class NativeCardTheme {
 
     static void panel(View view, Palette palette) {
         Context context = view.getContext();
+        boolean hosted = insideLeanbackHost(view);
         ViewGroup.LayoutParams params = view.getLayoutParams();
         if (params instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams margin = (ViewGroup.MarginLayoutParams) params;
-            boolean hosted = isLeanbackPaneHost((View) view.getParent());
             int top = hosted ? 0 : dp(context, PANEL_INSET_DP);
             boolean changed = margin.topMargin != top || margin.bottomMargin != top;
             margin.topMargin = top;
@@ -276,10 +285,12 @@ final class NativeCardTheme {
             if (changed) view.setLayoutParams(params);
         }
         if (view.getTag(PANEL_TAG) != null) return;
-        view.setBackground(new RoundedSurface(palette.surface, dp(context, PANEL_RADIUS_DP)));
+        // The fixed outer host alone owns the surface/shadow. Two fragment roots
+        // coexist during a push/pop; giving both an opaque surface darkens their edges.
+        view.setBackground(new RoundedSurface(hosted ? Color.TRANSPARENT : palette.surface, dp(context, PANEL_RADIUS_DP)));
         view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         view.setClipToOutline(true);
-        view.setElevation(isLeanbackPaneHost((View)view.getParent())?0:panelElevation(context));
+        view.setElevation(hosted ? 0 : panelElevation(context));
         if (view instanceof ViewGroup) ((ViewGroup) view).setClipChildren(true);
         view.setTag(PANEL_TAG, Boolean.TRUE);
         int header = resourceId(context, "decor_title_container");

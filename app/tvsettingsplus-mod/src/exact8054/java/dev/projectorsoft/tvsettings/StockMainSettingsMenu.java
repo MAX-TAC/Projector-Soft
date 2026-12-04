@@ -55,7 +55,7 @@ public final class StockMainSettingsMenu {
                 Preference row = new Preference(context);
                 row.setKey("projectorsoft_root_" + page.name());
                 row.setTitle(page.title);
-                row.setOrder(page.ordinal());
+                row.setOrder(NativePage.ROOT.indexOf(page));
                 row.setFragment(page.fragment);
                 row.setIcon(icon(context, screen, page));
                 // IMPORTANT: do not start another Activity. The stock 8054
@@ -95,7 +95,9 @@ public final class StockMainSettingsMenu {
 
     private static Drawable icon(Context context, PreferenceScreen screen, NativePage page) {
         switch (page) {
-            case NETWORK: return stockIcon(screen, "network");
+            // The hidden original NetworkPreference still updates its drawable.
+            // Sharing it with our row also shared its tint/state and caused flicker.
+            case NETWORK: return new MenuIcon(context, page);
             case APPS: return stockIcon(screen, "applications");
             case SYSTEM: return stockIcon(screen, "device_pref");
             case BLUETOOTH:
@@ -135,6 +137,17 @@ public final class StockMainSettingsMenu {
             canvas.translate(getBounds().left, getBounds().top);
             canvas.scale(getBounds().width() / 24f, getBounds().height() / 24f);
             switch (page) {
+                case NETWORK:
+                    canvas.drawArc(1, 4, 23, 24, 225, 90, false, paint);
+                    canvas.drawArc(5, 9, 19, 23, 225, 90, false, paint);
+                    canvas.drawCircle(12, 19, 0.9f, paint);
+                    break;
+                case SCREENSAVER:
+                    canvas.drawRoundRect(2, 4, 22, 18, 2, 2, paint);
+                    canvas.drawCircle(16, 8, 1, paint);
+                    line(canvas, 3, 16, 8, 10, 13, 16, 17, 12, 21, 16);
+                    line(canvas, 8, 21, 16, 21);
+                    break;
                 case SOURCES:
                     canvas.drawRoundRect(6, 5, 22, 19, 2, 2, paint);
                     line(canvas, 2, 12, 16, 12);
@@ -151,6 +164,7 @@ public final class StockMainSettingsMenu {
                     break;
                 case SOUND:
                     line(canvas, 3, 9, 7, 9, 12, 5, 12, 19, 7, 15, 3, 15, 3, 9);
+                    canvas.drawArc(11, 8, 18, 16, -47, 94, false, paint);
                     canvas.drawArc(10, 5, 22, 19, -47, 94, false, paint);
                     break;
                 case POWER:

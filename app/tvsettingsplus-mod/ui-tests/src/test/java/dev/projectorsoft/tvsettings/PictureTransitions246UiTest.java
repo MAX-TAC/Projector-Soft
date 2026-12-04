@@ -22,7 +22,7 @@ public class PictureTransitions246UiTest {
    assertEquals(Gravity.END,((Slide)page.getReturnTransition()).getSlideEdge());assertEquals(Gravity.START,((Slide)page.getReenterTransition()).getSlideEdge());assertNull(page.getSharedElementReturnTransition());assertEquals(1f,root.getScaleX(),0f);assertEquals(1f,root.getScaleY(),0f);
   }
  }
- @Test public void otherPageAnimationsAreNotReplaced(){Fragment page=new NativeSections.System();Fade old=new Fade();page.setReturnTransition(old);NativePictureTransitions.prepare(page,new View(RuntimeEnvironment.getApplication()));assertSame(old,page.getReturnTransition());}
+ @Test public void otherPageAnimationsAreNotReplaced(){Fragment page=new Fragment();Fade old=new Fade();page.setReturnTransition(old);NativePictureTransitions.prepare(page,new View(RuntimeEnvironment.getApplication()));assertSame(old,page.getReturnTransition());}
  @Test public void selectingProfileKeepsStockCallbackAndPopsBackToSamePicturePage(){
   OemScreens243UiTest.Host host=Robolectric.buildActivity(OemScreens243UiTest.Host.class).setup().get();FragmentManager fm=host.getSupportFragmentManager();NativeSections.Picture picture=new NativeSections.Picture();fm.beginTransaction().add(android.R.id.content,picture).commitNow();
   PictureModeFragment picker=new PictureModeFragment();picker.popOnSelect=true;fm.beginTransaction().replace(android.R.id.content,picker).addToBackStack("profile").commit();fm.executePendingTransactions();

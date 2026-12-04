@@ -11,6 +11,7 @@ ROOT = BASE + 'MainFragment.smali'
 AUX = BASE + 'SuggestionQuickSettingPrefsContainer.smali'
 ACCESSORIES = BASE + 'accessories/AccessoriesFragment.smali'
 ACTIVITY = BASE + 'TvSettingsActivity.smali'
+ENTRANCE = BASE + 'TvSettingsActivity$2.smali'
 BLUETOOTH = 'Ldev/projectorsoft/tvsettings/NativeBluetoothPage;'
 BRIDGE = 'Ldev/projectorsoft/tvsettings/StockMainSettingsMenu;'
 FRAGMENT = 'Landroidx/preference/PreferenceFragmentCompat;'
@@ -85,6 +86,12 @@ def activity_cards(code):
     return code.replace(enter, '    const/4 v0, 0x0').replace(leave, '    const/4 v2, 0x0')
 
 
+def entrance_scene(code):
+    anchor = 'Landroid/transition/TransitionManager;->go(Landroid/transition/Scene;Landroid/transition/Transition;)V'
+    assert_once(code, anchor)
+    return code.replace(anchor, 'Ldev/projectorsoft/tvsettings/NativeOverlayWindow;->enterScene(Landroid/transition/Scene;Landroid/transition/Transition;)V')
+
+
 def modified_files(decoded):
     root = (decoded / ROOT).read_text(encoding='utf-8')
     aux = (decoded / AUX).read_text(encoding='utf-8')
@@ -94,6 +101,7 @@ def modified_files(decoded):
         raise ValueError('Original stock root already patched')
     return {
         ROOT: edit(root, VIEW, root_view),
+        ENTRANCE: edit((decoded / ENTRANCE).read_text(encoding='utf-8'), 'onPreDraw()Z', entrance_scene),
         ACTIVITY: edit(activity, 'onCreate(Landroid/os/Bundle;)V', activity_cards),
         ACCESSORIES: edit(bt, 'updateAccessories()V', bluetooth_rows),
         AUX: edit(edit(aux, 'showQuickSettings()V', lambda code: auxiliary(code, 'quick_settings', 3)),

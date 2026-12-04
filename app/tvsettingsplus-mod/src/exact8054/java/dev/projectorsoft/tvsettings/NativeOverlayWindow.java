@@ -2,6 +2,7 @@ package dev.projectorsoft.tvsettings;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.graphics.Color;
@@ -36,6 +37,43 @@ public final class NativeOverlayWindow {
     private static final String TAG = "TvSettingsPlusMOD";
     private static final List<WeakReference<Session>> SESSIONS = new ArrayList<>();
     private static int hiddenMenuDialogs;
+    private static Application application;
+    private static WeakReference<Activity> foreground = new WeakReference<>(null);
+
+    private static void watchActivities(Activity owner) {
+        Application app = owner.getApplication();
+        if (application == app) return;
+        application = app;
+        app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity activity) {
+                foreground = new WeakReference<>(activity);
+                for (Session session : sessions()) {
+                    if (session.owner.get() == activity && hiddenMenuDialogs == 0) session.restoreMenu();
+                    else session.hideMenu();
+                }
+            }
+            @Override public void onActivityPaused(Activity activity) {
+                for (Session session : sessions()) if (session.owner.get() == activity) session.hideMenu();
+                if (foreground.get() == activity) foreground.clear();
+            }
+            @Override public void onActivityCreated(Activity a, Bundle b) {
+                // Legacy entry points do not all extend TvSettingsActivity. Observe their
+                // original hierarchy too; custom full-screen editors without a menu frame
+                // are left intact by Session.onGlobalLayout.
+                if (a.getClass().getName().startsWith("com.android.tv.settings.")) apply(a);
+            }
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+    }
+
+    /** Keep the OEM scene's enter action (including startup verification and fragment commit),
+     * but let the stable card host own its one entrance animation. */
+    public static void enterScene(android.transition.Scene scene, android.transition.Transition original) {
+        android.transition.TransitionManager.go(scene, null);
+    }
 
     private NativeOverlayWindow() {}
 
@@ -79,13 +117,16 @@ public final class NativeOverlayWindow {
             if (closed) return;
             closed = true;
             if (--hiddenMenuDialogs == 0)
-                for (Session session : sessions()) session.restoreMenu();
+                for (Session session : sessions())
+                    if (session.owner.get() == foreground.get()) session.restoreMenu();
         }
     }
 
     public static void apply(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         try {
+            watchActivities(activity);
+            if (foreground.get() == null) foreground = new WeakReference<>(activity);
             ViewGroup content = activity.findViewById(android.R.id.content);
             if (content == null) return;
             if (activity instanceof ModSettingsActivity
@@ -280,6 +321,24 @@ public final class NativeOverlayWindow {
 
         @Override public void onFragmentResumed(FragmentManager manager, Fragment fragment) {
             NativeOemScreens.update(fragment);
+            // Leanback places GuidedStep editors in a sibling container while retaining
+            // the preference pane underneath. Hide that pane, never the active editor.
+            int id = NativeCardTheme.resourceId(content.getContext(), "settings_preference_fragment_container");
+            View pane = id == 0 ? null : content.findViewById(id);
+            if (pane != null && fragment.getView() != null) {
+                if (fragment instanceof androidx.preference.PreferenceFragmentCompat
+                        || fragment instanceof LeanbackPreferenceDialogFragmentCompat) pane.setVisibility(View.VISIBLE);
+                else if (fragment instanceof androidx.leanback.app.GuidedStepSupportFragment
+                        && !descendant(fragment.getView(), pane)) pane.setVisibility(View.INVISIBLE);
+            }
+        }
+
+        private boolean descendant(View view, View ancestor) {
+            while (view != null) {
+                if (view == ancestor) return true;
+                view = view.getParent() instanceof View ? (View) view.getParent() : null;
+            }
+            return false;
         }
 
         @Override public void onFragmentViewCreated(FragmentManager manager, Fragment fragment, View view, Bundle saved) {

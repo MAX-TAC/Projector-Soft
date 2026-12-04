@@ -87,15 +87,15 @@ public class CardThemeUiTest {
         return null;
     }
 
-    @Test public void realMainSettingsRetainsNineRoutesWithCardsAndOnlySettingsTitle() {
+    @Test public void realMainSettingsRetainsTenRoutesWithCardsAndOnlySettingsTitle() {
         MainSettings activity = Robolectric.buildActivity(MainSettings.class).setup().visible().get();
         MainFragment fragment = (MainFragment) activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
         layout(activity);
         NativeCardTheme.list(fragment.getListView(), NativeCardTheme.palette(activity));
         assertEquals("Настройки", fragment.getPreferenceScreen().getTitle());
         PreferenceCategory category = fragment.findPreference(StockMainSettingsMenu.CATEGORY);
-        assertEquals(9, category.getPreferenceCount());
-        for (int i = 0; i < 9; i++) {
+        assertEquals(10, category.getPreferenceCount());
+        for (int i = 0; i < 10; i++) {
             assertEquals(NativePage.ROOT.get(i).title, category.getPreference(i).getTitle());
             assertEquals(NativePage.ROOT.get(i).fragment, category.getPreference(i).getFragment());
         }
@@ -109,9 +109,8 @@ public class CardThemeUiTest {
         assertFalse(allText(fragment.getView()).contains("FlixTone"));
         assertFalse(allText(fragment.getView()).contains("D11"));
         assertFalse(allText(fragment.getView()).contains("Назад"));
-        View power = row(fragment.getListView(), "Питание");
-        assertTrue("The ninth root row must fit below the compact header",
-                power.getBottom() <= fragment.getListView().getHeight() - fragment.getListView().getPaddingBottom());
+        assertEquals(11, fragment.getListView().getAdapter().getItemCount());
+        // Ten root rows remain scrollable; never shrink text to force every row into one viewport.
         // An untitled grouping row must not acquire a new blank heading from card styling.
         View group = fragment.getListView().findViewHolderForAdapterPosition(0).itemView;
         assertEquals(0, group.getMinimumHeight());

@@ -74,6 +74,13 @@ public final class OemScreenTimeoutPolicyTest {
             check(k.contains("timeout")||k.contains("screensaver_enabled"),
                   "unexpected write outside inactivity settings");
         }
+        Fake selected=new Fake();
+        selected.values.put("SYSTEM.screen_off_timeout","300000");
+        selected.values.put("SECURE.screensaver_enabled","1");
+        check(OemScreenTimeoutPolicy.inspectOrApply(selected,true,true).isComplete(),"user screensaver policy");
+        check("300000".equals(selected.values.get("SYSTEM.screen_off_timeout")),"keep user dream delay");
+        check("1".equals(selected.values.get("SECURE.screensaver_enabled")),"keep user dream enabled");
+        check("-1".equals(selected.values.get("SECURE.sleep_timeout")),"keep separate sleep protection");
         System.out.println("PASS: Never/Never/No Dream, OEM namespaces, readback and no thermal writes");
     }
 }

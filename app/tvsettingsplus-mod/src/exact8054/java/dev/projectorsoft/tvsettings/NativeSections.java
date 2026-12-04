@@ -77,7 +77,7 @@ public final class NativeSections {
             if (host == null) return;
             try {
                 host.overridePendingTransition(
-                        android.R.anim.slide_in_left, android.R.anim.fade_out);
+                        0, 0);
             } catch (RuntimeException ignored) { }
         }
 
@@ -380,6 +380,8 @@ public final class NativeSections {
                 "projectorsoft_picture_format"
             };
             for (String key : videoKeys) move(screen, video, key);
+            stockFragmentOrdered(video,"match_content_frame_rate","Использовать частоту кадров контента",
+                    "device.displaysound.MatchContentFrameRateFragment",1000);
         }
 
         @Override public void onStart(){super.onStart();if(processingPanel!=null)processingPanel.start();}
@@ -709,6 +711,10 @@ public final class NativeSections {
             Context context = requireContext();
             OemAcPowerBootHook.install(context,screen,Preference.class);
             OemStockUserSettings.installSwitchOffTimer(context,screen,Preference.class);
+            Preference schedule=screen.findPreference("projectorsoft_switch_off_timer");
+            if(schedule!=null) schedule.setTitle("Расписание включения и выключения");
+            stockFragmentOrdered(screen,"shutdown_timers","Таймер выключения",
+                    "partnercustomizer.power.PowerFragment",200);
             stockFragmentOrdered(screen,"network_wake","Пробуждение по сети",
                     "partnercustomizer.network.NetworkWakeConfigsFragment",300);
         }

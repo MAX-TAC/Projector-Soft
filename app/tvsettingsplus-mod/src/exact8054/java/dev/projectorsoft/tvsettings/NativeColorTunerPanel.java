@@ -24,6 +24,8 @@ final class NativeColorTunerPanel {
     private final ColorTunerState.Backend backend;
     private final Map<String,SeekBarPreference> sliders=new LinkedHashMap<>();
     private final SwitchPreference enable;
+    private final java.util.List<PreferenceCategory> groups = new java.util.ArrayList<>();
+    private final Preference reset;
     private ColorTunerState.Snapshot displayed;
     private boolean observing;
     private final ContentObserver observer=new ContentObserver(new Handler(Looper.getMainLooper())) {
@@ -41,6 +43,7 @@ final class NativeColorTunerPanel {
         for(int i=0;i<ColorTunerState.COLORS.length;i++) {
             PreferenceCategory group=new PreferenceCategory(context);group.setKey("color_tuner_"+ColorTunerState.COLORS[i]);
             group.setTitle(ColorTunerState.NAMES[i]);
+            groups.add(group);
             GradientDrawable dot=new GradientDrawable();dot.setShape(GradientDrawable.OVAL);dot.setColor(colors[i]);
             int size=(int)(12*context.getResources().getDisplayMetrics().density+0.5f);dot.setSize(size,size);group.setIcon(dot);screen.addPreference(group);
             if(i==6) {Preference note=new Preference(context);note.setSelectable(false);note.setSummary("Влияет на оттенок кожи. Начните с изменения на 1–2 шага.");group.addPreference(note);}
@@ -52,7 +55,7 @@ final class NativeColorTunerPanel {
                 group.addPreference(row);sliders.put(key,row);
             }
         }
-        Preference reset=new Preference(context);reset.setKey("color_tuner_reset");reset.setTitle("Сбросить цветокоррекцию");
+        reset=new Preference(context);reset.setKey("color_tuner_reset");reset.setTitle("Сбросить цветокоррекцию");
         reset.setSummary("Нейтральное значение 50 для всех семи цветов");reset.setOnPreferenceClickListener(p->{confirmReset();return true;});screen.addPreference(reset);
         refresh();
     }
@@ -78,6 +81,9 @@ final class NativeColorTunerPanel {
         Integer master=ColorTunerState.value(values.get(ColorTunerState.ENABLE),1);
         enable.setChecked(Integer.valueOf(1).equals(master));
         enable.setSummary(master==null?"Выберите состояние":master==1?"Включена":"Выключена");
+        boolean visible = !Integer.valueOf(0).equals(master);
+        for (PreferenceCategory group : groups) group.setVisible(visible);
+        reset.setVisible(visible);
         for(Map.Entry<String,SeekBarPreference> item:sliders.entrySet()) {
             String raw=values.get(item.getKey());Integer value=ColorTunerState.value(raw,100);
             item.getValue().setValue(value==null?50:value);

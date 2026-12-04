@@ -14,6 +14,16 @@ public final class OemScreenTimeoutSafetyHook {
     private static final String TAG="TvSettingsPlusMOD";
     private OemScreenTimeoutSafetyHook(){}
 
+    public static void respectUserScreensaver(Context context) {
+        context.getSharedPreferences("projectorsoft_presentation",Context.MODE_PRIVATE)
+                .edit().putBoolean("user_screensaver",true).apply();
+    }
+
+    private static boolean userScreensaver(Context context) {
+        return context.getSharedPreferences("projectorsoft_presentation",Context.MODE_PRIVATE)
+                .getBoolean("user_screensaver",false);
+    }
+
     private static OemScreenTimeoutPolicy.Store store(Context context) {
         ContentResolver resolver=context.getContentResolver();
         return new OemScreenTimeoutPolicy.Store(){
@@ -34,7 +44,7 @@ public final class OemScreenTimeoutSafetyHook {
     public static boolean ensureNever(Context context) {
         if(context==null)return false;
         OemScreenTimeoutPolicy.Result result=
-            OemScreenTimeoutPolicy.inspectOrApply(store(context),true);
+            OemScreenTimeoutPolicy.inspectOrApply(store(context),true,userScreensaver(context));
         if(!result.isComplete())
             Log.w(TAG,"Could not enforce some projector inactivity settings: "+result.failed);
         return result.isComplete();
@@ -42,7 +52,7 @@ public final class OemScreenTimeoutSafetyHook {
 
     public static boolean allDisabled(Context context) {
         return context!=null &&
-            OemScreenTimeoutPolicy.inspectOrApply(store(context),false).isComplete();
+            OemScreenTimeoutPolicy.inspectOrApply(store(context),false,userScreensaver(context)).isComplete();
     }
 
     public static boolean installStatus(Context context,Object category,Class<?> preference) {

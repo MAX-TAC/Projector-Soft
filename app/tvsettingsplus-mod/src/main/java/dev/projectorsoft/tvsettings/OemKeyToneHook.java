@@ -55,7 +55,7 @@ public final class OemKeyToneHook {
             preference.getMethod("setKey",String.class).invoke(item,"projectorsoft_key_tone");
             preference.getMethod("setTitle",CharSequence.class).invoke(item,"Системные звуки");
             preference.getMethod("setSummary",CharSequence.class).invoke(
-                    item,"Звуки нажатий кнопок пульта и навигации по меню");
+                    item,(CharSequence)null);
             preference.getMethod("setOrder",int.class).invoke(item,219);
             preference.getMethod("setPersistent",boolean.class).invoke(item,false);
             toggle.getMethod("setChecked",boolean.class)

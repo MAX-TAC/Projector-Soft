@@ -14,6 +14,8 @@ enum NativePage {
     SOUND("Звук",SoundSettingsActivity.class,NativeSections.Sound.class.getName()),
     APPS("Приложения",AppsSettingsActivity.class,
             "com.android.tv.settings.device.apps.AppsFragment"),
+    SCREENSAVER("Заставка",ScreensaverSettingsActivity.class,
+            "com.android.tv.settings.device.display.daydream.DaydreamFragment"),
     SYSTEM("Настройки системы",SystemSettingsActivity.class,NativeSections.System.class.getName()),
     HDMI_CEC("HDMI-CEC",HdmiCecSettingsActivity.class,
             "com.android.tv.settings.partnercustomizer.inputs.InputsFragment"),
@@ -27,7 +29,7 @@ enum NativePage {
     ACCOUNTS("Учётные записи",AccountsSettingsActivity.class,NativeSections.Accounts.class.getName());
 
     static final List<NativePage> ROOT = List.of(NETWORK, BLUETOOTH, SOURCES, PROJECTION,
-            PICTURE, SOUND, APPS, SYSTEM, POWER);
+            PICTURE, SOUND, APPS, SCREENSAVER, SYSTEM, POWER);
 
     final String title;
     final Class<? extends Activity> activity;

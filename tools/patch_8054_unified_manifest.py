@@ -20,6 +20,7 @@ ACTIVITIES = (
     ('ProjectorPowerSettingsActivity', 'Питание'),
     ('ColorTemperatureSettingsActivity', 'Цветовая температура'),
     ('ColorTunerSettingsActivity', 'Цветокоррекция'),
+    ('ScreensaverSettingsActivity', 'Заставка'),
 )
 DISABLED = (('receiver', 'KuSourceRecoveryBootReceiver'), ('service', 'KuSourceRecoveryService'))
 DIAGNOSTICS = (('HiddenPictureProbeService', ':hidden_picture_probe'),)

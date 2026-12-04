@@ -181,7 +181,7 @@ final class ProjectorExtras {
         SwitchPreference arc = new SwitchPreference(context);
         arc.setKey("projectorsoft_arc_enabled");
         arc.setTitle("HDMI ARC");
-        arc.setSummary("Возврат звука на ресивер по тому же HDMI-кабелю.");
+        arc.setSummary(null);
         arc.setOrder(order);
         arc.setPersistent(false);
         arc.setChecked(Settings.Global.getInt(context.getContentResolver(), ARC_ENABLED, 1) == 1);

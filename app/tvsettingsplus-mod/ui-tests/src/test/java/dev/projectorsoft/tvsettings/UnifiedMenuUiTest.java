@@ -43,7 +43,7 @@ public class UnifiedMenuUiTest {
         assertNull(active.getTitle());
         assertNotNull(fragment.getListView().getAdapter());
         String[] expected = {"Wi-Fi и сеть", "Bluetooth", "Источники", "Проекция",
-                "Изображение", "Звук", "Приложения", "Настройки системы", "Питание"};
+                "Изображение", "Звук", "Приложения", "Заставка", "Настройки системы", "Питание"};
         assertEquals(expected.length, active.getPreferenceCount());
         assertEquals(expected.length + 1, fragment.getListView().getAdapter().getItemCount());
         for (int i = 0; i < expected.length; i++) {

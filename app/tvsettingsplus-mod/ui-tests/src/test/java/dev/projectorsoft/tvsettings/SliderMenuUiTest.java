@@ -69,6 +69,7 @@ public class SliderMenuUiTest {
 
     @Test public void sliderHidesBothSettingsInstancesAndRestoresTheSamePageAndFocus() {
         Activity underlying = menu();
+        content(underlying).setAlpha(.7f);
         CardThemeUiTest.StockPaneActivity foreground = menu();
         CardThemeUiTest.StockPane navigator = (CardThemeUiTest.StockPane) foreground
                 .getSupportFragmentManager().findFragmentById(android.R.id.content);
@@ -80,7 +81,6 @@ public class SliderMenuUiTest {
         View focus = page.getListView().getChildAt(0);
         assertTrue(focus.requestFocus());
         assertSame(focus, ((ViewGroup) content(foreground)).findFocus());
-        content(underlying).setAlpha(.7f);
         String original = Settings.Global.getString(foreground.getContentResolver(), "picture_contrast");
         AtomicInteger dismissed = new AtomicInteger();
         Dialog dialog = popup(foreground);
@@ -93,7 +93,7 @@ public class SliderMenuUiTest {
         assertTrue(dialog.isShowing());
         dialog.dismiss();
         shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(.7f, content(underlying).getAlpha(), 0f);
+        assertEquals(0f, content(underlying).getAlpha(), 0f);
         assertEquals(1f, content(foreground).getAlpha(), 0f);
         assertEquals(1, dismissed.get());
         assertTrue(navigator.getChildFragmentManager().getFragments().contains(page));
@@ -101,7 +101,7 @@ public class SliderMenuUiTest {
         assertSame(focus, ((ViewGroup) content(foreground)).findFocus());
         assertEquals(original, Settings.Global.getString(foreground.getContentResolver(), "picture_contrast"));
         hidden.close(); // idempotent cleanup on a partial-open/error path
-        assertEquals(.7f, content(underlying).getAlpha(), 0f);
+        assertEquals(0f, content(underlying).getAlpha(), 0f);
         foreground.finish(); underlying.finish();
     }
 
@@ -150,7 +150,7 @@ public class SliderMenuUiTest {
         assertEquals(1f, content(other).getAlpha(), 0f);
         dialog.dismiss();
         shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(1f, content(next).getAlpha(), 0f);
+        assertEquals(0f, content(next).getAlpha(), 0f);
         next.finish(); other.finish(); owner.finish();
     }
 

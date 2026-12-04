@@ -56,9 +56,17 @@ public final class OemScreenTimeoutPolicy {
     public static Entry[] entries(){return ENTRIES.clone();}
 
     public static Result inspectOrApply(Store store,boolean apply) {
+        return inspectOrApply(store,apply,false);
+    }
+
+    public static Result inspectOrApply(Store store,boolean apply,boolean userScreensaver) {
         List<String> failures=new ArrayList<>();
         int updated=0,unchanged=0;
         for(Entry spec:ENTRIES) {
+            // A user-selected Dream and its start delay must survive reopening Settings.
+            // Keep the independent sleep timeout protection; do not enable anything here.
+            if(userScreensaver && ("screen_off_timeout".equals(spec.key)
+                    || "screensaver_enabled".equals(spec.key))) continue;
             String name=spec.table+"."+spec.key;
             try {
                 if(store==null)throw new IllegalStateException("No settings backend");

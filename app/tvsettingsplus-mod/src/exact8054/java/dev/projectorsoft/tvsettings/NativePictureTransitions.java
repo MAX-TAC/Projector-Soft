@@ -5,12 +5,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.leanback.preference.LeanbackPreferenceDialogFragmentCompat;
 
-/** Translate the whole picture page; never animate independent row bounds on profile refresh. */
+/** One horizontal transition for preference pages/pickers, never independent row bounds. */
 final class NativePictureTransitions {
     static void prepare(Fragment fragment,View root) {
-        boolean picker=NativeOemScreens.PICTURE.equals(fragment.getClass().getName());
-        if(!picker && !(fragment instanceof NativeSections.Picture)) return;
+        if(!(fragment instanceof PreferenceFragmentCompat)
+                && !(fragment instanceof LeanbackPreferenceDialogFragmentCompat)) return;
         if(root instanceof ViewGroup)((ViewGroup)root).setTransitionGroup(true);
         fragment.setEnterTransition(slide(Gravity.END,root));
         fragment.setReturnTransition(slide(Gravity.END,root));

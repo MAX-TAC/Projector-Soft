@@ -1,0 +1,2062 @@
+{
+  "manifest_sha256": "5be557df158a4f1c4a62f6d788925099331da90fef077dfef500b152b0cd43db",
+  "total": 120,
+  "counts": {
+    "CUSTOM_OR_FULLSCREEN_REVIEW": 75,
+    "COMMON_CARD_HOST": 45
+  },
+  "components": [
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.timer.TimerActivity",
+      "target": "com.android.tv.settings.partnercustomizer.timer.TimerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.timer.TimerActivity",
+        "com.android.tv.settings.dialog.old.DialogActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.retailmode.RetailModeConfirmActivity",
+      "target": "com.android.tv.settings.partnercustomizer.retailmode.RetailModeConfirmActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.retailmode.RetailModeConfirmActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.EnergyCommonActivity",
+      "target": "com.android.tv.settings.partnercustomizer.EnergyCommonActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.EnergyCommonActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.AudioResetActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.AudioResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.AudioResetActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.picture.PictureResetActivity",
+      "target": "com.android.tv.settings.partnercustomizer.picture.PictureResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.picture.PictureResetActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.inputs.InputsActivity",
+      "target": "com.android.tv.settings.partnercustomizer.inputs.InputsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.inputs.InputsActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.power.PowerActivity",
+      "target": "com.android.tv.settings.partnercustomizer.power.PowerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.power.PowerActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.power.PictureOffActivity",
+      "target": "com.android.tv.settings.partnercustomizer.power.PictureOffActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.power.PictureOffActivity",
+        "androidx.appcompat.app.AppCompatActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsActivity",
+      "target": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.vendor.channels.DiseqcTypeActivity",
+      "target": "com.android.tv.settings.partnercustomizer.vendor.channels.DiseqcTypeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.vendor.channels.DiseqcTypeActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsTwoPanalActivity",
+      "target": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsTwoPanalActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelsTwoPanalActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelConfirmActivity",
+      "target": "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelConfirmActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.vendor.channels.ChannelConfirmActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.retailmode.RetailModeActivity",
+      "target": "com.android.tv.settings.partnercustomizer.retailmode.RetailModeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.retailmode.RetailModeActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.sound.SoundActivity",
+      "target": "com.android.tv.settings.device.sound.SoundActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.sound.SoundActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.picture.PictureActivity",
+      "target": "com.android.tv.settings.partnercustomizer.picture.PictureActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.picture.PictureActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.timer.TimePickerActivity",
+      "target": "com.android.tv.settings.partnercustomizer.timer.TimePickerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.timer.TimePickerActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.multicast.NormalCastActivity",
+      "target": "com.android.tv.settings.partnercustomizer.multicast.NormalCastActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.multicast.NormalCastActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.picture.DisplayModeActivity",
+      "target": "com.android.tv.settings.partnercustomizer.picture.DisplayModeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.picture.DisplayModeActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.sound.AudioOutputActivity",
+      "target": "com.android.tv.settings.device.sound.AudioOutputActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.sound.AudioOutputActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.utils.ProgressDialogActivity",
+      "target": "com.android.tv.settings.partnercustomizer.utils.ProgressDialogActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.utils.ProgressDialogActivity",
+        "androidx.appcompat.app.AppCompatActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.picture.PictureConfirmActivity",
+      "target": "com.android.tv.settings.partnercustomizer.picture.PictureConfirmActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.picture.PictureConfirmActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.vendor.ResetActivity",
+      "target": "com.android.tv.settings.partnercustomizer.vendor.ResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.vendor.ResetActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.timer.TimerSetActivity",
+      "target": "com.android.tv.settings.partnercustomizer.timer.TimerSetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.timer.TimerSetActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.date.DateTimeActivity",
+      "target": "com.android.tv.settings.partnercustomizer.date.DateTimeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.date.DateTimeActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.DisplayAndSoundActivity",
+      "target": "com.android.tv.settings.partnercustomizer.DisplayAndSoundActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.DisplayAndSoundActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessAddNoteActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessAddNoteActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessAddNoteActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessNoteCommonActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessNoteCommonActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.WirelessNoteCommonActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDevicesBeyondActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDevicesBeyondActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDevicesBeyondActivity",
+        "com.android.tv.settings.partnercustomizer.CommonActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDeviceBeyondTipsActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDeviceBeyondTipsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.SpeakerDeviceBeyondTipsActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.ResetSpeakerActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.ResetSpeakerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.ResetSpeakerActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.SelectListActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.SelectListActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.SelectListActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutChangeTipsActivity",
+      "target": "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutChangeTipsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.partnercustomizer.sound.wireless.StatelliteSpeakerLayoutChangeTipsActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.uicustom.MainActivity",
+      "target": "com.android.tv.settings.uicustom.MainActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.uicustom.MainActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.uicustom.fragment.projector.KeystoneCalibrationActivity",
+      "target": "com.android.tv.settings.uicustom.fragment.projector.KeystoneCalibrationActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.uicustom.fragment.projector.KeystoneCalibrationActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.uicustom.floatmenu.MenuJumpActivity",
+      "target": "com.android.tv.settings.uicustom.floatmenu.MenuJumpActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": "DEFAULT_BY_FILTER",
+      "inheritance": [
+        "com.android.tv.settings.uicustom.floatmenu.MenuJumpActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.MainSettings",
+      "target": "com.android.tv.settings.MainSettings",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.MainSettings",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.setup.WifiSetupActivity",
+      "target": "com.android.tv.settings.connectivity.setup.WifiSetupActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.setup.WifiSetupActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.NetworkRequestDialogActivity",
+      "target": "com.android.tv.settings.connectivity.NetworkRequestDialogActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.NetworkRequestDialogActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.WifiConnectionActivity",
+      "target": "com.android.tv.settings.connectivity.WifiConnectionActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.WifiConnectionActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.EditProxySettingsActivity",
+      "target": "com.android.tv.settings.connectivity.EditProxySettingsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.EditProxySettingsActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.EditIpSettingsActivity",
+      "target": "com.android.tv.settings.connectivity.EditIpSettingsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.EditIpSettingsActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.AddWifiNetworkActivity",
+      "target": "com.android.tv.settings.connectivity.AddWifiNetworkActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.AddWifiNetworkActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.AccountSliceActivity",
+      "target": "com.android.tv.settings.accounts.AccountSliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AccountSliceActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.AccountsActivity",
+      "target": "com.android.tv.settings.accounts.AccountsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AccountsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.AccountsTrampolineActivity",
+      "target": "com.android.tv.settings.accounts.AccountsTrampolineActivity",
+      "enabled_manifest": 4294967295,
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AccountsTrampolineActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.google.android.tv.settings.AccountActivity",
+      "target": "com.android.tv.settings.accounts.AccountsTrampolineActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AccountsTrampolineActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.AccountSyncActivity",
+      "target": "com.android.tv.settings.accounts.AccountSyncActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AccountSyncActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.ManageUserServicesSliceActivity",
+      "target": "com.android.tv.settings.accounts.ManageUserServicesSliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.accounts.ManageUserServicesSliceActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.google.android.tv.settings.ManageUserServicesActivity",
+      "target": "com.android.tv.settings.accounts.ManageUserServicesSliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accounts.ManageUserServicesSliceActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.RemoveAccountDialog",
+      "target": "com.android.tv.settings.accounts.RemoveAccountDialog",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accounts.RemoveAccountDialog",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accounts.AddAccountWithTypeActivity",
+      "target": "com.android.tv.settings.accounts.AddAccountWithTypeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accounts.AddAccountWithTypeActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.AppsActivity",
+      "target": "com.android.tv.settings.device.apps.AppsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.AppsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.AllAppsActivity",
+      "target": "com.android.tv.settings.device.apps.AllAppsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.AllAppsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.AllFilesAccessActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.AllFilesAccessActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.AllFilesAccessActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.AppUsageAccessActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.AppUsageAccessActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.AppUsageAccessActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.PictureInPictureActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.PictureInPictureActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.PictureInPictureActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.SystemAlertActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.SystemAlertActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.SystemAlertActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.AlarmsAndRemindersActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.AlarmsAndRemindersActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.AlarmsAndRemindersActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.AppManagementActivity",
+      "target": "com.android.tv.settings.device.apps.AppManagementActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.AppManagementActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.StorageResetActivity",
+      "target": "com.android.tv.settings.device.StorageResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.StorageResetActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.storage.ResetActivity",
+      "target": "com.android.tv.settings.device.storage.ResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": "DEFAULT_BY_FILTER",
+      "inheritance": [
+        "com.android.tv.settings.device.storage.ResetActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.connectivity.NetworkActivity",
+      "target": "com.android.tv.settings.connectivity.NetworkActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.NetworkActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.android.tv.settings.oemlink.NetworkSettingsActivity",
+      "target": "com.android.tv.settings.connectivity.NetworkActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.connectivity.NetworkActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.SecurityActivity",
+      "target": "com.android.tv.settings.system.SecurityActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.SecurityActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.android.tv.settings.users.RestrictedProfileActivityLauncherEntry",
+      "target": "com.android.tv.settings.system.SecurityActivity",
+      "enabled_manifest": 0,
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.SecurityActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.displaysound.DisplaySoundActivity",
+      "target": "com.android.tv.settings.device.displaysound.DisplaySoundActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.displaysound.DisplaySoundActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.display.ambient.AmbientSliceActivity",
+      "target": "com.android.tv.settings.device.display.ambient.AmbientSliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.display.ambient.AmbientSliceActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.google.android.tv.settings.AmbientActivity",
+      "target": "com.android.tv.settings.device.display.ambient.AmbientSliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.display.ambient.AmbientSliceActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.display.daydream.DaydreamActivity",
+      "target": "com.android.tv.settings.device.display.daydream.DaydreamActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.display.daydream.DaydreamActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.display.daydream.DaydreamVoiceAction",
+      "target": "com.android.tv.settings.device.display.daydream.DaydreamVoiceAction",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.display.daydream.DaydreamVoiceAction",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.CaptionSetupActivity",
+      "target": "com.android.tv.settings.system.CaptionSetupActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.CaptionSetupActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity-alias",
+      "name": "com.android.tv.settings.oemlink.AccessibilityCaptionActivity",
+      "target": "com.android.tv.settings.system.CaptionSetupActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.CaptionSetupActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.DateTimeActivity",
+      "target": "com.android.tv.settings.system.DateTimeActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.DateTimeActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.LocationActivity",
+      "target": "com.android.tv.settings.system.LocationActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.LocationActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.TextToSpeechActivity",
+      "target": "com.android.tv.settings.system.TextToSpeechActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.TextToSpeechActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.development.DevelopmentActivity",
+      "target": "com.android.tv.settings.system.development.DevelopmentActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.development.DevelopmentActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.development.AppPicker",
+      "target": "com.android.tv.settings.system.development.AppPicker",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.system.development.AppPicker",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.inputmethod.KeyboardActivity",
+      "target": "com.android.tv.settings.inputmethod.KeyboardActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.inputmethod.KeyboardActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.autofill.AutofillPickerActivity",
+      "target": "com.android.tv.settings.autofill.AutofillPickerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.autofill.AutofillPickerActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.autofill.AutofillPickerTrampolineActivity",
+      "target": "com.android.tv.settings.autofill.AutofillPickerTrampolineActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.autofill.AutofillPickerTrampolineActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.AppLanguageActivity",
+      "target": "com.android.tv.settings.system.AppLanguageActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.AppLanguageActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.LanguageActivity",
+      "target": "com.android.tv.settings.system.LanguageActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.LanguageActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.InputsActivity",
+      "target": "com.android.tv.settings.system.InputsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.InputsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.BluetoothAccessoryActivity",
+      "target": "com.android.tv.settings.accessories.BluetoothAccessoryActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accessories.BluetoothAccessoryActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.AddAccessoryActivity",
+      "target": "com.android.tv.settings.accessories.AddAccessoryActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accessories.AddAccessoryActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.BluetoothPairingDialog",
+      "target": "com.android.tv.settings.accessories.BluetoothPairingDialog",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accessories.BluetoothPairingDialog",
+        "com.android.tv.settings.dialog.old.DialogActivity",
+        "com.android.tv.settings.core.instrumentation.InstrumentedActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.BluetoothDevicePickerActivity",
+      "target": "com.android.tv.settings.accessories.BluetoothDevicePickerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accessories.BluetoothDevicePickerActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.about.AboutActivity",
+      "target": "com.android.tv.settings.about.AboutActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.about.AboutActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.about.StatusActivity",
+      "target": "com.android.tv.settings.about.StatusActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.about.StatusActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.about.LicenseActivity",
+      "target": "com.android.tv.settings.about.LicenseActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.about.LicenseActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.name.DeviceNameSettingsActivity",
+      "target": "com.android.tv.settings.name.DeviceNameSettingsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.name.DeviceNameSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.name.DeviceNameSuggestionActivity",
+      "target": "com.android.tv.settings.name.DeviceNameSuggestionActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.name.DeviceNameSuggestionActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.name.setup.DeviceNameFlowStartActivity",
+      "target": "com.android.tv.settings.name.setup.DeviceNameFlowStartActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.name.setup.DeviceNameFlowStartActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.storage.NewStorageActivity",
+      "target": "com.android.tv.settings.device.storage.NewStorageActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.storage.NewStorageActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.storage.UnmountActivity",
+      "target": "com.android.tv.settings.device.storage.UnmountActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.storage.UnmountActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.storage.FormatActivity",
+      "target": "com.android.tv.settings.device.storage.FormatActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.storage.FormatActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.storage.MigrateStorageActivity",
+      "target": "com.android.tv.settings.device.storage.MigrateStorageActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.storage.MigrateStorageActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.MoveAppActivity",
+      "target": "com.android.tv.settings.device.apps.MoveAppActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.MoveAppActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.BluetoothRequestPermissionActivity",
+      "target": "com.android.tv.settings.accessories.BluetoothRequestPermissionActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.accessories.BluetoothRequestPermissionActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.system.FallbackHome",
+      "target": "com.android.tv.settings.system.FallbackHome",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.system.FallbackHome",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.inputmethod.InputMethodAndSubtypeEnablerActivity",
+      "target": "com.android.tv.settings.inputmethod.InputMethodAndSubtypeEnablerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.inputmethod.InputMethodAndSubtypeEnablerActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.specialaccess.ExternalSourcesActivity",
+      "target": "com.android.tv.settings.device.apps.specialaccess.ExternalSourcesActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.specialaccess.ExternalSourcesActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.privacy.NotificationAccessActivity",
+      "target": "com.android.tv.settings.privacy.NotificationAccessActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.privacy.NotificationAccessActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.privacy.SensorToggleActivity",
+      "target": "com.android.tv.settings.privacy.SensorToggleActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.privacy.SensorToggleActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.EmptyStubActivity",
+      "target": "com.android.tv.settings.EmptyStubActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.EmptyStubActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.deviceadmin.ProfileOwnerAdd",
+      "target": "com.android.tv.settings.deviceadmin.ProfileOwnerAdd",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.deviceadmin.ProfileOwnerAdd",
+        "com.android.tv.settings.deviceadmin.DeviceAdminAdd",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.ActionDisabledByAdminDialog",
+      "target": "com.android.tv.settings.ActionDisabledByAdminDialog",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.ActionDisabledByAdminDialog",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.deviceadmin.DeviceAdminAdd",
+      "target": "com.android.tv.settings.deviceadmin.DeviceAdminAdd",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.deviceadmin.DeviceAdminAdd",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.slice.SliceActivity",
+      "target": "com.android.tv.settings.slice.SliceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.oemlink.AccessibilitySettingsActivity",
+      "target": "com.android.tv.settings.oemlink.AccessibilitySettingsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.oemlink.AccessibilitySettingsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.oemlink.AccessibilityServiceActivity",
+      "target": "com.android.tv.settings.oemlink.AccessibilityServiceActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.oemlink.AccessibilityServiceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.oemlink.FactoryResetActivity",
+      "target": "com.android.tv.settings.oemlink.FactoryResetActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.oemlink.FactoryResetActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.vendor.VendorActivity",
+      "target": "com.android.tv.settings.vendor.VendorActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.vendor.VendorActivity",
+        "com.android.tv.settings.slice.SliceActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.accessories.BluetoothActionActivity",
+      "target": "com.android.tv.settings.accessories.BluetoothActionActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 0,
+      "inheritance": [
+        "com.android.tv.settings.accessories.BluetoothActionActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.RemoteBugreportActivity",
+      "target": "com.android.tv.settings.RemoteBugreportActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.RemoteBugreportActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.enterprise.EnterprisePrivacySettingsActivity",
+      "target": "com.android.tv.settings.enterprise.EnterprisePrivacySettingsActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.enterprise.EnterprisePrivacySettingsActivity",
+        "com.android.tv.settings.TvSettingsActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "COMMON_CARD_HOST",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.tv.settings.device.apps.ConfirmationActivity",
+      "target": "com.android.tv.settings.device.apps.ConfirmationActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": 4294967295,
+      "inheritance": [
+        "com.android.tv.settings.device.apps.ConfirmationActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "com.android.settingslib.users.AvatarPickerActivity",
+      "target": "com.android.settingslib.users.AvatarPickerActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": "DEFAULT_BY_FILTER",
+      "inheritance": [
+        "com.android.settingslib.users.AvatarPickerActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    },
+    {
+      "kind": "activity",
+      "name": "androidx.slice.compat.SlicePermissionActivity",
+      "target": "androidx.slice.compat.SlicePermissionActivity",
+      "enabled_manifest": "DEFAULT_TRUE",
+      "exported_manifest": "DEFAULT_BY_FILTER",
+      "inheritance": [
+        "androidx.slice.compat.SlicePermissionActivity",
+        "androidx.appcompat.app.AppCompatActivity",
+        "androidx.fragment.app.FragmentActivity",
+        "androidx.activity.ComponentActivity",
+        "androidx.core.app.ComponentActivity",
+        "android.app.Activity"
+      ],
+      "presentation": "CUSTOM_OR_FULLSCREEN_REVIEW",
+      "runtime": "NOT_TESTED",
+      "deletion": "NOT_AUTHORIZED_BY_ABSENCE_FROM_MENU"
+    }
+  ]
+}

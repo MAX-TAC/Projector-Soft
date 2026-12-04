@@ -168,3 +168,18 @@ compatible=stock('com/mediatek/support/androidversioncompatiblelib/CompatibleApi
 for signature in ('isHdmiCecControlEnabled()Z','setHdmiCecControlEnabled(Z)V'):
     assert '.method public '+signature in compatible,signature
 print('PASS exact CEC service read/write ABI (not merely a saved Global flag)')
+
+for path in ('device/display/daydream/DaydreamFragment','device/displaysound/MatchContentFrameRateFragment','partnercustomizer/power/PowerFragment'):
+    code=stock(prefix+path)
+    assert '.super Lcom/android/tv/settings/SettingsPreferenceFragment;' in code,path
+    assert '.method public constructor <init>()V' in code,path
+rate=stock(prefix+'device/displaysound/MatchContentFrameRateFragment')
+for token in ('"match_content_frame_rate"','Settings$Secure;->putInt','match_content_frame_rate_seamless','match_content_frame_rate_non_seamless','match_content_frame_rate_never'):
+    assert token in rate,token
+dream=stock(prefix+'device/display/daydream/DaydreamFragment')
+for token in ('"activeDream"','"dreamTime"','"dreamNow"','->setActiveDream(Ljava/lang/String;)V','->setDreamTime(I)V'):
+    assert token in dream,token
+power=stock(prefix+'partnercustomizer/power/PowerFragment')
+for token in ('"power_sleep_timer"','"tv_timer_sleep_timer_entry_values"','->setSleepTimerType()V','"power_switch_off_timer"','SwitchOffTimerService;'):
+    assert token in power,token
+print('PASS stock Dream/frame-rate/power fragment constructors and real callbacks')
