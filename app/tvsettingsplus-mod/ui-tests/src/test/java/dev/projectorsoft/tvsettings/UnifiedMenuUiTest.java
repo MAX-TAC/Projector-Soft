@@ -631,7 +631,7 @@ public class UnifiedMenuUiTest {
         assertSame(video, screen.getPreference(2));
         assertEquals(6, processing.getPreferenceCount());
         assertNull(processing.findPreference("projectorsoft_extras_aisr"));
-        for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(processing.findPreference(key) instanceof ListPreference);
+        for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(processing.findPreference(key) instanceof androidx.preference.ListPreference);
         assertNull(processing.findPreference("projectorsoft_extras_live_tone"));
         assertEquals("projectorsoft_picture_read_picture_list_hdr",
                 processing.getPreference(0).getKey());
