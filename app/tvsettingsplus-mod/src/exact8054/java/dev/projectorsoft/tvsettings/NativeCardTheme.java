@@ -411,6 +411,7 @@ final class NativeCardTheme {
     }
 
     static void row(RecyclerView list, View row, Palette palette) {
+        normalizeTextBlock(row);
         boolean category = category(list, row);
         int position = list.getChildAdapterPosition(row);
         boolean empty = category && TextUtils.isEmpty(((PreferenceGroupAdapter) list.getAdapter()).getItem(position).getTitle());
@@ -436,6 +437,29 @@ final class NativeCardTheme {
                 margins.bottomMargin = gap;
                 title.setLayoutParams(margins);
             }
+        }
+    }
+
+    /** OEM Wi-Fi adds 16dp above AND below its text, inside our row padding.
+     * Normalize the standard title/summary block for all preference rows so network
+     * and Bluetooth rows use the same spacing. Keep wrapping and natural height. */
+    private static void normalizeTextBlock(View row) {
+        TextView title = row.findViewById(android.R.id.title);
+        View summary = row.findViewById(android.R.id.summary);
+        if (title == null || !(title.getParent() instanceof ViewGroup)) return;
+        ViewGroup block = (ViewGroup) title.getParent();
+        if (block == row || summary == null || summary.getParent() != block) return;
+        if (block.getPaddingTop() != 0 || block.getPaddingBottom() != 0)
+            block.setPaddingRelative(block.getPaddingStart(), 0, block.getPaddingEnd(), 0);
+        if (block.getMinimumHeight() != 0) block.setMinimumHeight(0);
+        ViewGroup.LayoutParams params = block.getLayoutParams();
+        if (params != null && params.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT;block.setLayoutParams(params);
+        }
+        if (title.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins=(ViewGroup.MarginLayoutParams)title.getLayoutParams();
+            int gap=summary.getVisibility()==View.VISIBLE?dp(row.getContext(),2):0;
+            if(margins.bottomMargin!=gap){margins.bottomMargin=gap;title.setLayoutParams(margins);}
         }
     }
 

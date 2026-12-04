@@ -312,6 +312,7 @@ public final class NativeOverlayWindow {
         }
 
         @Override public void onFragmentPreCreated(FragmentManager manager, Fragment fragment, Bundle saved) {
+            NativeOemScreens.prepare(fragment);
             prepareDialogTitle(fragment);
         }
 

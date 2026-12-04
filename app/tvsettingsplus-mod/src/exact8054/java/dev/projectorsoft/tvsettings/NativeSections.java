@@ -380,8 +380,9 @@ public final class NativeSections {
                 "projectorsoft_picture_format"
             };
             for (String key : videoKeys) move(screen, video, key);
-            stockFragmentOrdered(video,"match_content_frame_rate","Использовать частоту кадров контента",
-                    "device.displaysound.MatchContentFrameRateFragment",1000);
+            stockFragmentOrdered(processing,"match_content_frame_rate","Использовать частоту кадров контента",
+                    "device.displaysound.MatchContentFrameRateFragment",102);
+            PictureStorageHelp.install(requireContext(),video);
         }
 
         @Override public void onStart(){super.onStart();if(processingPanel!=null)processingPanel.start();}
@@ -404,6 +405,7 @@ public final class NativeSections {
     public static final class ColorTemperature extends PictureRows {
         @Override NativePage section() { return NativePage.COLOR_TEMPERATURE; }
         @Override NativePicturePanel.Page picturePage() { return NativePicturePanel.Page.COLOR; }
+        @Override void populate(PreferenceScreen screen){super.populate(screen);PictureStorageHelp.install(requireContext(),screen);}
     }
 
     public static final class ColorTuner extends Page {

@@ -23,7 +23,6 @@ ACTIVITIES = (
     ('ScreensaverSettingsActivity', 'Заставка'),
 )
 DISABLED = (('receiver', 'KuSourceRecoveryBootReceiver'), ('service', 'KuSourceRecoveryService'))
-DIAGNOSTICS = (('HiddenPictureProbeService', ':hidden_picture_probe'),)
 
 
 def patch_unified(data, version):
@@ -98,13 +97,6 @@ def patch_unified(data, version):
                 extension += startnode(action, [attr(android, pool.index('name'),pool.index(value))])
                 extension += endnode(action)
             extension += endnode(intent_filter)
-        extension += endnode(node)
-
-    for name, process in DIAGNOSTICS:
-        node = pool.index('service')
-        attrs = attributes(name, False, True)
-        attrs.append(attr(android, pool.index('process'), pool.index(process)))
-        extension += startnode(node, attrs)
         extension += endnode(node)
 
     # One new explicit launcher shortcut, not an extra APK or a rewrite of

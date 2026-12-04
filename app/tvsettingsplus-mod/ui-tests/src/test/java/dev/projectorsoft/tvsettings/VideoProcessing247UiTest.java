@@ -54,7 +54,7 @@ public class VideoProcessing247UiTest {
  @Test public void ownerRemovedEnhancersAndObsoletePagesAreAbsentWithoutResettingTheirValues(){
   Settings.Global.putString(c.getContentResolver(),"tv_picture_video_live_tone","1");Settings.Global.putString(c.getContentResolver(),"tv_picture_video_aisr","3");
   PictureSettingsActivity host=Robolectric.buildActivity(PictureSettingsActivity.class).setup().get();NativeSections.Picture page=(NativeSections.Picture)host.getSupportFragmentManager().findFragmentById(android.R.id.content);
-  assertNull(page.findPreference("projectorsoft_extras_aisr"));assertNull(page.findPreference("projectorsoft_extras_live_tone"));assertNull(page.findPreference(HiddenPictureProbeUi.ROW));for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(page.findPreference(key) instanceof ListPreference);
+  assertNull(page.findPreference("projectorsoft_extras_aisr"));assertNull(page.findPreference("projectorsoft_extras_live_tone"));assertNull(page.findPreference("projectorsoft_deblocking_probe"));for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(page.findPreference(key) instanceof ListPreference);
   assertEquals("1",Settings.Global.getString(c.getContentResolver(),"tv_picture_video_live_tone"));assertEquals("3",Settings.Global.getString(c.getContentResolver(),"tv_picture_video_aisr"));
   for(String removed:new String[]{"HardwareStatusSettingsActivity","RemoteSettingsActivity","HdmiOneStatusActivity","HdmiTwoStatusActivity","BluetoothDevicesSettingsActivity","SoundDelaySettingsActivity","DeviceAboutSettingsActivity","MemcSettingsActivity","ModMainSettingsActivity","NativeRootFragment"}){try{Class.forName("dev.projectorsoft.tvsettings."+removed);fail(removed);}catch(ClassNotFoundException expected){}}
  }

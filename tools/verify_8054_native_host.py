@@ -19,9 +19,6 @@ required = {
         'getMinMaxConfigValue(Ljava/lang/String;)I', 'getConfigValue(Ljava/lang/String;)I',
         'isConfigEnabled(Ljava/lang/String;)I', 'setConfigValue(Ljava/lang/String;I)I',
         'getMinValue(I)I', 'getMaxValue(I)I'],
-    'com/mediatek/twoworlds/tv/TVNativeWrapper': ['is_emulator()Z'],
-    'vendor/mediatek/tv/mtkdmservice/V1_0/IMtkDmCommon': [
-        'getService(Z)Lvendor/mediatek/tv/mtkdmservice/V1_0/IMtkDmCommon;', 'mtk_hidl_rpc_init()I'],
     prefix+'system/SecurityFragment': [
         '.method private refresh()V',
         'restricted_profile_group',
@@ -130,7 +127,7 @@ for token in ('getEntriesValue([Ljava/lang/String;I)[Ljava/lang/String;', 'add-i
 for key in ('connected_inputs','standby_inputs','disconnected_inputs','tv_input_hdmi_edid_version'):
     if '"'+key+'"' not in inputs:
         raise ValueError('Changed OEM CEC presentation key: '+key)
-print('PASS exact stock host, HDMI callbacks, HDR catalogs, timer/network fragments and hidden-picture SDK contracts')
+print('PASS exact stock host, HDMI callbacks, HDR catalogs, timer/network fragments and shared MediaTek SDK contracts')
 
 # New controls use only these complete exact-stock callbacks, not guessed properties.
 def method_body(code, declaration):
@@ -183,3 +180,16 @@ power=stock(prefix+'partnercustomizer/power/PowerFragment')
 for token in ('"power_sleep_timer"','"tv_timer_sleep_timer_entry_values"','->setSleepTimerType()V','"power_switch_off_timer"','SwitchOffTimerService;'):
     assert token in power,token
 print('PASS stock Dream/frame-rate/power fragment constructors and real callbacks')
+
+assert 'ic_wifi_4_white:I = 0x7f080263' in stock(prefix+'R$drawable')
+config=stock(prefix+'partnercustomizer/tvsettingservice/TVSettingConfig')
+body=method_body(config,'public setAutoSleepValue(ILandroid/content/Context;)V')
+assert '"attentive_timeout"' in body and 'Settings$Secure;->putInt' in body
+service=stock(prefix+'partnercustomizer/switchofftimer/SwitchOffTimerService')
+assert '"android.intent.action.SCREEN_ON"' in method_body(service,'public onCreate()V')
+assert '"power_switch_off_timer"' in method_body(service,'public createSwitchOffTimer()V')
+assert 'mul-int/lit8 v0, v0, 0x3c' in method_body(service,'public createSwitchOffTimer()V')
+receiver=stock(prefix+'partnercustomizer/switchofftimer/SwitchOffTimerService$1')
+assert 'const/4 p1, 0x1' in receiver and 'Handler;->sendEmptyMessage(I)Z' in receiver
+boot=stock(prefix+'partnercustomizer/tvsettingservice/TvBootupReceiver')
+print('PASS stock Wi-Fi icon, attentive_timeout, SCREEN_ON counter route; cold-boot direct call in TvBootupReceiver:', 'SwitchOffTimerService;->bootup' in boot)

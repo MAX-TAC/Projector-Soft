@@ -29,6 +29,7 @@ public final class StockMainSettingsMenu {
     public static void install(PreferenceFragmentCompat fragment) {
         PreferenceScreen screen = fragment.getPreferenceScreen();
         if (screen == null) return;
+        NativeOemScreens.keepIdleStandbyNever(screen.getContext());
         NativeOverlayWindow.apply(fragment.getActivity());
         StockAboutTemperatureBridge.install(fragment.getActivity());
         PreferenceCategory added = null;
@@ -97,7 +98,10 @@ public final class StockMainSettingsMenu {
         switch (page) {
             // The hidden original NetworkPreference still updates its drawable.
             // Sharing it with our row also shared its tint/state and caused flicker.
-            case NETWORK: return new MenuIcon(context, page);
+            case NETWORK:
+                int wifi = context.getResources().getIdentifier("ic_wifi_4_white", "drawable", PACKAGE);
+                if (wifi != 0) return context.getDrawable(wifi).mutate();
+                return new MenuIcon(context, page);
             case APPS: return stockIcon(screen, "applications");
             case SYSTEM: return stockIcon(screen, "device_pref");
             case BLUETOOTH:
@@ -138,9 +142,15 @@ public final class StockMainSettingsMenu {
             canvas.scale(getBounds().width() / 24f, getBounds().height() / 24f);
             switch (page) {
                 case NETWORK:
-                    canvas.drawArc(1, 4, 23, 24, 225, 90, false, paint);
-                    canvas.drawArc(5, 9, 19, 23, 225, 90, false, paint);
-                    canvas.drawCircle(12, 19, 0.9f, paint);
+                    // Material Wi-Fi silhouette fallback for themes without the OEM asset.
+                    paint.setStyle(Paint.Style.FILL);path.reset();
+                    path.moveTo(1,9);path.lineTo(3,11);path.cubicTo(7.97f,6.03f,16.03f,6.03f,21,11);
+                    path.lineTo(23,9);path.cubicTo(16.93f,2.93f,7.07f,2.93f,1,9);path.close();
+                    path.moveTo(5,13);path.lineTo(7,15);path.cubicTo(9.76f,12.24f,14.24f,12.24f,17,15);
+                    path.lineTo(19,13);path.cubicTo(15.14f,9.13f,8.86f,9.13f,5,13);path.close();
+                    path.moveTo(9,17);path.lineTo(12,20);path.lineTo(15,17);
+                    path.cubicTo(13.35f,15.34f,10.66f,15.34f,9,17);path.close();
+                    canvas.drawPath(path,paint);paint.setStyle(Paint.Style.STROKE);
                     break;
                 case SCREENSAVER:
                     canvas.drawRoundRect(2, 4, 22, 18, 2, 2, paint);

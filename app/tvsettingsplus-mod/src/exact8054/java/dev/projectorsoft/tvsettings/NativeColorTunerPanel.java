@@ -34,7 +34,8 @@ final class NativeColorTunerPanel {
     NativeColorTunerPanel(Context context,PreferenceScreen screen) {this(context,screen,new Provider(context));}
     NativeColorTunerPanel(Context context,PreferenceScreen screen,ColorTunerState.Backend backend) {
         this.context=context;this.backend=backend;
-        Preference help=new Preference(context);help.setKey("color_tuner_help");help.setSelectable(false);
+        Preference help=new Preference(context);help.setKey("color_tuner_help");help.setTitle("О цветокоррекции");
+        help.setOnPreferenceClickListener(p->{PictureStorageHelp.show(context);return true;});
         help.setSummary("Настройка отдельных цветов в видео. 50 — нейтральное значение. Интерфейс Android не изменяется.");screen.addPreference(help);
         enable=new SwitchPreference(context);enable.setKey(ColorTunerState.ENABLE);enable.setTitle("Цветокоррекция");
         enable.setPersistent(false);enable.setOnPreferenceChangeListener((p,v)->{change(ColorTunerState.ENABLE,Boolean.TRUE.equals(v)?1:0);return false;});screen.addPreference(enable);

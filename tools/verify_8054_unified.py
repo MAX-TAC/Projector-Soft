@@ -5,7 +5,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from patch_8054_unified_manifest import ACTIVITIES, DISABLED, DIAGNOSTICS, PREFIX
+from patch_8054_unified_manifest import ACTIVITIES, DISABLED, PREFIX
 
 
 def dex_classes(dex):
@@ -35,7 +35,7 @@ def verify_manifest(stock, module):
     lines = module.splitlines()
     stock_lines = stock.splitlines()
     additions = {}
-    for name in [name for name, _ in ACTIVITIES] + [name for _, name in DISABLED] + [name for name, _ in DIAGNOSTICS]:
+    for name in [name for name, _ in ACTIVITIES] + [name for _, name in DISABLED]:
         indexes = [i for i, line in enumerate(lines)
                    if f'A: android:name(0x01010003)="{PREFIX}{name}"' in line]
         if len(indexes) != 1:
@@ -106,14 +106,9 @@ def verify_manifest(stock, module):
             if node.count('E: action ')!=2:raise ValueError('Unexpected recovery receiver action')
         elif 'E: intent-filter' in node:
             raise ValueError('Recovery service must remain explicit')
-    for name, process in DIAGNOSTICS:
-        node = additions[name]
-        if ('E: service ' not in node or 'E: intent-filter' in node
-                or not re.search(r'android:enabled[^\n]*0xffffffff$', node, re.M)
-                or not re.search(r'android:exported[^\n]*0x0$', node, re.M)
-                or f'android:process(0x01010011)="{process}"' not in node):
-            raise ValueError('Probe must be private, explicit and in its dedicated process')
-    print('PASS original MainSettings, stock components, private recovery and isolated diagnostic process')
+    if any('hidden_picture_probe' in line or 'HiddenPicture' in line for line in module.splitlines()):
+        raise ValueError('Retired diagnostic component still present')
+    print('PASS original MainSettings, stock components and private OEM recovery; no retired diagnostic service')
 
 
 def verify_payload(stock, module):
@@ -144,9 +139,8 @@ def verify_payload(stock, module):
             descriptor = 'L' + (PREFIX + name).replace('.', '/') + ';'
             if descriptor not in classes:
                 raise ValueError('DESCRIPTOR missing for ' + name)
-        for name, _ in DIAGNOSTICS:
-            if 'L' + (PREFIX + name).replace('.', '/') + ';' not in classes:
-                raise ValueError('Missing private diagnostic service ' + name)
+        if any('HiddenPicture' in name for name in classes):
+            raise ValueError('Retired diagnostic code still shipped')
     print('PASS 15 original DEX and all stock resources byte-identical, classes13 DEX class set intact')
 
 
