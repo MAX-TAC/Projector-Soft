@@ -1,6 +1,6 @@
 # 8054 — обработка изображения, Deblocking и очистка 2.47
 
-Статус: SOURCE_ONLY, CI ещё ожидается. APK2.46 и прежние комплекты сохранены; установленный на момент чтения журнала MOD —245. Агент не устанавливал APK, не запускал пробу/видео, не менял настройки, лицензии, разделы или службы проектора.
+Статус: **BUILT_UNTESTED**, сборка и программные проверки завершены. APK2.46 и прежние комплекты сохранены; установленный на момент чтения журнала MOD —245. Агент не устанавливал APK, не запускал пробу/видео, не менял настройки, лицензии, разделы или службы проектора.
 
 ## Изменения меню
 
@@ -67,4 +67,18 @@ Live Tone и AISR убраны по прямому решению владель
 
 Добавлены тесты четырёх списков/уровней, отсутствия автоматических defaults, stale value/source/profile/dialog, UNKNOWN, отказа/частичной записи, production Global adapter, обновления после изменения вне MOD, повторного входа, отсутствия LiveTone/AISR/удалённых классов. Старые тесты удалённых экранов заменены проверками действующих маршрутов; защитные тесты журнала и явного восстановления сохранены.
 
-CI и проверка готового247 ещё ожидаются. После успешного CI: проверить Manifest, STOCK подпись,16DEX против246, отсутствие удалённых классов/тестовых fixtures и SHA; выдать отдельный APK. Владелец устанавливает самостоятельно. Сначала проверить2.46, не прерывая текущую приёмку; аппаратную работоспособность новых processing-контролов CI не доказывает.
+## Итоговая сборка и воспроизводимые проверки
+
+- Source [07b61cd1c4c95bafaaa799c1000cb179da90c0d9](https://github.com/MAX-TAC/Projector-Soft/commit/07b61cd1c4c95bafaaa799c1000cb179da90c0d9), основной функциональный commit6100c96604650df73bedd1e870b2bfe97950848f.
+- [Exact47396571428](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47396571428), job145263742383, attempt1, SUCCESS. [APK artifact15877155581](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47396571428/artifacts/15877155581).
+- Пакет `com.android.tv.settings`, versionCode247, MOD2.47; сохранён штатный Manifest versionName1.0.
+- APK `TvSettingsPlus-8054-2.47-MAINSETTINGS.apk`, SHA256 `35db5f635e1fecb444dea3a58fbbbcbd6fce37209802bdffaa445c6fda113f81`.
+- ZIP SHA256 `e3587f3a3522f6b0884204358cb75b2ca8cef9340408595510f23931d518da35` совпал с GitHub artifact digest.
+- STOCK v3 cert `c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8`: cryptographic verify вCI и независимый local DER read PASS.
+- [AndroidX47396571553](https://github.com/MAX-TAC/Projector-Soft/actions/runs/47396571553), artifact15873307025:27XML локально пересчитаны,195tests/0failures/0errors/0skipped. Новых processing/cleanup-сценариев10; старые тесты удалённых функций заменены/удалены по изменённому заданию. Семантика журнала, private-process и recovery guards сохранена в тестах.
+- Все6checks последнего кода успешны: Exact, AndroidX, source-safety, JVM test, Windows/Linux preflight. Legacyv33/v42 и OEMverify успешно прошли на основном6100c96; затем исправлена только квалификация ListPreference в одном тесте. Первоначальный UI-run не дошёл до исполнения из-за этого пропущенного имени класса; productioncode не менялся.
+- Локально4Python route tests,2patch tests, real observer-verifier и PowerShell parser PASS. ExactCI повторил verifier на оригинальном8054TvServices и включил `video-processing-routes.txt` в комплект.
+- Готовый APK независимо сравнен с2.46:16DEX без изменений, прежние ресурсы/записиZIP сохранены. Изменились только module classes17, Manifest versionCode/удаление ровно8наших Activity и подпись. Остальные Manifest tag/attrs совпали; STOCKкомпоненты проверены CI отдельно. Удалённые8Activities, запаснойroot и старыйenhance-hook отсутствуют в конечном DEX; com.android/com.mediatek testfixtures не попали вmodule. TIMER_FRAGMENT всё ещё правильный в готовомDEX.
+- Воспроизводимые локальные файлы: `TVSettings-8054-document-review/picture-cleanup-247/verify_release.py`, `verify_dex_routes.py`, `release-verification.json`, `androidx-verification.json`, `artifact-metadata.json`, `device-readonly/`. Последний verify_release.py завершился0. Новый APK не устанавливался;2.46/старые kits не изменены. PR2 подтверждён open/Draft/not merged, ветка разработки mod/v41-bt-eq-gamemode; старыйPRнеперенацелен.
+
+Следующий шаг — самостоятельная установка владельцем после завершения проверки2.46. Проверить четыре списка на одном видео с возвратом начальных уровней, отсутствие LiveTone/AISR/Hardware и сохранение действующих MEMC/задержки/управления Bluetooth/About. Программные тесты доказывают запись/чтение и маршрут, а не аппаратный эффект. Deblocking не запускать повторно ради очистки журнала; текущая ошибка и неподтверждённое восстановление сохранены как evidence, а не скрыты.
