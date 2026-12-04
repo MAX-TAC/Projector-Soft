@@ -75,11 +75,11 @@ public class Owner249UiTest {
         OemScreens243UiTest.Host a=Robolectric.buildActivity(OemScreens243UiTest.Host.class).setup().get();
         Settings.Secure.putInt(a.getContentResolver(),"attentive_timeout",21600000);
         PowerFragment power=new PowerFragment();a.getSupportFragmentManager().beginTransaction().add(android.R.id.content,power).commitNow();
-        assertEquals("-1",power.timeoutAtCreation);assertFalse(power.findPreference("power_auto_sleep").isVisible());
+        assertEquals(-1,power.timeoutAtCreation);assertFalse(power.findPreference("power_auto_sleep").isVisible());
         assertTrue(power.findPreference("power_sleep_timer").isVisible());assertTrue(power.findPreference("power_switch_off_timer").isVisible());
         power.findPreference("projectorsoft_timer_help").performClick();String text=((TextView)ShadowAlertDialog.getLatestAlertDialog().findViewById(android.R.id.message)).getText().toString();
         assertTrue(text.contains("Разовый"));assertTrue(text.contains("при включении экрана"));assertTrue(text.contains("полной перезагрузки"));
-        assertEquals("-1",Settings.Secure.getString(a.getContentResolver(),"attentive_timeout"));
+        assertEquals(-1,Settings.Secure.getInt(a.getContentResolver(),"attentive_timeout",-2));
     }
     public static final class NetworkRows extends SettingsPreferenceFragment {
         Preference wifi,bluetooth;

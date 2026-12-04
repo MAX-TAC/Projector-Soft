@@ -629,7 +629,7 @@ public class UnifiedMenuUiTest {
         assertSame(processing, screen.getPreference(0));
         assertSame(color, screen.getPreference(1));
         assertSame(video, screen.getPreference(2));
-        assertEquals(6, processing.getPreferenceCount());
+        assertEquals(7, processing.getPreferenceCount());
         assertNull(processing.findPreference("projectorsoft_extras_aisr"));
         for(String key:NativeVideoProcessingPanel.KEYS)assertTrue(processing.findPreference(key) instanceof androidx.preference.ListPreference);
         assertNull(processing.findPreference("projectorsoft_extras_live_tone"));
@@ -637,6 +637,7 @@ public class UnifiedMenuUiTest {
                 processing.getPreference(0).getKey());
         assertEquals("projectorsoft_picture_read_tv_picture_advance_video_mjc_effect",
                 processing.getPreference(1).getKey());
+        assertEquals("match_content_frame_rate",processing.getPreference(2).getKey());
         assertEquals(2, color.getPreferenceCount());
         assertEquals("projectorsoft_page_COLOR_TEMPERATURE",
                 color.getPreference(0).getKey());

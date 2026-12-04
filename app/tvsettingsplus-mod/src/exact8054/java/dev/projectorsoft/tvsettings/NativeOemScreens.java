@@ -67,16 +67,16 @@ final class NativeOemScreens {
         // This is the owner's explicit Never policy, separate from Dream start/sleep timers.
         try {
             android.content.ContentResolver resolver=context.getContentResolver();
-            if(!"-1".equals(android.provider.Settings.Secure.getString(resolver,"attentive_timeout"))) {
+            if(android.provider.Settings.Secure.getInt(resolver,"attentive_timeout",-2)!=-1) {
                 boolean written=android.provider.Settings.Secure.putInt(resolver,"attentive_timeout",-1);
-                if(!written || !"-1".equals(android.provider.Settings.Secure.getString(resolver,"attentive_timeout")))
+                if(!written || android.provider.Settings.Secure.getInt(resolver,"attentive_timeout",-2)!=-1)
                     android.util.Log.w("TvSettingsPlusMOD","Idle standby Never was not confirmed");
             }
         }catch(RuntimeException error){android.util.Log.w("TvSettingsPlusMOD","Idle standby policy unavailable",error);}
     }
     private static void showTimerHelp(android.content.Context context) {
         String idle;
-        try {idle="-1".equals(android.provider.Settings.Secure.getString(context.getContentResolver(),"attentive_timeout"))?"Никогда":"Не удалось подтвердить «Никогда»";}
+        try {idle=android.provider.Settings.Secure.getInt(context.getContentResolver(),"attentive_timeout",-2)==-1?"Никогда":"Не удалось подтвердить «Никогда»";}
         catch(RuntimeException error){idle="Не удалось прочитать состояние";}
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(context).setTitle("Таймеры выключения")
                 .setMessage("ВЫКЛЮЧИТЬ ЧЕРЕЗ\nРазовый отсчёт на выбранное число минут. Для следующего сеанса задайте его снова.\n\n"
