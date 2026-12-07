@@ -129,8 +129,7 @@ public final class NativeOverlayWindow {
             if (foreground.get() == null) foreground = new WeakReference<>(activity);
             ViewGroup content = activity.findViewById(android.R.id.content);
             if (content == null) return;
-            if (activity instanceof ModSettingsActivity
-                    || StockMainSettingsMenu.STOCK_MAIN.equals(activity.getClass().getName())) transparent(activity, content);
+            if (StockActivityRoutes.isPanelActivity(activity)) transparent(activity, content);
             if (content.getTag(SESSION_TAG) == null) {
                 Session session = new Session(activity, content);
                 content.setTag(SESSION_TAG, session);

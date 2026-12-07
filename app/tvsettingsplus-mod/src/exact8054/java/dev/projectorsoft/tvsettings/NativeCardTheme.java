@@ -46,6 +46,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 /** Presentation only: retains every preference, listener, checked value and navigation target. */
 final class NativeCardTheme {
+    static final int PANEL_BACKGROUND_ARGB = 0xbf000000;
     static final int PANEL_RADIUS_DP = 24;
     static final int PANEL_INSET_DP = 24;
     static float panelElevation(Context context) {
@@ -103,7 +104,7 @@ final class NativeCardTheme {
         }
 
         GradientDrawable panel(Context context) {
-            return shape(surface, dp(context, PANEL_RADIUS_DP));
+            return shape(PANEL_BACKGROUND_ARGB, dp(context, PANEL_RADIUS_DP));
         }
 
         Drawable row(Context context) {
@@ -235,7 +236,7 @@ final class NativeCardTheme {
             }
         }
         if (host.getTag(PANEL_TAG) != null) return;
-        host.setBackground(new RoundedSurface(palette.surface, dp(host.getContext(), PANEL_RADIUS_DP)));
+        host.setBackground(new RoundedSurface(PANEL_BACKGROUND_ARGB, dp(host.getContext(), PANEL_RADIUS_DP)));
         host.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         host.setClipToOutline(true);
         host.setClipChildren(true);
@@ -287,7 +288,7 @@ final class NativeCardTheme {
         if (view.getTag(PANEL_TAG) != null) return;
         // The fixed outer host alone owns the surface/shadow. Two fragment roots
         // coexist during a push/pop; giving both an opaque surface darkens their edges.
-        view.setBackground(new RoundedSurface(hosted ? Color.TRANSPARENT : palette.surface, dp(context, PANEL_RADIUS_DP)));
+        view.setBackground(new RoundedSurface(hosted ? Color.TRANSPARENT : PANEL_BACKGROUND_ARGB, dp(context, PANEL_RADIUS_DP)));
         view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         view.setClipToOutline(true);
         view.setElevation(hosted ? 0 : panelElevation(context));
@@ -557,7 +558,7 @@ final class NativeCardTheme {
         View content = window.findViewById(android.R.id.content);
         if (content != null) {
             content.setClipToOutline(true);
-            content.setBackground(palette.panel(dialog.getContext()));
+            content.setBackgroundColor(Color.TRANSPARENT);
             dialogContents(content, palette);
         }
         // Platform and AppCompat alerts use alertTitle rather than the Leanback decor_title.

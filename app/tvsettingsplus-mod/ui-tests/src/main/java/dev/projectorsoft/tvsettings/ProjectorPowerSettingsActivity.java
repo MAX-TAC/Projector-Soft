@@ -1,5 +1,5 @@
 package dev.projectorsoft.tvsettings;
 
 public final class ProjectorPowerSettingsActivity extends ModSettingsActivity {
-    @Override NativePage page() { return NativePage.POWER; }
+    @Override protected NativePage page() { return NativePage.POWER; }
 }

@@ -26,6 +26,8 @@ DISABLED = (('receiver', 'KuSourceRecoveryBootReceiver'), ('service', 'KuSourceR
 
 
 def patch_unified(data, version):
+    if version >= 250 and version != 300:
+        return patch_standard(data, version)
     if u16(data, 0) != XML or u32(data, 4) != len(data):
         raise ValueError('Invalid original 8054 manifest')
     offset = u16(data, 2)
@@ -141,3 +143,96 @@ def patch_unified(data, version):
     updated = bytearray(data[:u16(data, 2)] + b''.join(rebuilt))
     p32(updated, 4, len(updated))
     return change_version_code(bytes(updated), 1, version)
+
+
+def patch_standard(data, version):
+    """Change only audited action ownership; preserve every STOCK component contract."""
+    from standard_8054_routes import MAIN, PROJECTION, TARGETS, MOVE_ACTIONS, ADD_ACTIONS
+    offset=u16(data,2); chunks=[]; pool=None
+    while offset<len(data):
+        kind,_,size=chunkinfo(data,offset); chunk=data[offset:offset+size]
+        if kind==STRINGS: pool=StringPool(chunk)
+        chunks.append((kind,chunk)); offset+=size
+    if pool is None: raise ValueError('Missing STOCK string pool')
+    android=pool.lookup['http://schemas.android.com/apk/res/android']
+    def value(c,key):
+        for i in range(u16(c,28)):
+            pos=16+u16(c,24)+20*i
+            if pool.values[u32(c,pos+4)]==key:
+                return pool.values[u32(c,pos+16)] if c[pos+15]==3 else u32(c,pos+16)
+        return None
+    def tag(c):return pool.values[u32(c,20)]
+    def named(node,name):
+        t=pool.index(node);return startnode(t,[attr(android,pool.index('name'),pool.index(name))])+endnode(t)
+    def intent(action,categories=('android.intent.category.DEFAULT',)):
+        t=pool.index('intent-filter');return startnode(t)+named('action',action)+b''.join(named('category',c) for c in categories)+endnode(t)
+    # Read full component spans, without reparsing/re-emitting any unmodified node.
+    spans={}; depth=0; begin=None; name=None
+    for i,(kind,c) in enumerate(chunks):
+        if kind==START:
+            if tag(c) in ('activity','activity-alias','service','receiver','provider'):
+                if begin is not None: raise ValueError('Nested component')
+                begin=i;name=value(c,'name');depth=0
+            if begin is not None:depth+=1
+        elif kind==END and begin is not None:
+            depth-=1
+            if depth==0:spans[name]=(begin,i);begin=None
+    required=set(TARGETS.values())-{PROJECTION}
+    if not required<=spans.keys():raise ValueError('Missing audited STOCK component')
+    replacements={}; removed=set()
+    for name,(first,last) in spans.items():
+        original=chunks[first:last+1]; new=[];i=0
+        while i<len(original):
+            kind,c=original[i]
+            if kind==START and tag(c)=='intent-filter':
+                j=i+1
+                while not (original[j][0]==END and tag(original[j][1])=='intent-filter'):j+=1
+                block=original[i:j+1];filtered=[];k=0
+                while k<len(block):
+                    bk,bc=block[k]
+                    if bk==START and tag(bc)=='action' and value(bc,'name') in MOVE_ACTIONS:
+                        action=value(bc,'name')
+                        if MOVE_ACTIONS[action]!=name:
+                            if block[k+1][0]!=END:raise ValueError('Unexpected action structure')
+                            k+=2;continue
+                    filtered.append((bk,bc));k+=1
+                if any(bk==START and tag(bc)=='action' for bk,bc in filtered):new+=filtered
+                i=j+1;continue
+            new.append((kind,c));i+=1
+        # Add each moved action only if it was not already on this target.
+        existing={value(c,'name') for k,c in new if k==START and tag(c)=='action'}
+        additions=[a for a,t in MOVE_ACTIONS.items() if t==name]+ADD_ACTIONS.get(name,[])
+        extra=b''.join(intent(a) for a in additions if a not in existing)
+        # Original MainSettings already has LEANBACK_LAUNCHER. Add only the phone
+        # launcher category route, rather than a second TV launcher icon.
+        if name==MAIN:extra+=intent('android.intent.action.MAIN',('android.intent.category.LAUNCHER',))
+        replacements[first]=b''.join(c for _,c in new[:-1])+extra+new[-1][1]
+        removed.update(range(first+1,last+1))
+    extension=b''
+    main=chunks[spans[MAIN][0]][1];theme=value(main,'theme')
+    if theme is None:raise ValueError('Missing MainSettings theme')
+    t=pool.index('activity')
+    extension+=startnode(t,[attr(android,pool.index('name'),pool.index(PROJECTION)),
+        attr(android,pool.index('exported'),True),attr(android,pool.index('enabled'),True),
+        attr(android,pool.index('label'),pool.index('Проекция')),refattr(android,pool.index('theme'),theme)])+endnode(t)
+    alias=pool.index('activity-alias')
+    for old,target in {**{PREFIX+n:t for n,t in TARGETS.items()},'com.android.tv.settings.mod.SettingsLauncher':MAIN}.items():
+        if old in spans:raise ValueError('Already patched')
+        extension+=startnode(alias,[attr(android,pool.index('name'),pool.index(old)),
+            attr(android,pool.index('targetActivity'),pool.index(target)),
+            attr(android,pool.index('exported'),True),attr(android,pool.index('enabled'),True)])+endnode(alias)
+    # Preserve the same guarded recovery, including its private receivers.
+    for node,name in DISABLED:
+        t=pool.index(node);extension+=startnode(t,[attr(android,pool.index('name'),pool.index(PREFIX+name)),
+            attr(android,pool.index('exported'),False),attr(android,pool.index('enabled'),True)])
+        if node=='receiver':
+            f=pool.index('intent-filter');extension+=startnode(f)
+            extension+=named('action','android.intent.action.BOOT_COMPLETED')+named('action','android.intent.action.MY_PACKAGE_REPLACED')+endnode(f)
+        extension+=endnode(t)
+    rebuilt=[]
+    for i,(kind,c) in enumerate(chunks):
+        if i in removed:continue
+        if kind==END and tag(c)=='application':rebuilt.append(extension)
+        rebuilt.append(pool.output() if kind==STRINGS else replacements.get(i,c))
+    result=bytearray(data[:u16(data,2)]+b''.join(rebuilt));p32(result,4,len(result))
+    return change_version_code(bytes(result),1,version)

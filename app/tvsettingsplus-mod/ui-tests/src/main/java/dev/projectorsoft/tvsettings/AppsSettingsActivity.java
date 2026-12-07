@@ -1,5 +1,5 @@
 package dev.projectorsoft.tvsettings;
 
 public final class AppsSettingsActivity extends ModSettingsActivity {
-    @Override NativePage page(){return NativePage.APPS;}
+    @Override protected NativePage page(){return NativePage.APPS;}
 }

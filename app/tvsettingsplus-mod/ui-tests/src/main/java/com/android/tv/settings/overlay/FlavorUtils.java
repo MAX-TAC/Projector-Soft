@@ -7,6 +7,6 @@ import androidx.fragment.app.Fragment;
 public final class FlavorUtils {
     private FlavorUtils(){}
     public static FeatureFactory getFeatureFactory(Context context) {
-        return ()->(name,args)->Fragment.instantiate(context,name,args);
+        return ()->(name,args)->Fragment.instantiate(context,dev.projectorsoft.tvsettings.StockActivityRoutes.fragmentName(name,args),args);
     }
 }

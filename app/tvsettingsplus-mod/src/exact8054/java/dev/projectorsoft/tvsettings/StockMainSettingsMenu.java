@@ -87,11 +87,7 @@ public final class StockMainSettingsMenu {
     }
 
     static ComponentName target(Context context, NativePage page) {
-        if (page == NativePage.NETWORK)
-            return new ComponentName(PACKAGE, PACKAGE + ".connectivity.NetworkActivity");
-        if (page == NativePage.APPS)
-            return new ComponentName(PACKAGE, PACKAGE + ".device.apps.AppsActivity");
-        return new ComponentName(context, page.activity);
+        return new ComponentName(PACKAGE, page.activityName);
     }
 
     private static Drawable icon(Context context, PreferenceScreen screen, NativePage page) {

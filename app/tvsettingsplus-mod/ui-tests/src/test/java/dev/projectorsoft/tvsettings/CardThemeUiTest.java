@@ -154,7 +154,7 @@ public class CardThemeUiTest {
         host.setBackgroundColor(Color.RED);
         panel.setBackgroundColor(Color.BLUE);
         assertSame(original, panel.getBackground());
-        assertEquals(NativeCardTheme.palette(context).surface, ((ColorDrawable) panel.getBackground()).getColor());
+        assertEquals(NativeCardTheme.PANEL_BACKGROUND_ARGB, ((ColorDrawable) panel.getBackground()).getColor());
         assertEquals(Color.TRANSPARENT, ((ColorDrawable) host.getBackground()).getColor());
     }
 

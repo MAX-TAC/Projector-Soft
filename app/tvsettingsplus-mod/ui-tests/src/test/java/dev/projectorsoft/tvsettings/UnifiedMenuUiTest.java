@@ -102,11 +102,18 @@ public class UnifiedMenuUiTest {
 
 
 
+    @SuppressWarnings("unchecked")
+    private static Class<? extends android.app.Activity> legacyFixture(NativePage page) {
+        String[] names={"Network","Bluetooth","Sources","Projection","Picture","Sound","Apps","Screensaver","System","HdmiCec","Equalizer","ProjectorPower","ColorTemperature","ColorTuner","LanguageInput","BootAppPicker","Keyboard","Accounts"};
+        try { return (Class<? extends android.app.Activity>)Class.forName("dev.projectorsoft.tvsettings."+names[page.ordinal()]+"SettingsActivity"); }
+        catch(ClassNotFoundException e){throw new AssertionError(e);}
+    }
+
     @Test public void standaloneSectionsUseLeanbackLifecycleAndIgnoreExternalExtras(){
         Intent external=new Intent("android.intent.action.FACTORY_RESET")
                 .putExtra("volumeUuid","unexpected").putExtra("screen_off_timeout",3);
         for(NativePage page:NativePage.values()){
-            ActivityController<? extends android.app.Activity> lifecycle=Robolectric.buildActivity(page.activity,external).setup();
+            ActivityController<? extends android.app.Activity> lifecycle=Robolectric.buildActivity(legacyFixture(page),external).setup();
             ModSettingsActivity activity=(ModSettingsActivity)lifecycle.get();
             LeanbackPreferenceFragmentCompat fragment=(LeanbackPreferenceFragmentCompat)
                     activity.getSupportFragmentManager().findFragmentById(android.R.id.content);
@@ -132,7 +139,7 @@ public class UnifiedMenuUiTest {
     @Test public void foregroundMediaInputLaunchesOnlyNativeSources(){
         PictureSettingsActivity activity=Robolectric.buildActivity(PictureSettingsActivity.class).setup().get();
         assertTrue(activity.onKeyUp(KeyEvent.KEYCODE_TV_INPUT,new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_TV_INPUT)));
-        assertEquals(SourcesSettingsActivity.class.getName(),
+        assertEquals(NativePage.SOURCES.activityName,
                 shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 

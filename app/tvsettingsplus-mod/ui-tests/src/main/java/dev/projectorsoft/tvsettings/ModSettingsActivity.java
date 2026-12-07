@@ -8,8 +8,8 @@ import com.android.tv.settings.TvSettingsActivity;
 import com.android.tv.settings.overlay.FlavorUtils;
 
 /** Enters the original 8054 SettingsFragmentProvider with an internally selected page. */
-public abstract class ModSettingsActivity extends TvSettingsActivity {
-    abstract NativePage page();
+public abstract class ModSettingsActivity extends SectionSettingsActivity {
+    protected abstract NativePage page();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -49,7 +49,7 @@ public abstract class ModSettingsActivity extends TvSettingsActivity {
             return true;
         }
         if(code==KeyEvent.KEYCODE_TV_INPUT) {
-            if(page()!=NativePage.SOURCES)startActivity(new Intent(this,SourcesSettingsActivity.class));
+            if(page()!=NativePage.SOURCES)startActivity(StockActivityRoutes.intent(NativePage.SOURCES));
             return true;
         }
         return super.onKeyUp(code,event);

@@ -1,5 +1,5 @@
 package dev.projectorsoft.tvsettings;
 
 public final class BluetoothSettingsActivity extends ModSettingsActivity {
-    @Override NativePage page(){return NativePage.BLUETOOTH;}
+    @Override protected NativePage page(){return NativePage.BLUETOOTH;}
 }

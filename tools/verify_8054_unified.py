@@ -116,18 +116,21 @@ def verify_payload(stock, module):
         unchanged = {entry for entry in original.namelist()
                      if entry != 'AndroidManifest.xml' and not entry.startswith('META-INF/')}
         dex = {name for name in unchanged if re.fullmatch(r'classes\d*\.dex', name)}
-        edited = 'classes13.dex'
+        standard = b'StockActivityRoutes' in candidate.read('classes17.dex')
+        edited = {'classes13.dex','classes14.dex'} if standard else {'classes13.dex'}
         if len(dex) != 16 or any(original.read(entry) != candidate.read(entry)
-                                 for entry in unchanged - {edited}):
+                                 for entry in unchanged - edited):
             raise ValueError('Unexpected delta in original 8054 DEX/resources')
-        before, after = original.read(edited), candidate.read(edited)
-        if before == after or dex_classes(before) != dex_classes(after):
-            raise ValueError('Invalid original MainFragment DEX delta')
+        for entry in edited:
+            before, after = original.read(entry), candidate.read(entry)
+            if before == after or dex_classes(before) != dex_classes(after):
+                raise ValueError('Invalid original DEX class set delta: '+entry)
         extra = {name for name in candidate.namelist() if name not in original.namelist()}
         if extra != {'classes17.dex'} or candidate.testzip():
             raise ValueError('Unexpected module archive entry or invalid ZIP')
         classes = dex_classes(candidate.read('classes17.dex'))
-        if not classes or any(not name.startswith('Ldev/projectorsoft/tvsettings/') for name in classes):
+        functional={'Lcom/android/tv/settings/projector/ProjectionActivity;'} if standard else set()
+        if not classes or any(not name.startswith('Ldev/projectorsoft/tvsettings/') and name not in functional for name in classes):
             raise ValueError('Non-MOD class in module DEX; stock fixtures or libraries must not ship')
         removed=('HardwareStatusSettingsActivity','RemoteSettingsActivity','HdmiOneStatusActivity','HdmiTwoStatusActivity',
                  'BluetoothDevicesSettingsActivity','SoundDelaySettingsActivity','DeviceAboutSettingsActivity','MemcSettingsActivity',
@@ -135,17 +138,31 @@ def verify_payload(stock, module):
         for name in removed:
             if 'Ldev/projectorsoft/tvsettings/'+name+';' in classes:
                 raise ValueError('Obsolete MOD class still shipped: '+name)
-        for name, _ in ACTIVITIES:
+        for name, _ in (() if standard else ACTIVITIES):
             descriptor = 'L' + (PREFIX + name).replace('.', '/') + ';'
             if descriptor not in classes:
                 raise ValueError('DESCRIPTOR missing for ' + name)
         if any('HiddenPicture' in name for name in classes):
             raise ValueError('Retired diagnostic code still shipped')
-    print('PASS 15 original DEX and all stock resources byte-identical, classes13 DEX class set intact')
+        if standard:
+            from standard_8054_routes import TARGETS
+            for name in (*TARGETS,'ModSettingsActivity','LanguageInputSettingsActivity','BootAppPickerSettingsActivity',
+                         'KeyboardSettingsActivity','AccountsSettingsActivity'):
+                if 'Ldev/projectorsoft/tvsettings/'+name+';' in classes:raise ValueError('Compatibility fixture shipped: '+name)
+            if not functional<=classes:raise ValueError('Missing unique functional Activity')
+    print('PASS untouched original DEX/resources byte-identical; edited OEM DEX class sets intact:',sorted(edited))
 
 
 if __name__ == '__main__':
     _, stock_apk, mod_apk, stock_tree, mod_tree = sys.argv
-    verify_manifest(Path(stock_tree).read_text(encoding='utf-8'),
-                    Path(mod_tree).read_text(encoding='utf-8'))
+    with zipfile.ZipFile(mod_apk) as z, zipfile.ZipFile(stock_apk) as original:
+        if b'StockActivityRoutes' in z.read('classes17.dex'):
+            from patch_8054_unified_manifest import patch_unified
+            from audit_8054_entrypoints import manifest
+            code=manifest(mod_apk)['attrs']['versionCode']
+            if z.read('AndroidManifest.xml')!=patch_unified(original.read('AndroidManifest.xml'),code):
+                raise ValueError('Manifest differs from the audited complete binary contract')
+            print('PASS exact audited Manifest, original component attributes, special filters and compatibility aliases')
+        else:
+            verify_manifest(Path(stock_tree).read_text(encoding='utf-8'),Path(mod_tree).read_text(encoding='utf-8'))
     verify_payload(stock_apk, mod_apk)

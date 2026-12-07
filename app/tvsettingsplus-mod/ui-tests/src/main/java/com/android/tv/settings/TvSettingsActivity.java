@@ -6,6 +6,9 @@ import androidx.fragment.app.FragmentActivity;
 
 /** Build-time API shape and test host. Excluded from production D8 inputs. */
 public abstract class TvSettingsActivity extends FragmentActivity {
+    @Override public boolean onKeyUp(int key,android.view.KeyEvent event) {
+        return dev.projectorsoft.tvsettings.StockActivityRoutes.onKeyUp(this,key,event)||super.onKeyUp(key,event);
+    }
     protected abstract Fragment createSettingsFragment();
     protected boolean isStartupVerificationRequired(){return false;}
 
