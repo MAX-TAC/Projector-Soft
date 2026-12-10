@@ -59,11 +59,17 @@ class StandardRoutesTest(unittest.TestCase):
     def test_route_prefix_preserves_original_method_and_registers(self):
         code='.method protected createSettingsFragment()Landroidx/fragment/app/Fragment;\n    .locals 2\n    const-string v0, "sound_style"\n    return-object p0\n.end method'
         changed=route_creation(code)
-        self.assertIn(':projectorsoft_original_route\n    const-string v0, "sound_style"',changed)
+        self.assertRegex(changed,r':projectorsoft_original_route\s+const-string v0, "sound_style"')
         self.assertEqual(1,changed.count('.locals 2'))
         for bad in (changed,code.replace('.locals 2','.locals 0')):
             with self.assertRaises(ValueError):route_creation(bad)
         with self.assertRaises(ValueError):remote_keys('.method public onKeyUp(ILandroid/view/KeyEvent;)Z')
+
+    def test_oem_debug_line_stays_at_the_original_instruction_address_before_its_label(self):
+        code='.method protected createSettingsFragment()Landroidx/fragment/app/Fragment;\n    .locals 2\n\n    .line 28\n    const-string v0, "stock"\n    return-object p0\n.end method'
+        changed=route_creation(code)
+        self.assertIn('.line 28\n\n    :projectorsoft_original_route\n    const-string v0, "stock"',changed)
+        self.assertEqual(1,changed.count('.line 28'))
 
 
 if __name__=='__main__':unittest.main()

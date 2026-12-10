@@ -108,8 +108,14 @@ def route_creation(code):
         raise ValueError('Unexpected Activity register/route contract')
     insert=('\n\n    invoke-static {p0}, '+ROUTES+'->create(Landroid/app/Activity;)Landroidx/fragment/app/Fragment;'
             '\n    move-result-object v0\n    if-eqz v0, :projectorsoft_original_route\n'
-            '    return-object v0\n\n    :projectorsoft_original_route')
-    return code[:locals_match.end()]+insert+code[locals_match.end():]
+            '    return-object v0\n')
+    tail=code[locals_match.end():]
+    # Baksmali emits a debug line record before the branch label at the SAME
+    # code address. Match that ordering without dropping/moving its PC or value.
+    first_line=re.match(r'\s*\.line \d+\n',tail)
+    position=first_line.end() if first_line else 0
+    tail=tail[:position]+'\n    :projectorsoft_original_route\n'+tail[position:]
+    return code[:locals_match.end()]+insert+tail
 
 
 def provider_routes(code):
