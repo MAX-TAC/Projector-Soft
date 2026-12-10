@@ -26,6 +26,7 @@ on:
       - 'tools/collect_8054_module_classes.py'
       - 'tools/audit_8054_entrypoints.py'
       - 'tools/verify_8054_smali_roundtrip.py'
+      - 'tools/test_smali_roundtrip.py'
       - 'tools/trace_8054_unified_inputs.py'
       - 'tools/diagnose_8054_v40.ps1'
       - 'app/geometry8054-mod/**'
@@ -135,6 +136,7 @@ jobs:
           python3 tools/verify_8054_video_processing.py /tmp/tv33/tvservices > /tmp/tv33/video-processing-routes.txt
           cat /tmp/tv33/video-processing-routes.txt
           python3 tools/test_card_theme_patch.py
+          python3 tools/test_smali_roundtrip.py
           python3 tools/test_standard_8054_routes.py /tmp/flix8054_erofs/system_ext_a_tree/priv-app/TvSettingsPlus/TvSettingsPlus.apk
           gradle -p app/tvsettingsplus-mod/ui-tests compileDebugJavaWithJavac --no-daemon --console=plain \
             -PexactSources=/tmp/tv33/generated
