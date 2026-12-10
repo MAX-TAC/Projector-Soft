@@ -77,6 +77,9 @@ public class StandardActivityUiTest {
         GradientDrawable fill=(GradientDrawable)dialog.getWindow().getDecorView().getBackground();
         assertEquals(0xbf000000,fill.getColor().getDefaultColor());
         assertEquals(Color.TRANSPARENT,((ColorDrawable)dialog.findViewById(android.R.id.content).getBackground()).getColor());
+        assertTrue(dialog.findViewById(android.R.id.content).getBackground() instanceof NativeCardTheme.RoundedSurface);
+        NativeCardTheme.RoundedSurface outline=(NativeCardTheme.RoundedSurface)dialog.findViewById(android.R.id.content).getBackground();
+        assertEquals(fill.getCornerRadius(),outline.radius,0f);
         dialog.dismiss();
     }
 

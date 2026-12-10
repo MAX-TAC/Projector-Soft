@@ -558,7 +558,9 @@ final class NativeCardTheme {
         View content = window.findViewById(android.R.id.content);
         if (content != null) {
             content.setClipToOutline(true);
-            content.setBackgroundColor(Color.TRANSPARENT);
+            // Retain the rounded clipping outline without drawing a second fill.
+            content.setBackground(new RoundedSurface(Color.TRANSPARENT,
+                    dp(dialog.getContext(), PANEL_RADIUS_DP)));
             dialogContents(content, palette);
         }
         // Platform and AppCompat alerts use alertTitle rather than the Leanback decor_title.
