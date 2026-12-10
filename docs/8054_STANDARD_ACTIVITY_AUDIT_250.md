@@ -10,7 +10,10 @@ The original **binary Manifest in that APK** is the authority; the decoded
 `tools/audit_8054_entrypoints.py` compares all component attributes and filters,
 including permission/exported/launchMode/taskAffinity, and records method-local
 class references, Intent calls and extras. String-only leads are explicitly
-separate from proven calls. Locally retained evidence:
+separate from invocation instructions. A class reference and an Intent call in
+the same method are a co-occurrence lead, not an automatic data-flow proof that
+this exact class is the call target. The migrated entry methods are inspected
+separately and their original instructions are retained by the round-trip gate. Locally retained evidence:
 `TVSettings-8054-document-review/standard-250/entrypoints-before.json` (outside Git).
 Caller coverage includes original Settings, TvServices, KuSourceRJ, trdservice,
 RuiAutoFocus and keystone decompilations. Unknown third-party APK callers and
@@ -54,8 +57,9 @@ The default provider maps only audited default root fragments. Hotkey-specific
 fragments and nonempty Power extras bypass this mapping. Arbitrary incoming
 fragment names are never accepted.
 
-Remote: section KEYCODE_SETTINGS returns to original MainSettings;
-KEYCODE_TV_INPUT opens original system.InputsActivity. Original FloatMenuService
+Remote: a directly opened section uses KEYCODE_SETTINGS to return to original MainSettings;
+KEYCODE_TV_INPUT opens original system.InputsActivity. The ordinary MainSettings
+root leaves both keys to its original superclass/system handler. Original FloatMenuService
 special menu/secondary-controller requests remain untouched; they include OEM
 geometry/focus lifecycle and must not be mechanically renamed. No framework
 button remapping or service removal is performed in this change.
@@ -67,7 +71,13 @@ define row/control/focus colors. Only the outer panel draws the translucent fill
 fragment roots and inactive Activity content remain transparent/hidden. Dialogs
 must not draw the same alpha color on window AND content. No Blur, RenderEffect,
 software rendering, new offscreen layer or hardware-acceleration disable.
-Existing dimensions/radii/shadow and 190 ms transition duration stay unchanged.
+Existing dimensions/radii, shadow elevation/shape and 190 ms transition duration
+stay unchanged. The panel fill alone receives the new alpha value.
+Exact STOCK styles were checked: HalfScreenTheme (0x7f11015f) inherits
+TvSettingsActivityTheme (0x7f11046f), whose Theme.Settings.Transparent parent
+already declares windowIsTranslucent=true and a transparent windowBackground.
+The Activity migration therefore does not replace a translucent host with an
+opaque manifest theme. Actual secure-video/HDMI composition remains a device test.
 
 Static/UI tests can verify routes, extras, drawing ownership, alpha blending,
 control colors and lifecycle. They cannot establish real CPU/GPU/frame time,
@@ -76,8 +86,86 @@ secure-video/HDMI composition or 4K HDR playback. Physical comparison against
 
 ## Validation and release
 
-Pending implementation/CI. Do not treat this plan as a passed build or runtime
-measurement. Original APK/resources and special OEM services are retained.
+Implemented source: `6f25f691fac7b4e681824c97fc784c08e0980d04`.
+
+- [Exact-8054 build 48553504077](https://github.com/MAX-TAC/Projector-Soft/actions/runs/48553504077): SUCCESS.
+- [AndroidX 48553504056](https://github.com/MAX-TAC/Projector-Soft/actions/runs/48553504056): 190 tests, 28 XML suites, zero failures/errors/skips; artifact digest and XML totals independently checked.
+- All six final checks are successful: exact build, AndroidX, source-safety,
+  OEM capability tests, host preflight on Windows and Linux.
+- Six local Python test files: 19 tests. The PowerShell collector parses without
+  errors and has **not** been run against the projector.
+- Original 120 Activity/alias entries remain; original component attributes,
+  permissions, exported, launchMode and taskAffinity are preserved. Compatibility
+  aliases intentionally inherit their audited original target's task/theme.
+- Original Manifest has 96 distinct Activity intent actions. Full before/after
+  action tables, filters/data/categories, extras/caller leads and component deltas
+  are in the artifact's `report/entrypoints-after.json`; all 13 requested actions
+  have actual manifest routes. The resulting Manifest has 99 distinct actions.
+  This is static coverage, not a runtime resolver test. Original 114 real
+  Activities + 6 aliases become 115 real Activities + 21 aliases: the one new
+  real component is ProjectionActivity, and 15 aliases preserve old addresses.
+- All original resources and 14 original DEX files are byte-identical to STOCK.
+  Classes13 and classes14 retain their entire original class sets; every method,
+  opcode/register/call/debug record is compared with the explicitly prepared patch.
+- No ModSettingsActivity or any of its 18 legacy wrapper implementations ships in
+  the module. The old addresses remain filterless aliases where previously public.
+- APK signature v3 verifies with original certificate
+  `c8a2e9bccf597c2fb6dc66bee293fc13f2fc47ec77bc6b2b0d52c11f51192ab8`.
+
+[Signed APK artifact 16409931108](https://github.com/MAX-TAC/Projector-Soft/actions/runs/48553504077/artifacts/16409931108)
+contains `TvSettingsPlus-8054-2.50-MAINSETTINGS.apk`, versionCode **250**.
+The OEM versionName `1.0` is retained; `2.50` identifies the MOD release.
+APK SHA-256, independently verified against the downloaded ready-made APK:
+`eded044c42fa34c0cc8081f0c052a7529d2fba82e1d3c32d044c9d8138116364`.
+
+Local `standard-250/verify_release.py` passed: APK 46,076,160 bytes,
+actual encoded `PANEL_BACKGROUND_ARGB=0xbf000000`, all original component
+attributes/resources, fourteen untouched DEX and two unchanged original class
+sets checked, no retired wrapper/test/diagnostic implementations shipped.
+The ZIP SHA-256 is
+`a977e8d1e927d19e2bb9905e0560de62c15a3ef82a71e9e8a490dfd10253e1da`.
+Signature metadata filenames change CERT.RSA/SF to PLATFORM.RSA/SF when signing;
+this exact two-entry rename is validated separately and the actual APK is not
+modified by the verifier. Its v3 certificate is independently read from the APK.
+
+### Issues found and resolved before publication
+
+The new remote-key hook initially also covered the ordinary MainSettings root.
+It now leaves that root's system key dispatch unchanged and handles only direct
+section entries. The regression test confirms no root interception or extra launch.
+
+Removing the second dialog fill must retain rounded content clipping. Dialog
+content now has a transparent rounded outline matching the window radius; it
+adds no second colored fill. The test checks both alpha ownership and the radius.
+
+The first exact builds stopped in the verifier: textual label/method formatting,
+packed-switch references mistaken for definitions, and the ordering of a debug
+line and label at the same instruction address. The checker now compares complete
+method/label graphs; the patch emits the original debug record in canonical order.
+No changed opcode is ignored. Explicit versus omitted **static boolean false** is
+an equivalent DEX default encoding, checked by negative tests for true values,
+instance fields and flags; see [AOSP DEX static_values_off](https://source.android.com/docs/core/runtime/dex-format#class-def-item).
+Final comparison passes both DEX files. This is not a retail-mode setting change.
+
+### Remaining acceptance and restoration
+
+Status: **BUILT_UNTESTED**. No projector connections, installations, permission,
+service, calibration, firmware partition or display-mode operations were performed.
+PR #2 remains Draft, with its original audit branch; development is published on
+`mod/v41-bt-eq-gamemode`, without retargeting or merging that PR.
+
+After the owner's installation, check ordinary menu opening, all ten existing root
+sections, Back/focus, list dialogs, slider return, Bluetooth device fullscreen
+editors and direct standard Network/Bluetooth/Sound/Date entries. Check the same
+launcher/video/HDMI scenes for background visibility and a single shadow.
+Original hotkey-specific Picture/Sound screens, timer extras and external unknown
+callers remain compatibility checks; no device result is inferred from JVM tests.
+
+CPU/GPU/PSS/frame-time comparison, actual 4K HDR playback and HDMI composition
+remain **RUNTIME_TEST_REQUIRED**. No measured hardware performance claim is made.
+The previous 2.49 APK and all pinned recovery kits are retained unchanged. A source
+rollback can revert this change series; system-package uninstall/restore commands
+are not prescribed or executed here.
 
 
 ### Compatibility implementation reference
