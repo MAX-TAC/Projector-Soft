@@ -15,6 +15,14 @@ OTHER='.method public other()V\n    .locals 0\n    return-void\n.end method\n'
 
 
 class RoundtripTest(unittest.TestCase):
+    def test_only_equivalent_static_boolean_false_encoding_is_normalized(self):
+        explicit='.field private static flag:Z = false\n'
+        default='.field private static flag:Z\n'
+        self.assertEqual(canonical(explicit),canonical(default))
+        self.assertNotEqual(canonical(explicit.replace('false','true')),canonical(default))
+        self.assertNotEqual(canonical(explicit.replace('static ','')),canonical(default.replace('static ','')))
+        self.assertNotEqual(canonical(explicit.replace('private','public')),canonical(default))
+
     def test_packed_switch_payload_contains_references_not_duplicate_label_definitions(self):
         code=METHOD.replace('    return-void\n.end method','''    return-void
     :data
