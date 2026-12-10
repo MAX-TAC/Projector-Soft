@@ -15,6 +15,18 @@ OTHER='.method public other()V\n    .locals 0\n    return-void\n.end method\n'
 
 
 class RoundtripTest(unittest.TestCase):
+    def test_packed_switch_payload_contains_references_not_duplicate_label_definitions(self):
+        code=METHOD.replace('    return-void\n.end method','''    return-void
+    :data
+    .packed-switch 0x0
+        :original
+        :original
+    .end packed-switch
+.end method''')
+        renamed=code.replace('v0, :original','v0, :cond_0').replace('    :original','    :cond_0')
+        self.assertEqual(canonical(code),canonical(renamed))
+        self.assertNotEqual(canonical(code),canonical(code.replace('        :original','        :data',1)))
+
     def test_only_format_method_order_and_equivalent_label_names_are_ignored(self):
         formatted=METHOD.replace('    :original','    :cond_0').replace('v0, :original','v0, :cond_0').replace('\n    ','\n\n    ')
         self.assertEqual(canonical(METHOD+OTHER),canonical(OTHER+formatted))

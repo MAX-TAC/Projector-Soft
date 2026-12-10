@@ -23,7 +23,12 @@ def canonical(text):
     methods={}
     def method(match):
         code=match[0]
-        labels=re.findall(r'(?m)^\s*(:[\w$]+)\s*$',code)
+        labels=[]; packed_payload=False
+        for value in code.splitlines():
+            value=value.strip()
+            if value.startswith('.packed-switch '):packed_payload=True
+            elif value=='.end packed-switch':packed_payload=False
+            elif not packed_payload and re.fullmatch(r':[\w$]+',value):labels.append(value)
         if len(set(labels))!=len(labels):raise ValueError('Duplicate smali label')
         names={name:':label_'+str(i) for i,name in enumerate(labels)}
         def line(value):
