@@ -82,6 +82,10 @@ public final class StockActivityRoutes {
     /** Return false to preserve the original superclass for every other remote key. */
     public static boolean onKeyUp(Activity activity, int key, KeyEvent event) {
         if (!isPanelActivity(activity)) return false;
+        // The original root already has its own system/remote routing. Only a
+        // directly selected subpage hosted by MainSettings needs wrapper behavior.
+        if (StockMainSettingsMenu.STOCK_MAIN.equals(activity.getClass().getName())
+                && selectedPage(activity) == null) return false;
         if (key == KeyEvent.KEYCODE_SETTINGS) {
             if (!StockMainSettingsMenu.STOCK_MAIN.equals(activity.getClass().getName())
                     || selectedPage(activity) != null)

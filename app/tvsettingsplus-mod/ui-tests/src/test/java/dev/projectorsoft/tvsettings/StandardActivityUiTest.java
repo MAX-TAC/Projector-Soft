@@ -124,4 +124,11 @@ public class StandardActivityUiTest {
         assertTrue(activity.onKeyUp(KeyEvent.KEYCODE_SETTINGS,new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_SETTINGS)));
         assertEquals(StockMainSettingsMenu.STOCK_MAIN,shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
+
+    @Test public void originalMainRootDoesNotConsumeKeysOwnedByTheSystemRemoteHandler() {
+        MainSettings activity=Robolectric.buildActivity(MainSettings.class).setup().get();
+        for(int key:new int[]{KeyEvent.KEYCODE_SETTINGS,KeyEvent.KEYCODE_TV_INPUT,KeyEvent.KEYCODE_BACK})
+            assertFalse(StockActivityRoutes.onKeyUp(activity,key,new KeyEvent(KeyEvent.ACTION_UP,key)));
+        assertNull(shadowOf(activity).getNextStartedActivity());
+    }
 }
